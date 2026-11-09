@@ -22,6 +22,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.MainListActivity"
+            android:exported="false"
+            android:label="Main Plant List"
+            android:theme="@style/Theme.AgroClima" />
+
+        <activity
+            android:name=".ui.DetailsActivity"
+            android:exported="false"
+            android:label="Plant Details"
+            android:theme="@style/Theme.AgroClima" />
     </application>
 
 </manifest>
