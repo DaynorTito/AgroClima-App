@@ -13,13 +13,11 @@
         android:textSize="24sp"
         android:textStyle="bold" />
 
-    <LinearLayout
-        android:id="@+id/llPlantList"
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvPlantList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:orientation="vertical"
-        android:divider="@drawable/list_divider"
-        android:showDividers="middle" />
+        android:clipToPadding="false" />
 
 </LinearLayout>
