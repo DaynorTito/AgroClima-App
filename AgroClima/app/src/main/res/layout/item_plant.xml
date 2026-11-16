@@ -10,21 +10,20 @@
         android:id="@+id/tvPlantName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        style="@style/TextAppearance.AgroClima.Subtitle" />
 
     <TextView
         android:id="@+id/tvPlantDescription"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="14sp"
+        style="@style/TextAppearance.AgroClima.Body"
         android:layout_marginTop="4dp" />
 
     <TextView
         android:id="@+id/tvPlantHealth"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="14sp"
+        style="@style/TextAppearance.AgroClima.Body"
         android:layout_marginTop="4dp" />
 
 </LinearLayout>
