@@ -1,22 +1,30 @@
 package com.example.agroclima.ui
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ProgressBar
+import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.agroclima.R
-import com.example.agroclima.data.mock.PlantMockData
 import com.example.agroclima.ui.viewmodel.BetweenItemsDivider
+import com.example.agroclima.ui.viewmodel.PlantListUiState
+import com.example.agroclima.ui.viewmodel.PlantListViewModel
 import com.example.agroclima.ui.viewmodel.adapter.PlantAdapter
+import kotlinx.coroutines.launch
 
 class MainListFragment : Fragment() {
 
+    private val viewModel: PlantListViewModel by viewModels()
     private var adapter: PlantAdapter? = null
 
     override fun onCreateView(
@@ -35,8 +43,10 @@ class MainListFragment : Fragment() {
 
         val plantAdapter = PlantAdapter { plant ->
             findNavController().navigate(
-                R.id.action_plantList_to_details,
-                bundleOf(DetailsFragment.ARG_PLANT_ID to plant.id)
+                MainListFragmentDirections.actionPlantListToDetails(
+                    plantId = plant.id,
+                    cropId = plant.cropId
+                )
             )
         }
         recyclerView.adapter = plantAdapter
@@ -46,7 +56,30 @@ class MainListFragment : Fragment() {
             recyclerView.addItemDecoration(BetweenItemsDivider(it))
         }
 
-        plantAdapter.submitList(PlantMockData.allPlants)
+        val progress = view.findViewById<ProgressBar>(R.id.listProgress)
+        val status = view.findViewById<TextView>(R.id.listStatus)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { state ->
+                    when (state) {
+                        PlantListUiState.Loading -> {
+                            progress.visibility = View.VISIBLE
+                            status.visibility = View.GONE
+                        }
+                        is PlantListUiState.Success -> {
+                            progress.visibility = View.GONE
+                            status.visibility = View.GONE
+                            plantAdapter.submitList(state.plants)
+                        }
+                        is PlantListUiState.Error -> {
+                            progress.visibility = View.GONE
+                            status.text = state.message
+                            status.visibility = View.VISIBLE
+                        }
+                    }
+                }
+            }
+        }
     }
 
     override fun onDestroyView() {

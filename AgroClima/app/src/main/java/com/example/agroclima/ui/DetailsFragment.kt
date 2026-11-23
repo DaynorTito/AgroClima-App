@@ -4,23 +4,24 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ProgressBar
 import android.widget.TextView
-import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
-import androidx.navigation.fragment.findNavController
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.navArgs
 import com.example.agroclima.R
-import com.example.agroclima.data.mock.PlantMockData
 import com.example.agroclima.domain.model.Health
+import com.example.agroclima.ui.viewmodel.PlantDetailUiState
+import com.example.agroclima.ui.viewmodel.PlantDetailViewModel
+import kotlinx.coroutines.launch
 
 class DetailsFragment : Fragment() {
 
-    companion object {
-        const val ARG_PLANT_ID = "arg_plant_id"
-
-        fun newInstance(plantId: String): DetailsFragment = DetailsFragment().apply {
-            arguments = bundleOf(ARG_PLANT_ID to plantId)
-        }
-    }
+    private val viewModel: PlantDetailViewModel by viewModels()
+    private val args: DetailsFragmentArgs by navArgs()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -31,17 +32,41 @@ class DetailsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val plantId = requireArguments().getString(ARG_PLANT_ID)
-        val plant = PlantMockData.allPlants.find { it.id == plantId }
-
-        if (plant == null) {
-            findNavController().popBackStack()
-            return
+        val progress = view.findViewById<ProgressBar>(R.id.detailProgress)
+        val status = view.findViewById<TextView>(R.id.detailStatus)
+        val content = view.findViewById<View>(R.id.detailContent)
+        viewModel.loadPlant(args.plantId)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { state ->
+                    when (state) {
+                        PlantDetailUiState.Loading -> {
+                            progress.visibility = View.VISIBLE
+                            status.visibility = View.GONE
+                            content.visibility = View.GONE
+                        }
+                        is PlantDetailUiState.Success -> {
+                            progress.visibility = View.GONE
+                            status.visibility = View.GONE
+                            content.visibility = View.VISIBLE
+                            bindPlant(view, state.plant)
+                        }
+                        is PlantDetailUiState.Error -> {
+                            progress.visibility = View.GONE
+                            content.visibility = View.GONE
+                            status.text = state.message
+                            status.visibility = View.VISIBLE
+                        }
+                    }
+                }
+            }
         }
+    }
 
+    private fun bindPlant(view: View, plant: com.example.agroclima.domain.model.Plant) {
         view.findViewById<TextView>(R.id.tvDetailName).text = plant.name
         view.findViewById<TextView>(R.id.tvDetailDescription).text = plant.description
-        view.findViewById<TextView>(R.id.tvDetailType).text = plant.type.toString()
+        view.findViewById<TextView>(R.id.tvDetailType).text = plant.type
         view.findViewById<TextView>(R.id.tvDetailAge).text = "${plant.age} months"
         view.findViewById<TextView>(R.id.tvDetailHealth).text = plant.health.toDisplay()
         view.findViewById<TextView>(R.id.tvDetailLocation).text =
