@@ -1,236 +1,288 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp"
-    android:divider="@drawable/list_divider"
-    android:showDividers="middle">
+    android:fillViewport="true">
 
-    <TextView
-        android:id="@+id/tvTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Details"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="16dp" />
-
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp"
-        android:background="@drawable/bg_card"
-        android:layout_marginBottom="8dp">
+        android:padding="16dp">
 
         <TextView
+            android:id="@+id/tvTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentTop="true"
+            android:text="Details"
+            style="@style/TextAppearance.AgroClima.Title" />
+
+        <View
+            android:id="@+id/dividerTitle"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@id/tvTitle"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/list_divider" />
+
+        <TextView
+            android:id="@+id/lblName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/dividerTitle"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
             android:text="Name"
-            android:textSize="12sp"
-            android:textColor="#888888" />
+            style="@style/TextAppearance.AgroClima.Caption" />
 
         <TextView
             android:id="@+id/tvDetailName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:layout_marginTop="4dp" />
+            android:layout_alignBaseline="@id/lblName"
+            android:layout_alignParentEnd="true"
+            android:layout_toEndOf="@id/lblName"
+            android:layout_marginStart="16dp"
+            android:gravity="end"
+            style="@style/TextAppearance.AgroClima.Subtitle" />
 
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp"
-        android:background="@drawable/bg_card"
-        android:layout_marginBottom="8dp">
+        <View
+            android:id="@+id/dividerName"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@id/tvDetailName"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/list_divider" />
 
         <TextView
+            android:id="@+id/lblDescription"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_below="@id/dividerName"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
             android:text="Description"
-            android:textSize="12sp"
-            android:textColor="#888888" />
+            style="@style/TextAppearance.AgroClima.Caption" />
 
         <TextView
             android:id="@+id/tvDetailDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
-            android:layout_marginTop="4dp" />
+            android:layout_below="@id/lblDescription"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="4dp"
+            style="@style/TextAppearance.AgroClima.Body" />
 
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp"
-        android:background="@drawable/bg_card"
-        android:layout_marginBottom="8dp">
+        <View
+            android:id="@+id/dividerDescription"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@id/tvDetailDescription"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/list_divider" />
 
         <TextView
+            android:id="@+id/lblType"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_below="@id/dividerDescription"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
             android:text="Type"
-            android:textSize="12sp"
-            android:textColor="#888888" />
+            style="@style/TextAppearance.AgroClima.Caption" />
 
         <TextView
             android:id="@+id/tvDetailType"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
-            android:layout_marginTop="4dp" />
+            android:layout_alignBaseline="@id/lblType"
+            android:layout_alignParentEnd="true"
+            android:layout_toEndOf="@id/lblType"
+            android:layout_marginStart="16dp"
+            android:gravity="end"
+            style="@style/TextAppearance.AgroClima.Body" />
 
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp"
-        android:background="@drawable/bg_card"
-        android:layout_marginBottom="8dp">
+        <View
+            android:id="@+id/dividerType"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@id/tvDetailType"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/list_divider" />
 
         <TextView
+            android:id="@+id/lblAge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_below="@id/dividerType"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
             android:text="Age"
-            android:textSize="12sp"
-            android:textColor="#888888" />
+            style="@style/TextAppearance.AgroClima.Caption" />
 
         <TextView
             android:id="@+id/tvDetailAge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
-            android:layout_marginTop="4dp" />
+            android:layout_alignBaseline="@id/lblAge"
+            android:layout_alignParentEnd="true"
+            android:layout_toEndOf="@id/lblAge"
+            android:layout_marginStart="16dp"
+            android:gravity="end"
+            style="@style/TextAppearance.AgroClima.Body" />
 
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp"
-        android:background="@drawable/bg_card"
-        android:layout_marginBottom="8dp">
+        <View
+            android:id="@+id/dividerAge"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@id/tvDetailAge"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/list_divider" />
 
         <TextView
+            android:id="@+id/lblHealth"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_below="@id/dividerAge"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
             android:text="Health"
-            android:textSize="12sp"
-            android:textColor="#888888" />
+            style="@style/TextAppearance.AgroClima.Caption" />
 
         <TextView
             android:id="@+id/tvDetailHealth"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
-            android:layout_marginTop="4dp" />
+            android:layout_alignBaseline="@id/lblHealth"
+            android:layout_alignParentEnd="true"
+            android:layout_toEndOf="@id/lblHealth"
+            android:layout_marginStart="16dp"
+            android:gravity="end"
+            style="@style/TextAppearance.AgroClima.Body" />
 
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp"
-        android:background="@drawable/bg_card"
-        android:layout_marginBottom="8dp">
+        <View
+            android:id="@+id/dividerHealth"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@id/tvDetailHealth"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/list_divider" />
 
         <TextView
+            android:id="@+id/lblLocation"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_below="@id/dividerHealth"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
             android:text="Location"
-            android:textSize="12sp"
-            android:textColor="#888888" />
+            style="@style/TextAppearance.AgroClima.Caption" />
 
         <TextView
             android:id="@+id/tvDetailLocation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
-            android:layout_marginTop="4dp" />
+            android:layout_below="@id/lblLocation"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="4dp"
+            style="@style/TextAppearance.AgroClima.Body" />
 
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp"
-        android:background="@drawable/bg_card"
-        android:layout_marginBottom="8dp">
+        <View
+            android:id="@+id/dividerLocation"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@id/tvDetailLocation"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/list_divider" />
 
         <TextView
+            android:id="@+id/lblCropId"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_below="@id/dividerLocation"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
             android:text="Crop ID"
-            android:textSize="12sp"
-            android:textColor="#888888" />
+            style="@style/TextAppearance.AgroClima.Caption" />
 
         <TextView
             android:id="@+id/tvDetailCropId"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="14sp"
-            android:layout_marginTop="4dp" />
-
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp"
-        android:background="@drawable/bg_card"
-        android:layout_marginBottom="8dp">
-
-        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignBaseline="@id/lblCropId"
+            android:layout_alignParentEnd="true"
+            android:layout_toEndOf="@id/lblCropId"
+            android:layout_marginStart="16dp"
+            android:gravity="end"
+            style="@style/TextAppearance.AgroClima.Body" />
+
+        <View
+            android:id="@+id/dividerCropId"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@id/tvDetailCropId"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/list_divider" />
+
+        <TextView
+            android:id="@+id/lblSpeciesId"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/dividerCropId"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
             android:text="Species ID"
-            android:textSize="12sp"
-            android:textColor="#888888" />
+            style="@style/TextAppearance.AgroClima.Caption" />
 
         <TextView
             android:id="@+id/tvDetailSpeciesId"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="14sp"
-            android:layout_marginTop="4dp" />
-
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp"
-        android:background="@drawable/bg_card"
-        android:layout_marginBottom="8dp">
-
-        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignBaseline="@id/lblSpeciesId"
+            android:layout_alignParentEnd="true"
+            android:layout_toEndOf="@id/lblSpeciesId"
+            android:layout_marginStart="16dp"
+            android:gravity="end"
+            style="@style/TextAppearance.AgroClima.Body" />
+
+        <View
+            android:id="@+id/dividerSpeciesId"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@id/tvDetailSpeciesId"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/list_divider" />
+
+        <TextView
+            android:id="@+id/lblCreatedBy"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/dividerSpeciesId"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="12dp"
             android:text="Created By"
-            android:textSize="12sp"
-            android:textColor="#888888" />
+            style="@style/TextAppearance.AgroClima.Caption" />
 
         <TextView
             android:id="@+id/tvDetailCreatedBy"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
-            android:layout_marginTop="4dp" />
+            android:layout_alignBaseline="@id/lblCreatedBy"
+            android:layout_alignParentEnd="true"
+            android:layout_toEndOf="@id/lblCreatedBy"
+            android:layout_marginStart="16dp"
+            android:gravity="end"
+            style="@style/TextAppearance.AgroClima.Body" />
 
-    </LinearLayout>
-
-</LinearLayout>
+    </RelativeLayout>
+</ScrollView>
