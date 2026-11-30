@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
@@ -12,7 +13,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.agroclima.R
 import com.example.agroclima.data.UserPreferences
-import com.example.agroclima.data.dataStore
 import kotlinx.coroutines.launch
 
 class MainListActivity : FragmentActivity() {
@@ -21,15 +21,17 @@ class MainListActivity : FragmentActivity() {
     private lateinit var greetingText: TextView
     private lateinit var addUsernameButton: Button
     private lateinit var resetButton: Button
+    private lateinit var settingsButton: ImageButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main_list)
 
-        prefs = UserPreferences(applicationContext.dataStore)
+        prefs = UserPreferences(applicationContext)
         greetingText = findViewById(R.id.greetingText)
         addUsernameButton = findViewById(R.id.addUsernameButton)
         resetButton = findViewById(R.id.resetButton)
+        settingsButton = findViewById(R.id.settingsButton)
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -44,6 +46,9 @@ class MainListActivity : FragmentActivity() {
             lifecycleScope.launch {
                 prefs.clearUsername()
             }
+        }
+        settingsButton.setOnClickListener {
+            SettingsDialogFragment().show(supportFragmentManager, "settings")
         }
     }
 
