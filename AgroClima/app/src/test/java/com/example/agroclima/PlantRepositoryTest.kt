@@ -1,21 +1,24 @@
 package com.example.agroclima
 
+import com.example.agroclima.data.local.toDomain
+import com.example.agroclima.data.local.toEntity
+import com.example.agroclima.data.mock.CropMockData
 import com.example.agroclima.data.mock.PlantMockData
-import com.example.agroclima.data.repository.PlantRepository
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class PlantRepositoryTest {
-    private val repository = PlantRepository()
-
     @Test
-    fun getPlantByIdReturnsMatchingPlant() {
-        assertEquals(PlantMockData.quinoaRowA, repository.getPlantById("plant-0001"))
+    fun plantEntityMappingPreservesAllFieldsAndNullableCrop() {
+        PlantMockData.allPlants.forEach { plant ->
+            assertEquals(plant, plant.toEntity().toDomain())
+        }
     }
 
     @Test
-    fun getPlantByIdReturnsNullWhenIdIsUnknown() {
-        assertNull(repository.getPlantById("plant-9999"))
+    fun cropEntityMappingPreservesAllFields() {
+        CropMockData.allCrops.forEach { crop ->
+            assertEquals(crop, crop.toEntity().toDomain())
+        }
     }
 }
