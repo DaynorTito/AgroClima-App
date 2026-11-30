@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/plantListFragment">
+
+    <fragment
+        android:id="@+id/plantListFragment"
+        android:name="com.example.agroclima.ui.MainListFragment"
+        android:label="Plant list">
+        <action
+            android:id="@+id/action_plantList_to_details"
+            app:destination="@id/detailsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/detailsFragment"
+        android:name="com.example.agroclima.ui.DetailsFragment"
+        android:label="Plant details">
+        <argument
+            android:name="plantId"
+            app:argType="string" />
+        <argument
+            android:name="cropId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+</navigation>
