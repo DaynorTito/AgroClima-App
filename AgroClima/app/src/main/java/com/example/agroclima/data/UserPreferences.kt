@@ -2,44 +2,34 @@ package com.example.agroclima.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.IOException
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
-private const val PREFS_NAME = "agroclima_user_prefs"
+val Context.dataStore by preferencesDataStore(name = "agroclima_user_prefs")
 
-class UserPreferences(context: Context) {
-    private val prefs: SharedPreferences =
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+private val USERNAME_KEY = stringPreferencesKey("username")
 
-    var username: String by SharedPrefDelegate(prefs, "username", "")
-}
+class UserPreferences(private val dataStore: DataStore<Preferences>) {
 
-class SharedPrefDelegate<T>(
-    private val prefs: SharedPreferences,
-    private val key: String,
-    private val defaultValue: T
-) : ReadWriteProperty<Any?, T> {
+    val usernameFlow: Flow<String> = dataStore.data
+        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+        .map { it[USERNAME_KEY] ?: "" }
 
-    @Suppress("UNCHECKED_CAST")
-    override fun getValue(thisRef: Any?, property: KProperty<*>): T = when (defaultValue) {
-        is String  -> prefs.getString(key, defaultValue) as T
-        is Int     -> prefs.getInt(key, defaultValue) as T
-        is Long    -> prefs.getLong(key, defaultValue) as T
-        is Float   -> prefs.getFloat(key, defaultValue) as T
-        is Boolean -> prefs.getBoolean(key, defaultValue) as T
-        else -> throw UnsupportedOperationException("Unsupported type: ${defaultValue!!::class}")
+    suspend fun saveUsername(username: String) {
+        dataStore.edit { it[USERNAME_KEY] = username }
     }
 
-    override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
-        prefs.edit().apply {
-            when (value) {
-                is String  -> putString(key, value)
-                is Int     -> putInt(key, value)
-                is Long    -> putLong(key, value)
-                is Float   -> putFloat(key, value)
-                is Boolean -> putBoolean(key, value)
-                else -> throw UnsupportedOperationException("Unsupported type: ${value!!::class}")
-            }
-        }.apply()
+    suspend fun clearUsername() {
+        dataStore.edit { it.remove(USERNAME_KEY) }
     }
 }
