@@ -36,19 +36,20 @@ cp .env.example .env
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-4. Run the database migrations (Sequelize and Umzug).
+4. Start the server. By default, Sequelize creates or updates the schema from the models when the service starts.
+
+```bash
+npm run dev
+```
+
+Migrations are optional and can still be run manually when needed:
 
 ```bash
 npm run migrate
-```
-
-To revert the last applied migration:
-
-```bash
 npm run migrate:undo
 ```
 
-5. Start the server.
+Set `AUTO_MIGRATE=true` to run pending migrations on startup. Set `AUTO_SYNC=false` to disable model synchronization, or `AUTO_SYNC_ALTER=false` to create missing tables without changing existing columns. `AUTO_SYNC_ALTER=true` is enabled by default so model changes to columns and relationships are applied automatically; back up production data before enabling schema alterations.
 
 ```bash
 npm run dev
@@ -56,6 +57,8 @@ npm start
 ```
 
 The API is served under `http://localhost:3000/api/v1`.
+Swagger UI is available at `http://localhost:3000/api-docs`.
+The OpenAPI JSON document is available at `http://localhost:3000/api-docs.json`.
 
 ## Endpoints
 
@@ -71,6 +74,53 @@ The API is served under `http://localhost:3000/api/v1`.
 | GET | /users/me/alert-preferences | Yes | Get notification preferences |
 | PUT | /users/me/alert-preferences | Yes | Update notification preferences |
 | DELETE | /users/me | Yes | Delete my account |
+
+
+
+
+## Database schema and migrations
+
+The Sequelize models are the default source of truth for the database schema. On startup, `sequelize.sync({ alter: true })` maps model column types, sizes, and declared relationships into MySQL. Migrations under `src/database/migrations/` remain available but are not run automatically unless `AUTO_MIGRATE=true` is set. To apply or revert them manually:
+
+```bash
+npm run migrate
+npm run migrate:undo
+```
+
+## Plant photos (optional)
+
+Photos are optional: a plant never requires them. To enable uploads, create a Cloudinary account and set these variables in `.env`:
+
+```
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+```
+
+Without them, the photo endpoints respond `503 PHOTO_STORAGE_NOT_CONFIGURED` and everything else keeps working. Limits: JPEG or PNG, 5 MB per file, 5 files per request, 20 photos per plant.
+
+## Plant endpoints
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| POST | /plants | Yes | Create a plant |
+| GET | /plants | Yes | List my plants (filters: cropId, type, health, q, sort, page, limit) |
+| GET | /plants/{plantId} | Yes | Get a plant |
+| PATCH | /plants/{plantId} | Yes | Update a plant |
+| DELETE | /plants/{plantId} | Yes | Delete a plant and its photos |
+| POST | /plants/{plantId}/photos | Yes | Upload photos (multipart, field `photos`) |
+| DELETE | /plants/{plantId}/photos/{photoId} | Yes | Delete a photo |
+
+```bash
+curl -X POST http://localhost:3000/api/v1/plants \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Small sequoia one","type":"Herbal","age":2,"locationLatitude":-17.3935,"locationLongitude":-66.157}'
+
+curl -X POST http://localhost:3000/api/v1/plants/<plantId>/photos \
+  -H "Authorization: Bearer <token>" \
+  -F "photos=@./leaf.jpg" -F "photos=@./plant.png"
+```
 
 ## Quick check
 

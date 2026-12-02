@@ -382,3 +382,8 @@ hs_err_pid*
 ### AndroidStudio Patch ###
 
 !/gradle/wrapper/gradle-wrapper.jar
+.idea/
+
+/.idea/
+
+docs/
