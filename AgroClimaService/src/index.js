@@ -1,9 +1,18 @@
 import { env } from './config/env.js';
 import { sequelize } from './config/database.js';
+import { runPendingMigrations } from './database/migrator.js';
 import { createApp } from './app.js';
 
 const start = async () => {
   await sequelize.authenticate();
+
+  if (env.autoMigrate) {
+    await runPendingMigrations();
+  }
+  if (env.autoSync) {
+    await sequelize.sync({ alter: env.autoSyncAlter });
+  }
+
   const app = createApp();
   const server = app.listen(env.port, () => {
     console.log(`AgroClima service listening on port ${env.port}`);

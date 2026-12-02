@@ -35,4 +35,14 @@ export const env = {
     windowMs: Number(process.env.LOGIN_RATE_LIMIT_WINDOW_MINUTES ?? 15) * 60 * 1000,
     max: Number(process.env.LOGIN_RATE_LIMIT_MAX ?? 10),
   },
+  autoMigrate: process.env.AUTO_MIGRATE === 'true',
+  autoSync: process.env.AUTO_SYNC !== 'false',
+  autoSyncAlter: process.env.AUTO_SYNC_ALTER !== 'false',
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+    apiKey: process.env.CLOUDINARY_API_KEY,
+    apiSecret: process.env.CLOUDINARY_API_SECRET,
+    folder: process.env.CLOUDINARY_FOLDER ?? 'agroclima/plants',
+    timeoutMs: Number(process.env.CLOUDINARY_TIMEOUT_MS ?? 15000),
+  },
 };
