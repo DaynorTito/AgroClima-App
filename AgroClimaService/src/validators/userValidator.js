@@ -13,7 +13,8 @@ import {
 } from './rules.js';
 
 const URGENCY_LEVELS = ['low', 'medium', 'high', 'so_high'];
-const FORECAST_RANGES = ['day', 'week'];
+const FORECAST_RANGES = { day: 1, week: 7 };
+const MAX_FORECAST_DAYS = 16;
 const PROFILE_FIELDS = ['firstName', 'lastName', 'alerts', 'city', 'country'];
 
 export const validateRegistration = (body) => {
@@ -131,11 +132,23 @@ export const validatePreferences = (body) => {
 };
 
 export const validateForecastQuery = (query) => {
-  const range = query.range ?? 'day';
-  if (typeof range !== 'string' || !FORECAST_RANGES.includes(range)) {
-    throw validationError([
-      { field: 'range', issue: `Must be one of: ${FORECAST_RANGES.join(', ')}` },
-    ]);
+  if (query.days !== undefined && query.range !== undefined) {
+    throw validationError([{ field: 'days', issue: 'Use either days or range, not both' }]);
   }
-  return { range };
+
+  if (query.days !== undefined) {
+    const days = typeof query.days === 'string' && /^\d+$/.test(query.days)
+      ? Number(query.days)
+      : Number.NaN;
+    if (!Number.isInteger(days) || days < 1 || days > MAX_FORECAST_DAYS) {
+      throw validationError([{ field: 'days', issue: `Must be an integer from 1 to ${MAX_FORECAST_DAYS}` }]);
+    }
+    return { days };
+  }
+
+  const range = query.range ?? 'day';
+  if (typeof range !== 'string' || !Object.hasOwn(FORECAST_RANGES, range)) {
+    throw validationError([{ field: 'range', issue: 'Must be one of: day, week' }]);
+  }
+  return { days: FORECAST_RANGES[range] };
 };

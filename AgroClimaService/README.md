@@ -75,6 +75,8 @@ The OpenAPI JSON document is available at `http://localhost:3000/api-docs.json`.
 | PUT | /users/me/alert-preferences | Yes | Update notification preferences |
 | DELETE | /users/me | Yes | Delete my account |
 
+Forecast endpoints accept `?days=1` through `?days=16`. The existing `?range=day` and `?range=week` forms remain supported; send only one of `days` or `range`.
+
 
 
 
@@ -110,6 +112,24 @@ Without them, the photo endpoints respond `503 PHOTO_STORAGE_NOT_CONFIGURED` and
 | DELETE | /plants/{plantId} | Yes | Delete a plant and its photos |
 | POST | /plants/{plantId}/photos | Yes | Upload photos (multipart, field `photos`) |
 | DELETE | /plants/{plantId}/photos/{photoId} | Yes | Delete a photo |
+| GET | /plants/{plantId}/alerts | Yes | Evaluate forecast against this plant's configured environmental limits |
+
+Environmental limits are optional and can be set on plant creation or update. For example:
+
+```json
+{
+  "environmentRequirements": {
+    "temperatureMinC": 8,
+    "temperatureMaxC": 32,
+    "humidityMinPercent": 35,
+    "humidityMaxPercent": 85,
+    "precipitationMinMm": 1,
+    "precipitationMaxMm": 25
+  }
+}
+```
+
+The supported limits are `temperatureMinC`, `temperatureMaxC`, `humidityMinPercent`, `humidityMaxPercent`, `precipitationMinMm` and `precipitationMaxMm`. Alerts are calculated from the latest Open-Meteo forecast when requested; plants without configured limits produce no alerts. `GET /crops/{cropId}/alerts` evaluates all plants in a crop. These are forecast warnings, not official severe-weather alerts or irrigation recommendations.
 
 ```bash
 curl -X POST http://localhost:3000/api/v1/plants \

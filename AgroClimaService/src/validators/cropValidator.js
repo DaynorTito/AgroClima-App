@@ -14,6 +14,7 @@ import {
   readQueryString,
   readQueryEnum,
 } from './queryRules.js';
+import { readEnvironmentRequirements } from './environmentRequirements.js';
 
 const SORT_FIELDS = ['name', 'createdAt', 'lastUpdated'];
 const DEFAULT_SORT = { field: 'lastUpdated', direction: 'DESC' };
@@ -28,6 +29,7 @@ const PLANT_ITEM_FIELDS = [
   'speciesId',
   'locationLatitude',
   'locationLongitude',
+  'environmentRequirements',
 ];
 
 const readInteger = (body, field, issues, options) => {
@@ -57,6 +59,7 @@ const validatePlantItem = (item, issues) => {
     speciesId: readString(item, 'speciesId', issues, { max: 100 }),
     locationLatitude: readNumber(item, 'locationLatitude', issues, { min: -90, max: 90 }),
     locationLongitude: readNumber(item, 'locationLongitude', issues, { min: -180, max: 180 }),
+    environmentRequirements: readEnvironmentRequirements(item.environmentRequirements, issues),
   };
 
   const hasLatitude = isPresent(item.locationLatitude);

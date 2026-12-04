@@ -59,11 +59,11 @@ export const createUserController = ({ userService, forecastService }) => ({
   },
 
   getForecast: async (req, res) => {
-    const { range } = validateForecastQuery(req.query);
+    const { days } = validateForecastQuery(req.query);
     const forecast = await forecastService.getForecast({
       latitude: req.user.locationLatitude,
       longitude: req.user.locationLongitude,
-      range,
+      days,
     });
     res.json({
       message: 'Forecast retrieved successfully',

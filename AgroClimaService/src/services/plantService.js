@@ -4,7 +4,7 @@ import { detectImageType } from '../utils/imageSignature.js';
 
 const MAX_PHOTOS_PER_PLANT = 20;
 
-export const createPlantService = ({ plantRepository, cropAccess, photoStorage }) => {
+export const createPlantService = ({ plantRepository, cropAccess, photoStorage, climateAlertService }) => {
   const resolveRole = async (plant, userId) => {
     if (plant.createdBy === userId) {
       return 'owner';
@@ -95,6 +95,7 @@ export const createPlantService = ({ plantRepository, cropAccess, photoStorage }
         locationLongitude: dto.locationLongitude,
         cropId: dto.cropId ?? null,
         speciesId: dto.speciesId ?? null,
+        environmentRequirements: dto.environmentRequirements ?? null,
       });
     },
 
@@ -105,6 +106,11 @@ export const createPlantService = ({ plantRepository, cropAccess, photoStorage }
 
     async get(userId, plantId) {
       return withPhotos(await getReadable(userId, plantId));
+    },
+
+    async getAlerts(userId, plantId, days) {
+      const plant = await getReadable(userId, plantId);
+      return climateAlertService.getAlertsForPlants([plant], days);
     },
 
     async update(userId, plantId, fields) {
@@ -132,6 +138,7 @@ export const createPlantService = ({ plantRepository, cropAccess, photoStorage }
           type: plant.type,
           age: plant.age ?? null,
           speciesId: plant.speciesId ?? null,
+          environmentRequirements: plant.environmentRequirements ?? null,
           locationLatitude: inheritsLocation ? crop.locationLatitude : plant.locationLatitude,
           locationLongitude: inheritsLocation ? crop.locationLongitude : plant.locationLongitude,
           inheritsCropLocation: inheritsLocation,

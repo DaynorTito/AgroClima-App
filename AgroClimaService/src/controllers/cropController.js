@@ -103,13 +103,19 @@ export const createCropController = ({ cropService }) => ({
   },
 
   getForecast: async (req, res) => {
-    const { range } = validateForecastQuery(req.query);
-    const forecast = await cropService.getForecast(req.user.id, cropIdOf(req), range);
+    const { days } = validateForecastQuery(req.query);
+    const forecast = await cropService.getForecast(req.user.id, cropIdOf(req), days);
     res.json({
       message: 'Forecast retrieved successfully',
       error: null,
       forecast,
     });
+  },
+
+  getAlerts: async (req, res) => {
+    const { days } = validateForecastQuery(req.query);
+    const alerts = await cropService.getAlerts(req.user.id, cropIdOf(req), days);
+    res.json({ message: 'Climate alerts retrieved successfully', error: null, ...alerts });
   },
 
   share: async (req, res) => {

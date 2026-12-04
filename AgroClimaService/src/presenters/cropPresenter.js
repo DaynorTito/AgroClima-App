@@ -54,6 +54,7 @@ export const toCropPlant = (plant) => ({
   health: plant.health,
   cropId: plant.cropId,
   speciesId: plant.speciesId,
+  environmentRequirements: plant.environmentRequirements,
   createdAt: plant.createdAt.toISOString(),
   lastUpdated: plant.updatedAt.toISOString(),
 });

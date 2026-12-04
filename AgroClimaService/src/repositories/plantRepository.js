@@ -16,6 +16,7 @@ const UPDATABLE_FIELDS = [
   'locationLongitude',
   'cropId',
   'speciesId',
+  'environmentRequirements',
   'health',
   'inheritsCropLocation',
 ];

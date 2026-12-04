@@ -6,6 +6,7 @@ export const createCropService = ({
   userRepository,
   plantService,
   forecastService,
+  climateAlertService,
   alertGateway,
 }) => {
   const loadCrop = async (cropId) => {
@@ -94,13 +95,19 @@ export const createCropService = ({
       return plantService.listByCrop(userId, cropId, query);
     },
 
-    async getForecast(userId, cropId, range) {
+    async getForecast(userId, cropId, days) {
       const { crop } = await getReadable(userId, cropId);
       return forecastService.getForecast({
         latitude: crop.locationLatitude,
         longitude: crop.locationLongitude,
-        range,
+        days,
       });
+    },
+
+    async getAlerts(userId, cropId, days) {
+      await getReadable(userId, cropId);
+      const plants = await cropRepository.findPlantsForClimateAlerts(cropId);
+      return climateAlertService.getAlertsForPlants(plants, days);
     },
 
     async share(userId, cropId, usernameEmail) {

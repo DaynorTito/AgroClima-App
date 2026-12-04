@@ -65,6 +65,14 @@ export const createCropRepository = ({ sequelize, Crop, CropMember, Plant }) => 
     };
   },
 
+  async findPlantsForClimateAlerts(cropId) {
+    const plants = await Plant.findAll({
+      where: { cropId },
+      attributes: ['id', 'name', 'locationLatitude', 'locationLongitude', 'environmentRequirements'],
+    });
+    return plants.map(toPlain);
+  },
+
   async list({ userId, health, q, sort, page, limit }) {
     const memberships = await CropMember.findAll({ where: { userId }, attributes: ['cropId'] });
     const memberCropIds = memberships.map((membership) => membership.cropId);

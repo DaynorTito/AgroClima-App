@@ -12,6 +12,7 @@ import { createUserService } from './services/userService.js';
 import { createPlantService } from './services/plantService.js';
 import { createCropService } from './services/cropService.js';
 import { createForecastService } from './services/forecastService.js';
+import { createClimateAlertService } from './services/climateAlertService.js';
 import { createOpenMeteoProvider } from './providers/weather/openMeteoProvider.js';
 import { createCloudinaryPhotoStorage } from './providers/storage/cloudinaryPhotoStorage.js';
 import { createCropAccessGateway } from './gateways/cropAccessGateway.js';
@@ -36,21 +37,24 @@ export const buildContainer = () => {
 
   const authService = createAuthService({ userRepository, tokenService });
   const userService = createUserService({ userRepository });
-  const plantService = createPlantService({
-    plantRepository,
-    cropAccess: createCropAccessGateway({ cropRepository }),
-    photoStorage,
-  });
   const forecastService = createForecastService({
     providers: [createOpenMeteoProvider({ timeoutMs: env.weather.timeoutMs })],
     cache: createMemoryCache(),
     cacheTtlMs: env.weather.cacheTtlSeconds * 1000,
+  });
+  const climateAlertService = createClimateAlertService({ forecastService });
+  const plantService = createPlantService({
+    plantRepository,
+    cropAccess: createCropAccessGateway({ cropRepository }),
+    photoStorage,
+    climateAlertService,
   });
   const cropService = createCropService({
     cropRepository,
     userRepository,
     plantService,
     forecastService,
+    climateAlertService,
     alertGateway: createAlertGateway(),
   });
 

@@ -15,6 +15,7 @@ import {
   readQueryEnum,
   readQueryUuid,
 } from './queryRules.js';
+import { readEnvironmentRequirements } from './environmentRequirements.js';
 
 const MAX_AGE_MONTHS = 2147483647;
 const SORT_FIELDS = ['name', 'age', 'createdAt', 'lastUpdated'];
@@ -29,6 +30,7 @@ const UPDATE_FIELDS = [
   'cropId',
   'speciesId',
   'health',
+  'environmentRequirements',
 ];
 
 const readInteger = (body, field, issues, options) => {
@@ -64,6 +66,7 @@ export const validateCreatePlant = (body) => {
     }),
     cropId: readUuid(data, 'cropId', issues, { nullable: true }) ?? null,
     speciesId: readString(data, 'speciesId', issues, { max: 100 }),
+    environmentRequirements: readEnvironmentRequirements(data.environmentRequirements, issues),
   };
 
   throwIfInvalid(issues);
@@ -85,6 +88,7 @@ export const validateUpdatePlant = (body) => {
     locationLongitude: readNumber(data, 'locationLongitude', issues, { min: -180, max: 180 }),
     cropId: readUuid(data, 'cropId', issues, { nullable: true }),
     speciesId: readNullableString(data, 'speciesId', issues, { max: 100 }),
+    environmentRequirements: readEnvironmentRequirements(data.environmentRequirements, issues),
     health: readEnum(data, 'health', issues, HEALTH_LEVELS),
   };
 

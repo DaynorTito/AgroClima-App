@@ -7,6 +7,7 @@ export const createPlantRoutes = ({ plantController, authenticate }) => {
   router.post('/plants', authenticate, plantController.create);
   router.get('/plants', authenticate, plantController.list);
   router.get('/plants/:plantId', authenticate, plantController.get);
+  router.get('/plants/:plantId/alerts', authenticate, plantController.getAlerts);
   router.patch('/plants/:plantId', authenticate, plantController.update);
   router.delete('/plants/:plantId', authenticate, plantController.remove);
 

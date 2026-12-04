@@ -9,12 +9,13 @@ const toForecast = (entry, latitude, longitude) => ({
   location: { latitude, longitude },
   source: entry.source,
   fetchedAt: entry.fetchedAt,
+  days: entry.daily.length,
   daily: entry.daily,
 });
 
 export const createForecastService = ({ providers, cache, cacheTtlMs }) => ({
-  async getForecast({ latitude, longitude, range }) {
-    const days = RANGE_DAYS[range];
+  async getForecast({ latitude, longitude, range, days: requestedDays }) {
+    const days = requestedDays ?? RANGE_DAYS[range];
     const key = buildCacheKey(latitude, longitude, days);
     const cached = cache.get(key);
 

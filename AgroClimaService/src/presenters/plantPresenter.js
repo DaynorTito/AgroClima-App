@@ -9,6 +9,7 @@ export const toPlantCreated = (plant) => ({
   name: plant.name,
   locationLatitude: plant.locationLatitude,
   locationLongitude: plant.locationLongitude,
+  environmentRequirements: plant.environmentRequirements,
   health: plant.health,
   createdAt: plant.createdAt.toISOString(),
 });
@@ -19,6 +20,7 @@ export const toPlantSummary = (plant) => ({
   type: plant.type,
   health: plant.health,
   cropId: plant.cropId,
+  environmentRequirements: plant.environmentRequirements,
   lastUpdated: plant.updatedAt.toISOString(),
 });
 
@@ -34,6 +36,7 @@ export const toPlantDetail = ({ plant, photos }) => ({
   health: plant.health,
   cropId: plant.cropId,
   speciesId: plant.speciesId,
+  environmentRequirements: plant.environmentRequirements,
   createdAt: plant.createdAt.toISOString(),
   lastUpdated: plant.updatedAt.toISOString(),
 });
