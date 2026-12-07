@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.example.agroclima.R
 import com.example.agroclima.databinding.FragmentRegisterLocationBinding
+import com.example.agroclima.ui.viewmodel.AuthUiState
 import com.example.agroclima.ui.viewmodel.AuthViewModel
 import kotlinx.coroutines.launch
 
