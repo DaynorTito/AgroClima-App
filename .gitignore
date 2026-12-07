@@ -16,9 +16,7 @@ captures/
 *.apk
 output.json
 
-docs/
 
-/docs/
 # IntelliJ
 *.iml
 .idea/
@@ -386,3 +384,4 @@ hs_err_pid*
 
 /.idea/
 
+/.idea
