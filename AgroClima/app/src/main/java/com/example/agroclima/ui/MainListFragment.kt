@@ -40,6 +40,10 @@ class MainListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        view.findViewById<Button>(R.id.btnLogin).setOnClickListener {
+            findNavController().navigate(R.id.action_mainList_to_welcome)
+        }
+
         val recyclerView = view.findViewById<RecyclerView>(R.id.rvPlantList)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 

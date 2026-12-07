@@ -5,9 +5,53 @@
     app:startDestination="@id/plantListFragment">
 
     <fragment
+        android:id="@+id/welcomeFragment"
+        android:name="com.example.agroclima.ui.WelcomeFragment"
+        android:label="Welcome">
+        <action
+            android:id="@+id/action_welcome_to_login"
+            app:destination="@id/loginFragment" />
+        <action
+            android:id="@+id/action_welcome_to_register"
+            app:destination="@id/registerFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.example.agroclima.ui.LoginFragment"
+        android:label="Login">
+        <action
+            android:id="@+id/action_login_to_main"
+            app:destination="@id/plantListFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/registerFragment"
+        android:name="com.example.agroclima.ui.RegisterFragment"
+        android:label="Register">
+        <action
+            android:id="@+id/action_register_to_location"
+            app:destination="@id/locationFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/locationFragment"
+        android:name="com.example.agroclima.ui.LocationFragment"
+        android:label="Location">
+        <action
+            android:id="@+id/action_location_to_login"
+            app:destination="@id/loginFragment"
+            app:popUpTo="@id/welcomeFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <fragment
         android:id="@+id/plantListFragment"
         android:name="com.example.agroclima.ui.MainListFragment"
         android:label="Plant list">
+        <action
+            android:id="@+id/action_mainList_to_welcome"
+            app:destination="@id/welcomeFragment" />
         <action
             android:id="@+id/action_plantList_to_details"
             app:destination="@id/detailsFragment" />
