@@ -31,6 +31,12 @@
                 android:text="Login" />
         </LinearLayout>
 
+        <Button
+            android:id="@+id/btnOpenCamera"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/open_camera" />
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvPlantList"
             android:layout_width="match_parent"

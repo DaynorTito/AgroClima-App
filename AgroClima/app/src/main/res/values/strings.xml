@@ -1,3 +1,20 @@
 <resources>
     <string name="app_name">AgroClima</string>
+    <string name="camera_title">Cámara de AgroClima</string>
+    <string name="open_camera">Tomar fotografía</string>
+    <string name="camera_permission_request">Para tomar una fotografía, AgroClima necesita permiso para usar la cámara.</string>
+    <string name="camera_permission_rationale">El permiso de cámara permite obtener una imagen de la planta. No se activa hasta que usted lo autorice.</string>
+    <string name="camera_permission_denied">No se concedió el permiso. Puede seguir usando el resto de la aplicación; la captura no estará disponible.</string>
+    <string name="camera_permission_blocked">El permiso está desactivado. Habilítelo en Ajustes de la aplicación para tomar fotografías.</string>
+    <string name="camera_grant_permission">Conceder permiso</string>
+    <string name="camera_open_settings">Abrir ajustes</string>
+    <string name="camera_capture">Capturar fotografía</string>
+    <string name="camera_capture_again">Tomar otra fotografía</string>
+    <string name="camera_photo_description">Última fotografía capturada</string>
+    <string name="camera_capture_failed">No se pudo capturar la fotografía. Inténtelo de nuevo.</string>
+    <string name="camera_storage_failed">No se pudo preparar el almacenamiento privado de la aplicación.</string>
+    <string name="camera_provider_failed">No se pudo iniciar la cámara en este dispositivo.</string>
+    <string name="camera_rationale_title">Permiso de cámara</string>
+    <string name="camera_continue">Continuar</string>
+    <string name="camera_cancel">Ahora no</string>
 </resources>

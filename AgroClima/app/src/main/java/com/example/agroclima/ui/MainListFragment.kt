@@ -1,5 +1,6 @@
 package com.example.agroclima.ui
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -45,6 +46,10 @@ class MainListFragment : Fragment() {
 
         val recyclerView = view.findViewById<RecyclerView>(R.id.rvPlantList)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
+
+        view.findViewById<Button>(R.id.btnOpenCamera).setOnClickListener {
+            startActivity(Intent(requireContext(), CameraActivity::class.java))
+        }
 
         val plantAdapter = PlantAdapter { plant ->
             findNavController().navigate(
