@@ -1,0 +1,115 @@
+# 002 - Design System: Tasks
+
+Status: Draft. Depends on spec 001 being implemented. Commit message format: `T-002-nn: summary`.
+
+Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-1` yourself; use option (a) until the owner says otherwise.
+
+## Tasks
+
+- [ ] **T-002-01 [MOBILE] Color tokens, theme attributes and base theme**
+  - Objective: FR-002-01, FR-002-02.
+  - Files: `res/values/colors.xml`, `res/values-night/colors.xml`, `res/values/attrs.xml`, `res/values/themes.xml`, manifest `android:theme`.
+  - Depends on: T-001-12.
+  - Done when: AC-002-01 and the palette part of AC-002-02 pass; the app shows the new colors in light and dark.
+
+- [ ] **T-002-02 [MOBILE] Typography and Outfit font**
+  - Objective: FR-002-03.
+  - Files: `res/font/*`, `res/font/outfit.xml`, `res/values/type.xml`, font license file in the repo.
+  - Depends on: T-002-01.
+  - Done when: AC-002-03 holds. If the font files cannot be obtained, document `OI-06`, use the system font and keep the style definitions.
+
+- [ ] **T-002-03 [MOBILE] Dimensions and shapes**
+  - Objective: FR-002-04.
+  - Files: `res/values/dimens.xml`, `res/values/shapes.xml`.
+  - Depends on: T-002-01.
+  - Done when: every value of spec 5.4 exists as a named resource; no unused token is invented.
+
+- [ ] **T-002-04 [MOBILE] Component styles**
+  - Objective: FR-002-05.
+  - Files: `res/values/styles_components.xml`, theme wiring in `themes.xml`.
+  - Depends on: T-002-02, T-002-03.
+  - Done when: each style of plan section 5 exists and the gallery (T-002-12) renders it correctly; Material base style names verified against the chosen version.
+
+- [ ] **T-002-05 [MOBILE] Icon inventory**
+  - Objective: FR-002-06.
+  - Files: `res/drawable/ic_*.xml`.
+  - Depends on: T-002-03.
+  - Done when: every icon of spec section 7 exists (the 001 bottom-bar icons are not duplicated), 24dp, tintable, with no hardcoded colors.
+
+- [ ] **T-002-06 [MOBILE] Domain enums and semantic UI mappers**
+  - Objective: FR-002-07.
+  - Files: `domain/model/Health.kt`, `domain/model/AlertSeverity.kt`, `ui/common/HealthUi.kt`, `ui/common/SeverityUi.kt`, tests.
+  - Depends on: T-002-01, T-002-05, T-002-08 (strings).
+  - Done when: AC-002-05 passes.
+
+- [ ] **T-002-07 [MOBILE] Reusable state views**
+  - Objective: FR-002-08.
+  - Files: `res/layout/view_state_*.xml`, `ui/common/StateViews.kt`.
+  - Depends on: T-002-04, T-002-05, T-001-09 (`Loadable`).
+  - Done when: a `Loadable<T>` bound to the views shows exactly one of loading, empty, error, content.
+
+- [ ] **T-002-08 [MOBILE] Shared strings and time formatters**
+  - Objective: FR-002-09.
+  - Files: `res/values/strings.xml` (section 9 keys), `ui/common/TimeFormatters.kt`, tests.
+  - Depends on: T-001-12.
+  - Done when: AC-002-07 passes; no duplicate string keys remain between 001 and 002.
+
+- [ ] **T-002-09 [MOBILE] Form helpers and progress button**
+  - Objective: FR-002-10.
+  - Files: `ui/common/FormExtensions.kt`, `ui/common/ProgressButton.kt`, layout snippets.
+  - Depends on: T-002-04, T-002-08.
+  - Done when: AC-002-09 passes in the gallery.
+
+- [ ] **T-002-10 [MOBILE] Dialogs and ErrorUiMapper**
+  - Objective: FR-002-11, FR-002-12.
+  - Files: `ui/common/AppDialogs.kt`, `ui/common/ErrorUiMapper.kt`, tests.
+  - Depends on: T-001-05 (`AppError`), T-002-08.
+  - Done when: AC-002-08 and AC-002-10 pass.
+
+- [ ] **T-002-11 [MOBILE] Apply the theme to the application shell**
+  - Objective: AC-002-12.
+  - Files: `res/layout/activity_main.xml`, `res/menu/bottom_nav_menu.xml`, placeholder fragments.
+  - Depends on: T-002-04, T-002-05.
+  - Done when: AC-002-12 holds in light and dark, and toolbar and bottom-bar heights match the spec.
+
+- [ ] **T-002-12 [MOBILE] Debug component gallery**
+  - Objective: FR-002-14.
+  - Files: `src/debug/.../DebugGalleryActivity.kt`, layout, debug manifest overlay.
+  - Depends on: T-002-04 to T-002-10.
+  - Done when: AC-002-04, AC-002-06, AC-002-13 hold; screenshots (light and dark) are saved in `specs/002-design-system/evidence/`.
+
+- [ ] **T-002-13 [MOBILE] Contrast and accessibility verification**
+  - Objective: FR-002-13.
+  - Files: `src/test/.../PaletteContrastTest.kt`.
+  - Depends on: T-002-01, T-002-12.
+  - Done when: AC-002-02 and AC-002-11 pass; the result and the state of `OD-002-1` are written below.
+
+- [ ] **T-002-14 [MOBILE] Close-out**
+  - Objective: prove the whole spec.
+  - Files: this file, `spec.md` status, `README.md` status table.
+  - Depends on: all above.
+  - Done when: every `AC-002-xx` has evidence; spec status is `Implemented`; spec changes found along the way are written back.
+
+## Acceptance checklist (copy evidence here)
+
+| AC | Evidence |
+|----|----------|
+| AC-002-01 | |
+| AC-002-02 | |
+| AC-002-03 | |
+| AC-002-04 | |
+| AC-002-05 | |
+| AC-002-06 | |
+| AC-002-07 | |
+| AC-002-08 | |
+| AC-002-09 | |
+| AC-002-10 | |
+| AC-002-11 | |
+| AC-002-12 | |
+| AC-002-13 | |
+
+## Open decision log for this spec
+
+| ID | State | Note |
+|----|-------|------|
+| OD-002-1 | Open | Button contrast 4.20:1. Default (a) keep `#618725`. |

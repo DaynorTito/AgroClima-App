@@ -1,0 +1,16 @@
+# 003 - Login and Session: Tasks
+
+Read constitution, `spec.md`, `plan.md`. Commit format `T-003-nn: summary`. A task is done only when its "Done when" holds (C-TEST-03).
+
+- [ ] **T-003-01 [MOBILE] Room database and UserEntity**. Files: `AgroClimaDatabase`, `UserEntity`, `UserDao`, container wiring, exported schema. Depends: T-002-14. Done when: AC-003-15; DAO instrumented test passes.
+- [ ] **T-003-02 [MOBILE] Auth and user APIs, DTOs, mappers**. Files: `AuthApi`, `UserApi`, DTOs, `UserMapper`, tests. Depends: T-003-01. Done when: DTO decoding tests cover nullable `city`/`country` and the login response.
+- [ ] **T-003-03 [MOBILE] Feature flags, hooks and cleaner registry**. Files: `FeatureFlags`, `SessionHooks`, `LocalDataCleaner`, container wiring. Depends: T-003-01. Done when: AC-003-13 registry test passes.
+- [ ] **T-003-04 [MOBILE] UserRepository**. Files: `UserRepository(+Impl)`. Depends: T-003-02. Done when: `refreshProfile()` upserts and `observeProfile()` emits; error mapped through `safeApiCall`.
+- [ ] **T-003-05 [MOBILE] AuthRepository (login, logout)**. Files: `AuthRepository(+Impl)`. Depends: T-003-02, T-003-03. Done when: AC-003-07 (token stored), AC-003-08, AC-003-13 pass at repository level.
+- [ ] **T-003-06 [MOBILE] Splash screen and session check**. Files: `SplashFragment`, `SplashViewModel`, layout, nav actions. Depends: T-003-04. Done when: AC-003-01 to AC-003-04 pass.
+- [ ] **T-003-07 [MOBILE] Welcome screen**. Files: `WelcomeFragment`, layout. Depends: T-003-06. Done when: AC-003-05 and AC-003-16 hold.
+- [ ] **T-003-08 [MOBILE] Login screen**. Files: `LoginFragment`, `LoginViewModel`, layout, strings. Depends: T-003-05, T-003-07. Done when: AC-003-06 to AC-003-12, AC-003-14, AC-003-16 hold.
+- [ ] **T-003-09 [MOBILE] Chrome registry update**. Files: `ChromeConfig`. Depends: T-003-07. Done when: Splash, Welcome, Login show no toolbar and no bottom bar.
+- [ ] **T-003-10 [MOBILE] Close-out**. Files: this file, `spec.md` status, `README.md` status table. Depends: all. Done when: every `AC-003-xx` has evidence below and spec status is `Implemented`.
+
+Acceptance evidence: add one line per AC (`AC-003-nn: test name or manual note`) under this heading when closing the spec.

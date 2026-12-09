@@ -1,0 +1,117 @@
+# Android Baseline Audit
+
+Audit date: 2026-12-09
+Scope: existing Android client in `AgroClima/`, before foundation implementation.
+
+## Build result
+
+The initial build could not configure Gradle because `gradle/libs.versions.toml` defined `retrofit`, `cameraX` and `converter-gson` more than once. The repeated definitions were removed without changing dependency versions.
+
+Verification after that correction:
+
+- `cd AgroClima && ./gradlew assembleDebug testDebugUnitTest` — passed.
+- Gradle reported an experimental `android.disallowKotlinSourceSets=false` option and an Android SDK XML version warning. Neither prevented the build.
+
+## Project and package inventory
+
+- One Android Gradle project, `AgroClima`, with one application module, `:app`.
+- Namespace and application ID: `com.example.agroclima`.
+- Existing packages:
+  - `data.local`: Room database, crop/plant entities, DAOs and entity mappers.
+  - `data.mock`: demo crop, plant and species data.
+  - `data.repository`: a plant repository backed by Room and demo data.
+  - `data`: user preferences backed by DataStore.
+  - `domain.model`: crop, plant, species and health models.
+  - `domain.network`: Retrofit API, response/request models and client.
+  - `ui`: welcome, login, registration, location, plant list/details, camera and settings screens.
+  - `ui.viewmodel`: authentication and plant list/detail ViewModels, adapter and divider.
+  - `ui.theme`: Compose theme, color and typography definitions.
+  - `demo`: a collections exercise invoked by the launcher Activity.
+- The project contains both XML/Fragment screens and Compose UI. The launcher `MainActivity` currently renders a Compose greeting and starts a separate plant-list Activity; it does not host the existing Navigation graph as the single app shell.
+- Existing navigation resources cover welcome, login, registration, location, plant list and details. Additional Activities exist for the plant list, details and camera.
+- Existing tests include example/template tests, a collection demo test, a repository test, a Room instrumentation test and an instrumentation template test.
+
+## Build configuration and dependency versions
+
+The configured Android values match the constitution:
+
+| Setting | Existing value | Required value |
+|---------|----------------|----------------|
+| Namespace | `com.example.agroclima` | `com.example.agroclima` |
+| Application ID | `com.example.agroclima` | `com.example.agroclima` |
+| Compile SDK | 37 | 37 |
+| Minimum SDK | 29 | 29 |
+| Target SDK | 36 | 36 |
+| Version code | 1 | 1 |
+| Version name | `1.0` | `1.0` |
+
+Versions currently declared in `gradle/libs.versions.toml`:
+
+| Alias | Version |
+|-------|---------|
+| Android Gradle Plugin | `9.1.1` |
+| Kotlin | `2.2.10` |
+| KSP | `2.2.10-2.0.2` |
+| Core KTX | `1.10.1` |
+| DataStore Preferences | `1.3.0` |
+| AppCompat | `1.8.0` |
+| Lifecycle Runtime KTX | `2.6.1` |
+| Lifecycle ViewModel KTX | `2.9.4` |
+| Activity Compose | `1.8.0` |
+| Compose BOM | `2026.02.01` |
+| Navigation Fragment/UI KTX | `2.10.2` |
+| RecyclerView | `1.4.0` |
+| Retrofit | `3.0.0` |
+| Gson converter | `3.0.0` |
+| OkHttp logging interceptor | `5.5.1` |
+| CameraX | `1.4.2` |
+| Room | `2.7.2` |
+| JUnit | `4.13.2` |
+| AndroidX JUnit | `1.1.5` |
+| Espresso | `3.5.1` |
+| Safe Args Gradle plugin | `2.10.2` (declared directly in the root build file) |
+
+The app also enables ViewBinding and Compose. Retrofit, its Gson converter, the logging interceptor and CameraX dependencies are each declared twice in the app module. The catalog contains Compose, Room and CameraX dependencies beyond the initial foundation scope. Kotlin serialization, Coroutines test, MockWebServer and the foundation test helpers are not configured.
+
+## Existing resources and screens
+
+- XML layouts exist for welcome, login, registration, location, plant list, plant details, camera, settings dialog and plant rows.
+- Resource directories include launcher assets, a small set of custom drawables, light and night color/theme resources, strings, navigation, backup rules and data-extraction rules.
+- The existing theme extends the platform Material light theme, not Material 3 DayNight. Existing colors use legacy names and do not match spec 002 tokens.
+- Several screen labels, form labels and navigation labels are written directly in Kotlin or navigation XML. `strings.xml` contains Spanish user-facing camera strings, while the project constitution requires English.
+- The design system's Outfit fonts, shared component styles, reusable state views and debug gallery are not present.
+
+## Architecture and integration findings
+
+| Area | Existing state | Direction from constitution/specs |
+|------|----------------|-----------------------------------|
+| UI | Compose launcher plus multiple Activities and Fragments; navigation graph is not the launcher shell. | Keep one Activity, XML layouts, Fragments, Navigation Component and ViewBinding; remove the parallel Compose implementation as the owning tasks replace it. |
+| State | Some ViewModels exist, but no shared `Loadable`, one-shot event or factory convention is present. | MVVM with `StateFlow`, lifecycle-aware collection and the shared helpers in spec 001. |
+| Data layer | Room and a repository exist; the repository accepts `Context` and owns SharedPreferences for demo seeding. Retrofit models and service are under `domain.network`. No repository interface or remote/local source boundary exists. | Keep reusable domain concepts and Room work where compatible; move new network/DTO/repository responsibilities to the specified data packages as tasks require. |
+| Network | Retrofit uses Gson and a singleton client with a hardcoded `http://localhost:3000/api/v1/` URL. The HTTP logging interceptor is configured at `BODY` level. | Use `BuildConfig.API_BASE_URL`, OkHttp with safe debug-only logging, kotlinx.serialization, typed error handling and a single app container. |
+| Session/security | No encrypted session store or session-expiry flow is present. The manifest allows backup. `local.properties` is ignored and not tracked. | Implement the spec 001 Keystore/DataStore session design; disable backup and apply the specified manifest/network policy. |
+| Manifest | Declares camera permission and camera feature, but not `INTERNET`; `android:allowBackup` is `true`. Camera and multiple screen Activities are registered. | Declare only required permissions, preserve only scoped components, add `INTERNET` for API use, and set `allowBackup` to `false`. |
+| Persistence | Room schema has crop and plant entities. DataStore preferences coexist with SharedPreferences. Room is currently version 1 and exports schema. | Follow the owner specs for first-use Room ownership, keep preferences typed in DataStore, and do not use destructive migrations. |
+| Demo/legacy code | Mock data, `CollectionsDemo`, a Compose greeting, and course/demo screens are part of the current app. The launcher logs collection-demo output. | Reuse only code that satisfies a product spec; remove exercise/demo paths when their owning task replaces them. Do not retain duplicate screen implementations. |
+
+## Keep, replace or remove
+
+| Existing item | Decision | Scope |
+|---------------|----------|-------|
+| Existing Android project, module, package ID and fixed Android build values | Keep | Foundation work must adapt the brownfield project. |
+| Domain crop/plant models and Room mappings | Assess and keep compatible portions | Feature specs own any schema/model changes; do not mass-migrate them in the audit task. |
+| Existing Fragment/XML screens and navigation resources | Replace or adapt incrementally | Spec 001 owns the shell; feature specs own their screens. |
+| Compose launcher, Compose theme and Compose dependencies | Remove as the XML shell replaces the draft | Spec 001/002 scope; avoid duplicate implementations. |
+| Mock data, collections exercise and demo-seeding path | Remove from production flows | Keep only if a test or an explicit spec requires it. |
+| Retrofit singleton, Gson DTOs and hardcoded URL/body logging | Replace | Spec 001 owns client construction and error/session behavior. |
+| SharedPreferences demo marker | Remove | It is not a product preference or persistence contract. |
+| DataStore-backed settings | Reassess against owner specs | Keep only specified settings; token storage must use the encrypted session design. |
+| Current theme, colors, strings and screen-specific styling | Replace incrementally | Spec 002 and owning screen specs provide the approved English resource system. |
+| Template tests | Replace with behavior tests as tasks implement their contracts | Do not remove existing behavior tests before equivalent coverage exists. |
+
+## Reference availability and follow-up
+
+- The API client guide is available in the backend project at `AgroClimaService/docs/GUIA_API_CLIENTE.md`; backend changes remain outside this Android task.
+- The architecture folder contains the decision log and traceability matrix. The backend and UI change registers are available under `docs/api/` and `docs/ui/`.
+- The original UI Specification is not present as a separate read-only document in the workspace. Use the existing feature specs and approved UI change register; add the original reference when it becomes available rather than reconstructing it.
+- The dependency list, package structure and retained legacy decisions must be revisited by the foundation tasks as the implementation is replaced.

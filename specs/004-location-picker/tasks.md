@@ -1,0 +1,16 @@
+# 004 - Location Picker: Tasks
+
+Read constitution, `spec.md`, `plan.md`. Commit format `T-004-nn: summary`.
+
+- [ ] **T-004-01 [MOBILE] Add MapLibre and verify compatibility**. Files: `libs.versions.toml`, app Gradle, `baseline-audit.md`, manifest permissions. Depends: T-003-10. Done when: app builds with the dependency, version and `minSdk` recorded (`OI-07`), a throwaway map renders in the debug gallery or a scratch screen.
+- [ ] **T-004-02 [MOBILE] Pure domain code**. Files: `PickedLocation`, `LocationValidator`, `CameraDefaults`, tests. Depends: T-004-01. Done when: AC-004-02 (calculator part) and AC-004-08 pass.
+- [ ] **T-004-03 [MOBILE] AgroMapView and MapStyleProvider**. Files: `ui/map/*`, layout, dimens use from 002. Depends: T-004-01, T-002-14. Done when: AC-004-01 and AC-004-12 hold in light and dark; lifecycle forwarded; style URL only in `MapStyleProvider`.
+- [ ] **T-004-04 [MOBILE] Place search repository**. Files: `PlaceSearchRepository(+GeocoderImpl)`, tests with a fake geocoder. Depends: T-004-02. Done when: forward and reverse lookups map to the domain types; failures return empty results or `null` city and country.
+- [ ] **T-004-05 [MOBILE] Device location provider**. Files: `DeviceLocationProvider(+LocationManagerImpl)`, permission helper. Depends: T-004-02. Done when: fake-provider tests pass for granted, denied, timeout; manual check on an API 29 and an API 33+ device.
+- [ ] **T-004-06 [MOBILE] LocationPickerViewModel**. Files: `LocationPickerViewModel`, `LocationPickerUiState`, handler registry. Depends: T-004-04, T-004-05. Done when: AC-004-03 (state part), AC-004-04, AC-004-05, AC-004-07, AC-004-10 pass.
+- [ ] **T-004-07 [MOBILE] LocationPickerFragment and layout**. Files: fragment, layout, strings, nav destination with `mode` argument. Depends: T-004-03, T-004-06. Done when: AC-004-03, AC-004-06, AC-004-11 hold manually.
+- [ ] **T-004-08 [MOBILE] CROP_PICK handler and result delivery**. Files: `LocationConfirmHandlers` (CROP_PICK), `picked_location` constant. Depends: T-004-07. Done when: AC-004-09 passes.
+- [ ] **T-004-09 [MOBILE] Editable and read-only preview usage**. Files: preview helper that opens S05 from a tap. Depends: T-004-08. Done when: AC-004-01 (tap behavior) holds.
+- [ ] **T-004-10 [MOBILE] Close-out**. Files: this file, `spec.md` status, `README.md`. Depends: all. Done when: every `AC-004-xx` has evidence; AC-004-13 verified by reviewing the manifest and repository for secrets; `OI-07` and `OI-08` updated in the decision log.
+
+Acceptance evidence: add one line per AC under this heading when closing the spec.

@@ -1,0 +1,110 @@
+# 001 - App Foundation: Tasks
+
+Status: Draft. Order matters. Tick a box only when the "Done when" column is satisfied (C-TEST-03). Commit message format: `T-001-nn: summary`.
+
+Before starting: read constitution, `spec.md`, `plan.md`.
+
+| Tag | Meaning |
+|-----|---------|
+| [MOBILE] | Android work in this repository |
+
+## Tasks
+
+- [x] **T-001-01 [MOBILE] Baseline audit**
+  - Objective: understand the existing project before changing it.
+  - Files: `docs/architecture/baseline-audit.md` (new). Reads the whole project.
+  - Depends on: none.
+  - Work: build the project and record the result; list modules, packages, screens, resources and dependencies; list deviations from the constitution (stack, packages, Compose usage, hardcoded strings or colors, secrets, deprecated libraries); decide per item keep, change or remove; record Gradle values and current versions.
+  - Done when: AC-001-01 holds; if the build fails, the fix is committed and the build passes.
+  - Evidence: `docs/architecture/baseline-audit.md`; `cd AgroClima && ./gradlew assembleDebug testDebugUnitTest` passed after removing duplicate TOML catalog entries.
+
+- [ ] **T-001-02 [MOBILE] Gradle configuration and version catalog**
+  - Objective: FR-001-02, FR-001-03, FR-001-15 (build side).
+  - Files: `gradle/libs.versions.toml`, root and app Gradle files, `local.properties` handling.
+  - Depends on: T-001-01.
+  - Work: set the fixed build values; enable ViewBinding and BuildConfig; add plugins; move every version to the catalog; add only the dependencies of spec section FR-001-03; define `API_BASE_URL` per build type (section 6.1), failing the release build when unset; remove unused or duplicated dependencies.
+  - Done when: AC-001-02, AC-001-03, AC-001-04 hold; chosen versions are written into `baseline-audit.md`.
+
+- [ ] **T-001-03 [MOBILE] Package skeleton and AppContainer**
+  - Objective: FR-001-04.
+  - Files: `AgroClimaApp.kt`, `di/AppContainer.kt`, `core/dispatch/AppDispatchers.kt`, `AndroidManifest.xml` (application name).
+  - Depends on: T-001-02.
+  - Done when: the app starts; `AppContainer` is reachable from any Fragment through the extension created in T-001-08 (stub allowed until then); package folders exist.
+
+- [ ] **T-001-04 [MOBILE] Test infrastructure**
+  - Objective: FR-001-16.
+  - Files: `src/test/.../MainDispatcherRule.kt`, `src/test/.../fakes/`, `src/test/.../MockWebServerHelper.kt`, `src/androidTest` setup.
+  - Depends on: T-001-03.
+  - Done when: one trivial test in each source set runs green with `./gradlew testDebugUnitTest` and `connectedDebugAndroidTest` (or the emulator run).
+
+- [ ] **T-001-05 [MOBILE] Result and error model**
+  - Objective: FR-001-07 (types and mapper).
+  - Files: `core/result/*`, `data/remote/dto/ErrorEnvelopeDto.kt`, tests.
+  - Depends on: T-001-04.
+  - Work: types from spec 6.2; `ErrorMapper` with the kind table; `safeApiCall`; `204` support.
+  - Done when: AC-001-05 and AC-001-06 pass.
+
+- [ ] **T-001-06 [MOBILE] JSON policy and PATCH body helper**
+  - Objective: FR-001-06.
+  - Files: `data/remote/JsonProvider.kt`, `data/remote/PatchBody.kt`, tests.
+  - Depends on: T-001-05.
+  - Done when: AC-001-09 and AC-001-10 pass.
+
+- [ ] **T-001-07 [MOBILE] Secure session store**
+  - Objective: FR-001-09.
+  - Files: `data/local/session/TokenCipher.kt`, `SessionStore.kt`, `DataStoreSessionStore.kt`, androidTest.
+  - Depends on: T-001-04.
+  - Done when: AC-001-11 passes on an emulator.
+
+- [ ] **T-001-08 [MOBILE] Session manager, auth interceptor and API client**
+  - Objective: FR-001-05, FR-001-08.
+  - Files: `data/session/SessionManager.kt`, `SessionEvents.kt`, `data/remote/AuthInterceptor.kt`, `ApiClientFactory.kt`, wiring in `AppContainer`, tests.
+  - Depends on: T-001-05, T-001-06, T-001-07.
+  - Done when: AC-001-07, AC-001-08, AC-001-12 pass.
+
+- [ ] **T-001-09 [MOBILE] MVVM conventions and paging helpers**
+  - Objective: FR-001-10, FR-001-11.
+  - Files: `ui/common/Loadable.kt`, `UiEvent.kt`, `ViewModelFactories.kt`, `FragmentExt.kt`, `core/paging/*`, tests.
+  - Depends on: T-001-03, T-001-05.
+  - Done when: AC-001-16 passes; a sample ViewModel in a test uses the factory and exposes a `StateFlow<Loadable<...>>`.
+
+- [ ] **T-001-10 [MOBILE] Application shell**
+  - Objective: FR-001-12, FR-001-13, FR-001-14.
+  - Files: `ui/MainActivity.kt`, `ui/AppChrome.kt`, `ui/ChromeConfig.kt`, `res/layout/activity_main.xml`, `res/navigation/nav_graph.xml`, `res/menu/bottom_nav_menu.xml`, four bottom-bar icons (outlined and filled), `ui/placeholder/PlaceholderFragment.kt`, strings `nav_home`, `nav_crops`, `nav_alerts`, `nav_profile`.
+  - Depends on: T-001-08, T-001-09.
+  - Work: single Activity, NavHost, toolbar, bottom bar; chrome registry; back callback; edge-to-edge and insets; session-expired observer with snackbar.
+  - Done when: AC-001-14, AC-001-15, AC-001-17 hold.
+
+- [ ] **T-001-11 [MOBILE] Manifest and security hardening**
+  - Objective: FR-001-15.
+  - Files: `AndroidManifest.xml`, `src/debug/res/xml/network_security_config.xml`, debug manifest overlay, `.gitignore`.
+  - Depends on: T-001-02.
+  - Done when: AC-001-13 holds; `local.properties` is ignored by Git.
+
+- [ ] **T-001-12 [MOBILE] Verification and close-out**
+  - Objective: prove the whole spec.
+  - Files: `baseline-audit.md` (update), `specs/001-app-foundation/spec.md` (status), `README.md` status table.
+  - Depends on: all above.
+  - Done when: every `AC-001-xx` is verified and ticked in this file with evidence (test name or manual note); spec status set to `Implemented`; any spec change discovered along the way is written back into `spec.md`.
+
+## Acceptance checklist (copy evidence here)
+
+| AC | Evidence |
+|----|----------|
+| AC-001-01 | `docs/architecture/baseline-audit.md` |
+| AC-001-02 | |
+| AC-001-03 | |
+| AC-001-04 | |
+| AC-001-05 | |
+| AC-001-06 | |
+| AC-001-07 | |
+| AC-001-08 | |
+| AC-001-09 | |
+| AC-001-10 | |
+| AC-001-11 | |
+| AC-001-12 | |
+| AC-001-13 | |
+| AC-001-14 | |
+| AC-001-15 | |
+| AC-001-16 | |
+| AC-001-17 | |
