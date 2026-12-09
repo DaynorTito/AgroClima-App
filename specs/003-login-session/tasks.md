@@ -15,4 +15,6 @@ Read constitution, `spec.md`, `plan.md`. Commit format `T-003-nn: summary`. A ta
 
 Acceptance evidence: add one line per AC (`AC-003-nn: test name or manual note`) under this heading when closing the spec.
 
+`T-003-01` implementation evidence: `AgroClimaDatabase` exports and migrates v1 to v2, `UserEntity` and `UserDao` are defined and wired into `AppContainer`, and `app/schemas/.../2.json` contains `user_profile`. `AgroClimaDatabaseTest.migrationFromVersionOnePreservesCropAndPlantData` verifies preserved crop/plant rows and cached-profile CRUD; `compileDebugAndroidTestKotlin` passed after repairing the instrumented test structure. Execution on an Android device remains pending because no `adb` executable/device is available in this environment.
+
 Owner-directed validation timing: defer test execution until the complete login, location-picker and registration feature flows are implemented. No task or spec may be marked done until its required checks have then passed.

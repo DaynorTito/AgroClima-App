@@ -79,44 +79,44 @@ class AgroClimaDatabaseTest {
             reopened.close()
             context.deleteDatabase(databaseName)
         }
+    }
 
-        @Test
-        fun cropCacheSortsByCreationTimeAndPersistsDrafts() = runBlocking {
-            val database = Room.inMemoryDatabaseBuilder(
-                context,
-                AgroClimaDatabase::class.java
-            ).build()
+    @Test
+    fun cropCacheSortsByCreationTimeAndPersistsDrafts() = runBlocking {
+        val database = Room.inMemoryDatabaseBuilder(
+            context,
+            AgroClimaDatabase::class.java
+        ).build()
 
-            try {
-                database.cropCacheDao().upsertAll(
-                    listOf(
-                        sampleCachedCrop.copy(id = "newer", createdAt = "2026-02-01T00:00:00Z"),
-                        sampleCachedCrop.copy(id = "older", createdAt = "2026-01-01T00:00:00Z")
-                    )
+        try {
+            database.cropCacheDao().upsertAll(
+                listOf(
+                    sampleCachedCrop.copy(id = "newer", createdAt = "2026-02-01T00:00:00Z"),
+                    sampleCachedCrop.copy(id = "older", createdAt = "2026-01-01T00:00:00Z")
                 )
-                database.cropDraftDao().upsert(
-                    CropDraftEntity(
-                        id = "draft-1",
-                        name = "Draft crop",
-                        description = null,
-                        latitude = null,
-                        longitude = null,
-                        updatedAt = 1L
-                    )
+            )
+            database.cropDraftDao().upsert(
+                CropDraftEntity(
+                    id = "draft-1",
+                    name = "Draft crop",
+                    description = null,
+                    latitude = null,
+                    longitude = null,
+                    updatedAt = 1L
                 )
+            )
 
-                assertEquals(
-                    listOf("older", "newer"),
-                    database.cropCacheDao().observeCrops(null, null, "createdAt")
-                        .first().map(CropCacheEntity::id)
-                )
-                assertEquals(
-                    "Draft crop",
-                    database.cropDraftDao().observeAll().first().single().name
-                )
-            } finally {
-                database.close()
-            }
+            assertEquals(
+                listOf("older", "newer"),
+                database.cropCacheDao().observeCrops(null, null, "createdAt")
+                    .first().map(CropCacheEntity::id)
+            )
+            assertEquals(
+                "Draft crop",
+                database.cropDraftDao().observeAll().first().single().name
+            )
+        } finally {
+            database.close()
         }
     }
 
