@@ -40,12 +40,13 @@ Before starting: read constitution, `spec.md`, `plan.md`.
   - Done when: one trivial test in each source set runs green with `./gradlew testDebugUnitTest` and `connectedDebugAndroidTest` (or the emulator run).
   - Evidence: `./gradlew testDebugUnitTest connectedDebugAndroidTest` passed on Xiaomi `24115RA8EG`; added `MainDispatcherRule`, `FakeAppDispatchers` and `MockWebServerHelper`.
 
-- [ ] **T-001-05 [MOBILE] Result and error model**
+- [x] **T-001-05 [MOBILE] Result and error model**
   - Objective: FR-001-07 (types and mapper).
   - Files: `core/result/*`, `data/remote/dto/ErrorEnvelopeDto.kt`, tests.
   - Depends on: T-001-04.
   - Work: types from spec 6.2; `ErrorMapper` with the kind table; `safeApiCall`; `204` support.
   - Done when: AC-001-05 and AC-001-06 pass.
+  - Evidence: `ErrorMapperTest` covers documented HTTP status/code mappings, field details and malformed error bodies; `SafeApiCallTest` covers I/O/timeouts, malformed success JSON and a 204 response; `./gradlew assembleDebug testDebugUnitTest` passed.
 
 - [ ] **T-001-06 [MOBILE] JSON policy and PATCH body helper**
   - Objective: FR-001-06.
@@ -98,8 +99,8 @@ Before starting: read constitution, `spec.md`, `plan.md`.
 | AC-001-02 | `cd AgroClima && ./gradlew assembleDebug testDebugUnitTest` |
 | AC-001-03 | Gradle `android` configuration in `AgroClima/app/build.gradle.kts` |
 | AC-001-04 | Catalog and dependency alias review in `AgroClima/gradle/libs.versions.toml` and `AgroClima/app/build.gradle.kts` |
-| AC-001-05 | |
-| AC-001-06 | |
+| AC-001-05 | `ErrorMapperTest`, `SafeApiCallTest` |
+| AC-001-06 | `SafeApiCallTest.acceptsNoContentResponseWithoutParsingABody` |
 | AC-001-07 | |
 | AC-001-08 | |
 | AC-001-09 | |
