@@ -5,7 +5,7 @@ Read constitution, `spec.md`, `plan.md`. Commit format `T-003-nn: summary`. A ta
 - [ ] **T-003-01 [MOBILE] Extend Room with cached UserEntity**. Files: existing `AgroClimaDatabase`, v1-to-v2 migration, `UserEntity`, `UserDao`, container wiring, exported schema. Depends: T-002-03. Done when: AC-003-15; migration and DAO instrumented checks pass.
 - [x] **T-003-02 [MOBILE] Auth and user APIs, DTOs, mappers**. Files: `AuthApi`, `UserApi`, DTOs, `UserMapper`, tests. Depends: T-003-01. Done when: DTO decoding tests cover nullable `city`/`country` and the login response.
 - [x] **T-003-03 [MOBILE] Feature flags, hooks and cleaner registry**. Files: `FeatureFlags`, `SessionHooks`, `LocalDataCleaner`, container wiring. Depends: T-003-01. Done when: AC-003-13 registry test passes.
-- [ ] **T-003-04 [MOBILE] UserRepository**. Files: `UserRepository(+Impl)`. Depends: T-003-02. Done when: `refreshProfile()` upserts and `observeProfile()` emits; error mapped through `safeApiCall`.
+- [x] **T-003-04 [MOBILE] UserRepository**. Files: `UserRepository(+Impl)`. Depends: T-003-02. Done when: `refreshProfile()` upserts and `observeProfile()` emits; error mapped through `safeApiCall`.
 - [ ] **T-003-05 [MOBILE] AuthRepository (login, logout)**. Files: `AuthRepository(+Impl)`. Depends: T-003-02, T-003-03. Done when: AC-003-07 (token stored), AC-003-08, AC-003-13 pass at repository level.
 - [ ] **T-003-06 [MOBILE] Splash screen and session check**. Files: `SplashFragment`, `SplashViewModel`, layout, nav actions. Depends: T-003-04. Done when: AC-003-01 to AC-003-04 pass.
 - [ ] **T-003-07 [MOBILE] Welcome screen**. Files: `WelcomeFragment`, layout. Depends: T-003-06. Done when: AC-003-05 and AC-003-16 hold.
@@ -20,5 +20,7 @@ Acceptance evidence: add one line per AC (`AC-003-nn: test name or manual note`)
 `T-003-02` evidence: `AuthDtosTest` passes for login response decoding, nullable `city`/`country` decoding, nullable-default decoding and DTO/entity/domain mapping.
 
 `T-003-03` evidence: `SessionHooksTest` passes for default feature flags and continuation through failing post-login, logout and local-cleaner hooks. `SessionHooks` supports an injected logger so failure handling is deterministic in JVM tests.
+
+`T-003-04` evidence: `UserRepositoryProfileUpdateTest.refreshProfileUpsertsAndObserveProfileMapsTheCachedDomainModel` and `UserRepositoryProfileUpdateTest.refreshProfileFailureKeepsExistingCachedProfile` pass.
 
 Owner-directed validation timing: defer test execution until the complete login, location-picker and registration feature flows are implemented. No task or spec may be marked done until its required checks have then passed.

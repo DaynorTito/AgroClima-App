@@ -11,6 +11,7 @@ import com.example.agroclima.domain.location.PickedLocation
 import com.example.agroclima.domain.model.ProfileUpdate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
@@ -25,6 +26,57 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 class UserRepositoryProfileUpdateTest {
+    @Test
+    fun refreshProfileUpsertsAndObserveProfileMapsTheCachedDomainModel() = runBlocking {
+        MockWebServerHelper().use { helper ->
+            helper.server.enqueue(
+                MockResponse().setResponseCode(200).setBody(profileBody(city = "Cochabamba"))
+            )
+            val dao = FakeUserDao()
+            val repository = UserRepositoryImpl(userApi(helper), dao) { 123L }
+
+            val result = repository.refreshProfile()
+
+            assertTrue(result is AppResult.Success)
+            assertEquals("Ana", dao.profile.value?.firstName)
+            assertEquals("Cochabamba", repository.observeProfile().first()?.city)
+            assertEquals(123L, dao.profile.value?.fetchedAt)
+        }
+    }
+
+    @Test
+    fun refreshProfileFailureKeepsExistingCachedProfile() = runBlocking {
+        MockWebServerHelper().use { helper ->
+            helper.server.enqueue(
+                MockResponse()
+                    .setResponseCode(503)
+                    .setBody("""{"message":"unavailable","error":{"code":"SERVICE_UNAVAILABLE"}}""")
+            )
+            val dao = FakeUserDao().apply {
+                profile.value = UserEntity(
+                    id = "user-1",
+                    firstName = "Ana",
+                    lastName = "Farmer",
+                    usernameEmail = "ana@example.com",
+                    alerts = true,
+                    locationLatitude = -17.39,
+                    locationLongitude = -66.16,
+                    city = "Cochabamba",
+                    country = "Bolivia",
+                    createdAt = "2026-01-01T00:00:00Z",
+                    fetchedAt = 1L
+                )
+            }
+            val repository = UserRepositoryImpl(userApi(helper), dao) { 123L }
+
+            val result = repository.refreshProfile()
+
+            assertTrue(result is AppResult.Failure)
+            assertEquals("Cochabamba", dao.profile.value?.city)
+            assertEquals(1L, dao.profile.value?.fetchedAt)
+        }
+    }
+
     @Test
     fun profilePatchIncludesOnlyChangedFieldsAndExplicitNullForClearedCity() = runBlocking {
         MockWebServerHelper().use { helper ->
