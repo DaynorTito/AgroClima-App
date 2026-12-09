@@ -48,11 +48,12 @@ Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-
   - Done when: AC-002-05 passes.
   - Evidence: `Health.fromApi` and `AlertSeverity.fromApi` cover documented values and fallback to `Warning`; shared `HealthUi` and `SeverityUi` map labels, icons and theme attributes. Existing crop/local health mappers use `Health.fromApi`. `SemanticStatusTest` passes.
 
-- [ ] **T-002-07 [MOBILE] Reusable state views**
+- [x] **T-002-07 [MOBILE] Reusable state views**
   - Objective: FR-002-08.
   - Files: `res/layout/view_state_*.xml`, `ui/common/StateViews.kt`.
   - Depends on: T-002-04, T-002-05, T-001-09 (`Loadable`).
   - Done when: a `Loadable<T>` bound to the views shows exactly one of loading, empty, error, content.
+  - Evidence: Added loading, empty and error layouts and a pure `Loadable.toStatePresentation()` plus `bindStateViews()` visibility binder. `StateViewsTest` verifies loading, empty, error and content presentations; resource linking and focused tests pass.
 
 - [ ] **T-002-08 [MOBILE] Shared strings and time formatters**
   - Objective: FR-002-09.
