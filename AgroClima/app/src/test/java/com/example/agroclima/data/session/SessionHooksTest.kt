@@ -17,16 +17,18 @@ class SessionHooksTest {
     fun postLoginHooksContinueAfterFailure() = runBlocking {
         val hooks = SessionHooks { _, _, _ -> Unit }
         val executed = mutableListOf<String>()
-        hooks.postLogin += PostLoginHook {
-            executed += "first"
-        }
-        hooks.postLogin += PostLoginHook {
-            executed += "failed"
+        hooks.postLogin.add(PostLoginHook {
+            executed.add("first")
+            Unit
+        })
+        hooks.postLogin.add(PostLoginHook {
+            executed.add("failed")
             throw IllegalStateException("expected failure")
-        }
-        hooks.postLogin += PostLoginHook {
-            executed += "last"
-        }
+        })
+        hooks.postLogin.add(PostLoginHook {
+            executed.add("last")
+            Unit
+        })
 
         hooks.runPostLoginHooks()
 
@@ -37,26 +39,30 @@ class SessionHooksTest {
     fun logoutHooksAndCleanersContinueAfterFailures() = runBlocking {
         val hooks = SessionHooks { _, _, _ -> Unit }
         val executed = mutableListOf<String>()
-        hooks.logout += LogoutHook {
-            executed += "logout-first"
-        }
-        hooks.logout += LogoutHook {
-            executed += "logout-failed"
+        hooks.logout.add(LogoutHook {
+            executed.add("logout-first")
+            Unit
+        })
+        hooks.logout.add(LogoutHook {
+            executed.add("logout-failed")
             throw IllegalStateException("expected failure")
-        }
-        hooks.logout += LogoutHook {
-            executed += "logout-last"
-        }
-        hooks.localDataCleaners += LocalDataCleaner {
-            executed += "cleaner-first"
-        }
-        hooks.localDataCleaners += LocalDataCleaner {
-            executed += "cleaner-failed"
+        })
+        hooks.logout.add(LogoutHook {
+            executed.add("logout-last")
+            Unit
+        })
+        hooks.localDataCleaners.add(LocalDataCleaner {
+            executed.add("cleaner-first")
+            Unit
+        })
+        hooks.localDataCleaners.add(LocalDataCleaner {
+            executed.add("cleaner-failed")
             throw IllegalStateException("expected failure")
-        }
-        hooks.localDataCleaners += LocalDataCleaner {
-            executed += "cleaner-last"
-        }
+        })
+        hooks.localDataCleaners.add(LocalDataCleaner {
+            executed.add("cleaner-last")
+            Unit
+        })
 
         hooks.runLogoutHooks()
         hooks.runLocalDataCleaners()
