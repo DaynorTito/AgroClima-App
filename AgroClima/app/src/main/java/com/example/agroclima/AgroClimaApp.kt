@@ -9,6 +9,12 @@ class AgroClimaApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        appContainer = AppContainer()
+        appContainer = AppContainer(this)
+        instance = this
+    }
+
+    companion object {
+        lateinit var instance: AgroClimaApp
+            private set
     }
 }

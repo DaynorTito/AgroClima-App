@@ -64,7 +64,6 @@ Versions recorded during the initial audit, before T-001-02:
 | Navigation Fragment/UI KTX | `2.10.2` |
 | RecyclerView | `1.4.0` |
 | Retrofit | `3.0.0` |
-| Gson converter | `3.0.0` |
 | OkHttp logging interceptor | `5.5.1` |
 | CameraX | `1.4.2` |
 | Room | `2.7.2` |
@@ -92,7 +91,7 @@ T-001-02 selected or aligned these foundation dependency versions:
 
 ViewBinding and BuildConfig are enabled. All dependency and plugin versions are in `gradle/libs.versions.toml`; the module Gradle file uses catalog aliases and no longer repeats dependency declarations. `API_BASE_URL` uses `http://10.0.2.2:3000/api/v1/` for debug by default, accepts `agroclima.apiBaseUrl` from the ignored local properties file or `-PapiBaseUrl`, and requires a configured value for release.
 
-Compose, Room, CameraX and Gson remain temporarily because the existing draft still references them. They are not duplicated; remove or replace them only when their owning screen/data tasks have migrated those references.
+Compose, Room and CameraX remain temporarily because the existing draft still references them. T-001-08 replaced the draft Gson-backed network client with the container-owned Retrofit/kotlinx.serialization client and removed the unused Gson converter.
 
 ## Existing resources and screens
 
@@ -124,7 +123,7 @@ Compose, Room, CameraX and Gson remain temporarily because the existing draft st
 | Existing Fragment/XML screens and navigation resources | Replace or adapt incrementally | Spec 001 owns the shell; feature specs own their screens. |
 | Compose launcher, Compose theme and Compose dependencies | Remove as the XML shell replaces the draft | Spec 001/002 scope; avoid duplicate implementations. |
 | Mock data, collections exercise and demo-seeding path | Remove from production flows | Keep only if a test or an explicit spec requires it. |
-| Retrofit singleton, Gson DTOs and hardcoded URL/body logging | Replace | Spec 001 owns client construction and error/session behavior. |
+| Retrofit singleton, Gson DTOs and hardcoded URL/body logging | Replaced in T-001-08 | Spec 001 owns client construction and error/session behavior. |
 | SharedPreferences demo marker | Remove | It is not a product preference or persistence contract. |
 | DataStore-backed settings | Reassess against owner specs | Keep only specified settings; token storage must use the encrypted session design. |
 | Current theme, colors, strings and screen-specific styling | Replace incrementally | Spec 002 and owning screen specs provide the approved English resource system. |

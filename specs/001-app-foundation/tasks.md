@@ -62,11 +62,12 @@ Before starting: read constitution, `spec.md`, `plan.md`.
   - Done when: AC-001-11 passes on an emulator.
   - Evidence: `DataStoreSessionStoreTest` verifies token round-trip without plaintext persistence and clears tampered ciphertext; `./gradlew assembleDebug testDebugUnitTest connectedDebugAndroidTest` passed on Xiaomi `24115RA8EG`.
 
-- [ ] **T-001-08 [MOBILE] Session manager, auth interceptor and API client**
+- [x] **T-001-08 [MOBILE] Session manager, auth interceptor and API client**
   - Objective: FR-001-05, FR-001-08.
   - Files: `data/session/SessionManager.kt`, `SessionEvents.kt`, `data/remote/AuthInterceptor.kt`, `ApiClientFactory.kt`, wiring in `AppContainer`, tests.
   - Depends on: T-001-05, T-001-06, T-001-07.
   - Done when: AC-001-07, AC-001-08, AC-001-12 pass.
+  - Evidence: `AuthInterceptorTest` verifies authenticated/public headers, expiry de-duplication and invalid-credential handling; `ApiClientFactoryTest` verifies timeouts, JSON Accept header and no release logger; `./gradlew assembleDebug testDebugUnitTest connectedDebugAndroidTest` passed on Xiaomi `24115RA8EG`. Replaced the draft Gson client with the single container-owned Retrofit client.
 
 - [ ] **T-001-09 [MOBILE] MVVM conventions and paging helpers**
   - Objective: FR-001-10, FR-001-11.
@@ -103,12 +104,12 @@ Before starting: read constitution, `spec.md`, `plan.md`.
 | AC-001-04 | Catalog and dependency alias review in `AgroClima/gradle/libs.versions.toml` and `AgroClima/app/build.gradle.kts` |
 | AC-001-05 | `ErrorMapperTest`, `SafeApiCallTest` |
 | AC-001-06 | `SafeApiCallTest.acceptsNoContentResponseWithoutParsingABody` |
-| AC-001-07 | |
-| AC-001-08 | |
+| AC-001-07 | `AuthInterceptorTest.addsBearerHeaderForAuthenticatedRequestsAndStripsPublicHeaders` |
+| AC-001-08 | `AuthInterceptorTest.concurrentExpiredResponsesClearAndEmitOnce`, `AuthInterceptorTest.invalidCredentialsDoNotInvalidateSession` |
 | AC-001-09 | `PatchBodyTest.distinguishesOmittedValueAndExplicitNullFields` |
 | AC-001-10 | `JsonProviderTest` |
 | AC-001-11 | `DataStoreSessionStoreTest` on Xiaomi `24115RA8EG` |
-| AC-001-12 | |
+| AC-001-12 | `ApiClientFactoryTest.releaseClientHasNoLoggingInterceptor`; no `Level.BODY` in app source |
 | AC-001-13 | |
 | AC-001-14 | |
 | AC-001-15 | |
