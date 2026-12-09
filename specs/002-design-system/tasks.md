@@ -55,11 +55,12 @@ Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-
   - Done when: a `Loadable<T>` bound to the views shows exactly one of loading, empty, error, content.
   - Evidence: Added loading, empty and error layouts and a pure `Loadable.toStatePresentation()` plus `bindStateViews()` visibility binder. `StateViewsTest` verifies loading, empty, error and content presentations; resource linking and focused tests pass.
 
-- [ ] **T-002-08 [MOBILE] Shared strings and time formatters**
+- [x] **T-002-08 [MOBILE] Shared strings and time formatters**
   - Objective: FR-002-09.
   - Files: `res/values/strings.xml` (section 9 keys), `ui/common/TimeFormatters.kt`, tests.
   - Depends on: T-001-12.
   - Done when: AC-002-07 passes; no duplicate string keys remain between 001 and 002.
+  - Evidence: Added the missing shared error, validation, updated-time, relative-time and content-description string resources. `TimeFormatters` supports fixed-clock locale/zone relative and `Updated HH:mm` output. `TimeFormattersTest` passes.
 
 - [ ] **T-002-09 [MOBILE] Form helpers and progress button**
   - Objective: FR-002-10.
