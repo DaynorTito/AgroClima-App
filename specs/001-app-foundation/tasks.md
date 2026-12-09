@@ -69,11 +69,12 @@ Before starting: read constitution, `spec.md`, `plan.md`.
   - Done when: AC-001-07, AC-001-08, AC-001-12 pass.
   - Evidence: `AuthInterceptorTest` verifies authenticated/public headers, expiry de-duplication and invalid-credential handling; `ApiClientFactoryTest` verifies timeouts, JSON Accept header and no release logger; `./gradlew assembleDebug testDebugUnitTest connectedDebugAndroidTest` passed on Xiaomi `24115RA8EG`. Replaced the draft Gson client with the single container-owned Retrofit client.
 
-- [ ] **T-001-09 [MOBILE] MVVM conventions and paging helpers**
+- [x] **T-001-09 [MOBILE] MVVM conventions and paging helpers**
   - Objective: FR-001-10, FR-001-11.
   - Files: `ui/common/Loadable.kt`, `UiEvent.kt`, `ViewModelFactories.kt`, `FragmentExt.kt`, `core/paging/*`, tests.
   - Depends on: T-001-03, T-001-05.
   - Done when: AC-001-16 passes; a sample ViewModel in a test uses the factory and exposes a `StateFlow<Loadable<...>>`.
+  - Evidence: `PagingLoaderTest` verifies the 5-item prefetch threshold, total stop, filter reset and failed-page retry; `AppViewModelFactoryTest` creates a `StateFlow<Loadable<...>>` ViewModel from `AppContainer`; `UiEventTest` verifies one-shot delivery; `./gradlew assembleDebug testDebugUnitTest connectedDebugAndroidTest` passed on Xiaomi `24115RA8EG`.
 
 - [ ] **T-001-10 [MOBILE] Application shell**
   - Objective: FR-001-12, FR-001-13, FR-001-14.
@@ -113,5 +114,5 @@ Before starting: read constitution, `spec.md`, `plan.md`.
 | AC-001-13 | |
 | AC-001-14 | |
 | AC-001-15 | |
-| AC-001-16 | |
+| AC-001-16 | `PagingLoaderTest`, `AppViewModelFactoryTest` |
 | AC-001-17 | |
