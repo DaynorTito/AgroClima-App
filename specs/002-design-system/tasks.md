@@ -27,11 +27,12 @@ Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-
   - Done when: every value of spec 5.4 exists as a named resource; no unused token is invented.
   - Evidence: `res/values/dimens.xml` defines the complete spacing, touch target, component, icon, avatar and media dimensions; `res/values/shapes.xml` defines card, button, chip, text-field, image, map, thumbnail, dialog and avatar shape appearances. Resource usage in layouts and the successful `assembleDebug` build confirm integration.
 
-- [ ] **T-002-04 [MOBILE] Component styles**
+- [x] **T-002-04 [MOBILE] Component styles**
   - Objective: FR-002-05.
   - Files: `res/values/styles_components.xml`, theme wiring in `themes.xml`.
   - Depends on: T-002-02, T-002-03.
   - Done when: each style of plan section 5 exists and the gallery (T-002-12) renders it correctly; Material base style names verified against the chosen version.
+  - Evidence: `res/values/styles_components.xml` defines primary, secondary, tertiary, text-field, filter-chip, card, FAB, toolbar, bottom-navigation, tab, segmented-control, switch-row, dialog, snackbar and avatar styles; `themes.xml` wires the base component styles and shape appearances. `./gradlew clean assembleDebug -PapiBaseUrl=...` passes.
 
 - [ ] **T-002-05 [MOBILE] Icon inventory**
   - Objective: FR-002-06.
