@@ -60,7 +60,7 @@ Developer or implementation agent. No end-user flows.
 | FR-001-12 | `MainActivity` hosts a `NavHostFragment`, a toolbar and a `BottomNavigationView` with Home, Crops, Alerts, Profile. A `ChromeConfig` registry decides per destination: toolbar visible, back arrow visible, bottom bar visible. Default for unregistered destinations: toolbar with back arrow, no bottom bar. |
 | FR-001-13 | Back behavior: system Back on a root tab other than Home returns to Home; on Home it exits the app. The selected tab survives rotation. |
 | FR-001-14 | The navigation graph contains placeholder destinations (Splash, Welcome, Home, Crops, Alerts, Profile) so later specs replace them without changing the shell. A session-expired observer in `MainActivity` navigates to Welcome, clears the back stack and shows the snackbar "Session expired. Log in again." |
-| FR-001-15 | Manifest declares only `INTERNET`, sets `android:allowBackup="false"`, forbids cleartext in release, and allows cleartext only for local development hosts in a debug-only network security config. |
+| FR-001-15 | The app declares only `INTERNET` as a platform permission, sets `android:allowBackup="false"`, forbids cleartext in release, and allows cleartext only for local development hosts in a debug-only network security config. Dependency-generated private signature permissions required by AndroidX internals are allowed. |
 | FR-001-16 | Test infrastructure exists: `MainDispatcherRule`, hand-written fakes, a MockWebServer helper, and an instrumented test setup. |
 
 ## 6. Technical contracts
@@ -186,7 +186,7 @@ Spec 003 adjusts the entry for Login (no toolbar).
 | AC-001-10 | JSON decoding ignores unknown keys and tolerates missing nullable fields. | Unit test |
 | AC-001-11 | `SessionStore` round trip works; the stored DataStore value never equals the plaintext token; corrupted ciphertext results in `readToken() == null` and a cleared store. | Instrumented test |
 | AC-001-12 | No `Level.BODY` appears anywhere; the release build contains no logging interceptor. | Grep plus unit test on the client factory |
-| AC-001-13 | The merged release manifest declares only `INTERNET`, has `allowBackup=false` and no cleartext permission; the debug build allows cleartext only to `10.0.2.2` and `localhost`. | Manifest merge report |
+| AC-001-13 | The merged release manifest declares no platform permission other than `INTERNET`, has `allowBackup=false` and cleartext disabled. Dependency-generated private signature permissions required by AndroidX internals are allowed. The debug build allows cleartext only to `10.0.2.2` and `localhost`. | Manifest merge report |
 | AC-001-14 | The app launches into a placeholder host. The bottom bar is visible only on Home, Crops, Alerts and Profile; rotation keeps the selected tab; Back on a non-Home tab goes to Home; Back on Home exits. | Manual check on emulator |
 | AC-001-15 | Triggering the session-expired event (test hook or fake) from a root tab navigates to Welcome with an empty back stack and shows "Session expired. Log in again." | Instrumented or manual test |
 | AC-001-16 | Paging helper requests the next page 5 items before the end, stops at `total`, and restarts on filter change. | Unit tests |

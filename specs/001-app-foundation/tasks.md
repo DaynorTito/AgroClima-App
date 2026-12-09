@@ -84,11 +84,12 @@ Before starting: read constitution, `spec.md`, `plan.md`.
   - Done when: AC-001-14, AC-001-15, AC-001-17 hold.
   - Evidence: `MainActivityShellTest` verifies Splash/Welcome/root navigation, tab restoration, Back behavior and session expiry navigation/snackbar on Xiaomi `24115RA8EG`; `./gradlew assembleDebug testDebugUnitTest connectedDebugAndroidTest` passed. The app theme parent is Material 3 only to support the shell components; spec 002 still owns its tokens and polished styles.
 
-- [ ] **T-001-11 [MOBILE] Manifest and security hardening**
+- [x] **T-001-11 [MOBILE] Manifest and security hardening**
   - Objective: FR-001-15.
   - Files: `AndroidManifest.xml`, `src/debug/res/xml/network_security_config.xml`, debug manifest overlay, `.gitignore`.
   - Depends on: T-001-02.
   - Done when: AC-001-13 holds; `local.properties` is ignored by Git.
+  - Evidence: merged manifests verified for debug and release; release has no platform permission beyond `INTERNET`, backup disabled and cleartext disabled. AndroidX Core's required private signature permission is retained. Debug cleartext is limited to `10.0.2.2` and `localhost`. `git check-ignore` confirms `AgroClima/local.properties` is ignored.
 
 - [ ] **T-001-12 [MOBILE] Verification and close-out**
   - Objective: prove the whole spec.
@@ -112,7 +113,7 @@ Before starting: read constitution, `spec.md`, `plan.md`.
 | AC-001-10 | `JsonProviderTest` |
 | AC-001-11 | `DataStoreSessionStoreTest` on Xiaomi `24115RA8EG` |
 | AC-001-12 | `ApiClientFactoryTest.releaseClientHasNoLoggingInterceptor`; no `Level.BODY` in app source |
-| AC-001-13 | |
+| AC-001-13 | Debug/release merged manifest reports; AndroidX private signature permission allowed by clarified criterion; `git check-ignore -v AgroClima/local.properties` |
 | AC-001-14 | `MainActivityShellTest.placeholderFlowShowsRootChromeAndPreservesTabAfterRecreation`, `MainActivityShellTest.backFromNonHomeRootReturnsHomeAndBackFromHomeFinishes` |
 | AC-001-15 | `MainActivityShellTest.sessionExpiryClearsNavigationAndShowsMessage` |
 | AC-001-16 | `PagingLoaderTest`, `AppViewModelFactoryTest` |
