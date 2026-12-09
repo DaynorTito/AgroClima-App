@@ -55,11 +55,12 @@ Before starting: read constitution, `spec.md`, `plan.md`.
   - Done when: AC-001-09 and AC-001-10 pass.
   - Evidence: `PatchBodyTest` verifies omitted, set, explicit-null and serialized JSON semantics; `JsonProviderTest` verifies unknown-key tolerance, missing nullable fields and encoding defaults; `./gradlew assembleDebug testDebugUnitTest` passed.
 
-- [ ] **T-001-07 [MOBILE] Secure session store**
+- [x] **T-001-07 [MOBILE] Secure session store**
   - Objective: FR-001-09.
   - Files: `data/local/session/TokenCipher.kt`, `SessionStore.kt`, `DataStoreSessionStore.kt`, androidTest.
   - Depends on: T-001-04.
   - Done when: AC-001-11 passes on an emulator.
+  - Evidence: `DataStoreSessionStoreTest` verifies token round-trip without plaintext persistence and clears tampered ciphertext; `./gradlew assembleDebug testDebugUnitTest connectedDebugAndroidTest` passed on Xiaomi `24115RA8EG`.
 
 - [ ] **T-001-08 [MOBILE] Session manager, auth interceptor and API client**
   - Objective: FR-001-05, FR-001-08.
@@ -106,7 +107,7 @@ Before starting: read constitution, `spec.md`, `plan.md`.
 | AC-001-08 | |
 | AC-001-09 | `PatchBodyTest.distinguishesOmittedValueAndExplicitNullFields` |
 | AC-001-10 | `JsonProviderTest` |
-| AC-001-11 | |
+| AC-001-11 | `DataStoreSessionStoreTest` on Xiaomi `24115RA8EG` |
 | AC-001-12 | |
 | AC-001-13 | |
 | AC-001-14 | |
