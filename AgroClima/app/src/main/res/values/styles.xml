@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AgroClima" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.AgroClima" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:colorAccent">@color/green_primary</item>
         <item name="android:colorControlActivated">@color/green_primary</item>
         <item name="android:colorControlHighlight">@color/green_primary_light</item>

@@ -1,6 +1,7 @@
 package com.example.agroclima.data.session
 
 import com.example.agroclima.data.local.session.SessionStore
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import java.util.concurrent.atomic.AtomicBoolean
@@ -9,13 +10,14 @@ class SessionManager(
     private val sessionStore: SessionStore
 ) : SessionEvents {
     private val invalidated = AtomicBoolean(false)
-    private val _expired = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val _expired = MutableSharedFlow<Unit>(replay = 1)
 
     override val expired = _expired.asSharedFlow()
 
     suspend fun saveToken(token: String) {
         sessionStore.saveToken(token)
         invalidated.set(false)
+        clearExpiryEvent()
     }
 
     suspend fun readToken(): String? = sessionStore.readToken()
@@ -23,6 +25,12 @@ class SessionManager(
     suspend fun clear() {
         sessionStore.clear()
         invalidated.set(false)
+        clearExpiryEvent()
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun acknowledgeExpiry() {
+        _expired.resetReplayCache()
     }
 
     suspend fun invalidate() {
@@ -36,5 +44,10 @@ class SessionManager(
         } finally {
             if (!clearSucceeded) invalidated.set(false)
         }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun clearExpiryEvent() {
+        _expired.resetReplayCache()
     }
 }

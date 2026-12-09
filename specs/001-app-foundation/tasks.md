@@ -76,12 +76,13 @@ Before starting: read constitution, `spec.md`, `plan.md`.
   - Done when: AC-001-16 passes; a sample ViewModel in a test uses the factory and exposes a `StateFlow<Loadable<...>>`.
   - Evidence: `PagingLoaderTest` verifies the 5-item prefetch threshold, total stop, filter reset and failed-page retry; `AppViewModelFactoryTest` creates a `StateFlow<Loadable<...>>` ViewModel from `AppContainer`; `UiEventTest` verifies one-shot delivery; `./gradlew assembleDebug testDebugUnitTest connectedDebugAndroidTest` passed on Xiaomi `24115RA8EG`.
 
-- [ ] **T-001-10 [MOBILE] Application shell**
+- [x] **T-001-10 [MOBILE] Application shell**
   - Objective: FR-001-12, FR-001-13, FR-001-14.
-  - Files: `ui/MainActivity.kt`, `ui/AppChrome.kt`, `ui/ChromeConfig.kt`, `res/layout/activity_main.xml`, `res/navigation/nav_graph.xml`, `res/menu/bottom_nav_menu.xml`, four bottom-bar icons (outlined and filled), `ui/placeholder/PlaceholderFragment.kt`, strings `nav_home`, `nav_crops`, `nav_alerts`, `nav_profile`.
+  - Files: `ui/MainActivity.kt`, `ui/AppChrome.kt`, `ui/ChromeConfig.kt`, `res/layout/activity_main.xml`, `res/navigation/nav_graph.xml`, `res/menu/bottom_nav_menu.xml`, four bottom-bar icons (outlined and filled), `ui/placeholder/PlaceholderFragment.kt`, shell strings and minimal Material 3 base-theme compatibility.
   - Depends on: T-001-08, T-001-09.
   - Work: single Activity, NavHost, toolbar, bottom bar; chrome registry; back callback; edge-to-edge and insets; session-expired observer with snackbar.
   - Done when: AC-001-14, AC-001-15, AC-001-17 hold.
+  - Evidence: `MainActivityShellTest` verifies Splash/Welcome/root navigation, tab restoration, Back behavior and session expiry navigation/snackbar on Xiaomi `24115RA8EG`; `./gradlew assembleDebug testDebugUnitTest connectedDebugAndroidTest` passed. The app theme parent is Material 3 only to support the shell components; spec 002 still owns its tokens and polished styles.
 
 - [ ] **T-001-11 [MOBILE] Manifest and security hardening**
   - Objective: FR-001-15.
@@ -112,7 +113,7 @@ Before starting: read constitution, `spec.md`, `plan.md`.
 | AC-001-11 | `DataStoreSessionStoreTest` on Xiaomi `24115RA8EG` |
 | AC-001-12 | `ApiClientFactoryTest.releaseClientHasNoLoggingInterceptor`; no `Level.BODY` in app source |
 | AC-001-13 | |
-| AC-001-14 | |
-| AC-001-15 | |
+| AC-001-14 | `MainActivityShellTest.placeholderFlowShowsRootChromeAndPreservesTabAfterRecreation`, `MainActivityShellTest.backFromNonHomeRootReturnsHomeAndBackFromHomeFinishes` |
+| AC-001-15 | `MainActivityShellTest.sessionExpiryClearsNavigationAndShowsMessage` |
 | AC-001-16 | `PagingLoaderTest`, `AppViewModelFactoryTest` |
-| AC-001-17 | |
+| AC-001-17 | Shell layouts, navigation labels and Kotlin contain no hardcoded user-visible strings |

@@ -2,12 +2,24 @@
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/plantListFragment">
+    app:startDestination="@id/splashFragment">
+
+    <fragment
+        android:id="@+id/splashFragment"
+        android:name="com.example.agroclima.ui.placeholder.PlaceholderFragment"
+        android:label="@string/nav_splash">
+        <action
+            android:id="@+id/action_splash_to_welcome"
+            app:destination="@id/welcomeFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/welcomeFragment"
-        android:name="com.example.agroclima.ui.WelcomeFragment"
-        android:label="Welcome">
+        android:name="com.example.agroclima.ui.placeholder.PlaceholderFragment"
+        android:label="@string/nav_welcome">
+        <action
+            android:id="@+id/action_welcome_to_home"
+            app:destination="@id/homeFragment" />
         <action
             android:id="@+id/action_welcome_to_login"
             app:destination="@id/loginFragment" />
@@ -17,9 +29,29 @@
     </fragment>
 
     <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.example.agroclima.ui.placeholder.PlaceholderFragment"
+        android:label="@string/nav_home" />
+
+    <fragment
+        android:id="@+id/cropsFragment"
+        android:name="com.example.agroclima.ui.placeholder.PlaceholderFragment"
+        android:label="@string/nav_crops" />
+
+    <fragment
+        android:id="@+id/alertsFragment"
+        android:name="com.example.agroclima.ui.placeholder.PlaceholderFragment"
+        android:label="@string/nav_alerts" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.example.agroclima.ui.placeholder.PlaceholderFragment"
+        android:label="@string/nav_profile" />
+
+    <fragment
         android:id="@+id/loginFragment"
         android:name="com.example.agroclima.ui.LoginFragment"
-        android:label="Login">
+        android:label="@string/nav_login">
         <action
             android:id="@+id/action_login_to_main"
             app:destination="@id/plantListFragment" />
@@ -28,7 +60,7 @@
     <fragment
         android:id="@+id/registerFragment"
         android:name="com.example.agroclima.ui.RegisterFragment"
-        android:label="Register">
+        android:label="@string/nav_register">
         <action
             android:id="@+id/action_register_to_location"
             app:destination="@id/locationFragment" />
@@ -37,7 +69,7 @@
     <fragment
         android:id="@+id/locationFragment"
         android:name="com.example.agroclima.ui.LocationFragment"
-        android:label="Location">
+        android:label="@string/nav_location">
         <action
             android:id="@+id/action_location_to_login"
             app:destination="@id/loginFragment"
@@ -48,7 +80,7 @@
     <fragment
         android:id="@+id/plantListFragment"
         android:name="com.example.agroclima.ui.MainListFragment"
-        android:label="Plant list">
+        android:label="@string/nav_plant_list">
         <action
             android:id="@+id/action_mainList_to_welcome"
             app:destination="@id/welcomeFragment" />
@@ -60,7 +92,7 @@
     <fragment
         android:id="@+id/detailsFragment"
         android:name="com.example.agroclima.ui.DetailsFragment"
-        android:label="Plant details">
+        android:label="@string/nav_plant_details">
         <argument
             android:name="plantId"
             app:argType="string" />

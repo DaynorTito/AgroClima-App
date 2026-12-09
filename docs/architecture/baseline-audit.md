@@ -97,7 +97,7 @@ Compose, Room and CameraX remain temporarily because the existing draft still re
 
 - XML layouts exist for welcome, login, registration, location, plant list, plant details, camera, settings dialog and plant rows.
 - Resource directories include launcher assets, a small set of custom drawables, light and night color/theme resources, strings, navigation, backup rules and data-extraction rules.
-- The existing theme extends the platform Material light theme, not Material 3 DayNight. Existing colors use legacy names and do not match spec 002 tokens.
+- The legacy theme initially extended the platform Material light theme. T-001-10 changed its parent to `Theme.Material3.DayNight.NoActionBar` so the shell's Material components can inflate; its legacy colors and typography remain for spec 002 to replace.
 - Several screen labels, form labels and navigation labels are written directly in Kotlin or navigation XML. `strings.xml` contains Spanish user-facing camera strings, while the project constitution requires English.
 - The design system's Outfit fonts, shared component styles, reusable state views and debug gallery are not present.
 

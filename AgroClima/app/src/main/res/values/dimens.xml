@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="shell_content_padding">24dp</dimen>
+    <dimen name="shell_component_spacing">16dp</dimen>
+</resources>

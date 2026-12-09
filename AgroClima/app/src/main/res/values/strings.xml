@@ -1,5 +1,20 @@
 <resources>
     <string name="app_name">AgroClima</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_crops">Crops</string>
+    <string name="nav_alerts">Alerts</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_splash">Splash</string>
+    <string name="nav_welcome">Welcome</string>
+    <string name="nav_login">Log in</string>
+    <string name="nav_register">Register</string>
+    <string name="nav_location">Location</string>
+    <string name="nav_plant_list">Plant list</string>
+    <string name="nav_plant_details">Plant details</string>
+    <string name="continue_to_welcome">Continue</string>
+    <string name="open_home">Open home</string>
+    <string name="session_expired">Session expired. Log in again.</string>
+    <string name="cd_navigate_back">Navigate back</string>
     <string name="camera_title">Cámara de AgroClima</string>
     <string name="open_camera">Tomar fotografía</string>
     <string name="camera_permission_request">Para tomar una fotografía, AgroClima necesita permiso para usar la cámara.</string>
