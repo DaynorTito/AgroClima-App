@@ -48,11 +48,12 @@ Before starting: read constitution, `spec.md`, `plan.md`.
   - Done when: AC-001-05 and AC-001-06 pass.
   - Evidence: `ErrorMapperTest` covers documented HTTP status/code mappings, field details and malformed error bodies; `SafeApiCallTest` covers I/O/timeouts, malformed success JSON and a 204 response; `./gradlew assembleDebug testDebugUnitTest` passed.
 
-- [ ] **T-001-06 [MOBILE] JSON policy and PATCH body helper**
+- [x] **T-001-06 [MOBILE] JSON policy and PATCH body helper**
   - Objective: FR-001-06.
   - Files: `data/remote/JsonProvider.kt`, `data/remote/PatchBody.kt`, tests.
   - Depends on: T-001-05.
   - Done when: AC-001-09 and AC-001-10 pass.
+  - Evidence: `PatchBodyTest` verifies omitted, set, explicit-null and serialized JSON semantics; `JsonProviderTest` verifies unknown-key tolerance, missing nullable fields and encoding defaults; `./gradlew assembleDebug testDebugUnitTest` passed.
 
 - [ ] **T-001-07 [MOBILE] Secure session store**
   - Objective: FR-001-09.
@@ -103,8 +104,8 @@ Before starting: read constitution, `spec.md`, `plan.md`.
 | AC-001-06 | `SafeApiCallTest.acceptsNoContentResponseWithoutParsingABody` |
 | AC-001-07 | |
 | AC-001-08 | |
-| AC-001-09 | |
-| AC-001-10 | |
+| AC-001-09 | `PatchBodyTest.distinguishesOmittedValueAndExplicitNullFields` |
+| AC-001-10 | `JsonProviderTest` |
 | AC-001-11 | |
 | AC-001-12 | |
 | AC-001-13 | |

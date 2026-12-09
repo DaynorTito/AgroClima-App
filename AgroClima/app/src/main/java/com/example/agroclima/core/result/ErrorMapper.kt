@@ -1,17 +1,13 @@
 package com.example.agroclima.core.result
 
+import com.example.agroclima.data.remote.JsonProvider
 import com.example.agroclima.data.remote.dto.ErrorEnvelopeDto
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
 import okhttp3.ResponseBody
 import retrofit2.HttpException
 import java.io.IOException
 
 object ErrorMapper {
-    private val errorJson = Json {
-        ignoreUnknownKeys = true
-    }
-
     fun map(exception: HttpException, isPublicRequest: Boolean = false): AppError.Api {
         val response = exception.response()
         val envelope = response?.errorBody()?.let(::decodeErrorBody)
@@ -36,7 +32,7 @@ object ErrorMapper {
         }
 
         return try {
-            errorJson.decodeFromString<ErrorEnvelopeDto>(source)
+            JsonProvider.json.decodeFromString<ErrorEnvelopeDto>(source)
         } catch (_: SerializationException) {
             null
         }
