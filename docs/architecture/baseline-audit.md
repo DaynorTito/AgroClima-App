@@ -5,11 +5,13 @@ Scope: existing Android client in `AgroClima/`, before foundation implementation
 
 ## Build result
 
-The initial build could not configure Gradle because `gradle/libs.versions.toml` defined `retrofit`, `cameraX` and `converter-gson` more than once. The repeated definitions were removed without changing dependency versions.
+The initial build could not configure Gradle because `gradle/libs.versions.toml` defined `retrofit`, `cameraX` and `converter-gson` more than once. The repeated definitions were removed without changing dependency versions. T-001-02 then centralized plugin and dependency versions, enabled BuildConfig and added the required foundation libraries.
 
-Verification after that correction:
+Verification:
 
-- `cd AgroClima && ./gradlew assembleDebug testDebugUnitTest` — passed.
+- `cd AgroClima && ./gradlew assembleDebug testDebugUnitTest` — passed after T-001-01 and T-001-02.
+- `./gradlew generateDebugBuildConfig -PapiBaseUrl=https://example.invalid/api/v1/` — generated the configured debug URL.
+- `./gradlew assembleRelease -PapiBaseUrl=` — failed with the expected missing-release-URL message.
 - Gradle reported an experimental `android.disallowKotlinSourceSets=false` option and an Android SDK XML version warning. Neither prevented the build.
 
 ## Project and package inventory
@@ -45,7 +47,7 @@ The configured Android values match the constitution:
 | Version code | 1 | 1 |
 | Version name | `1.0` | `1.0` |
 
-Versions currently declared in `gradle/libs.versions.toml`:
+Versions recorded during the initial audit, before T-001-02:
 
 | Alias | Version |
 |-------|---------|
@@ -69,9 +71,28 @@ Versions currently declared in `gradle/libs.versions.toml`:
 | JUnit | `4.13.2` |
 | AndroidX JUnit | `1.1.5` |
 | Espresso | `3.5.1` |
-| Safe Args Gradle plugin | `2.10.2` (declared directly in the root build file) |
+| Safe Args Gradle plugin | `2.10.2` |
 
-The app also enables ViewBinding and Compose. Retrofit, its Gson converter, the logging interceptor and CameraX dependencies are each declared twice in the app module. The catalog contains Compose, Room and CameraX dependencies beyond the initial foundation scope. Kotlin serialization, Coroutines test, MockWebServer and the foundation test helpers are not configured.
+T-001-02 selected or aligned these foundation dependency versions:
+
+| Library or plugin | Version |
+|-------------------|---------|
+| AndroidX Activity KTX | `1.13.0` |
+| AndroidX ConstraintLayout | `2.2.2` |
+| AndroidX Fragment KTX | `1.9.1` |
+| AndroidX Lifecycle Runtime/ViewModel KTX | `2.10.0` |
+| Material Components | `1.14.0` |
+| Kotlin Coroutines Android/test | `1.11.0` |
+| Kotlin serialization runtime | `1.9.0` |
+| OkHttp, logging interceptor and MockWebServer | `5.5.1` |
+| AndroidX Test core/runner | `1.7.0` |
+| Retrofit kotlinx.serialization converter | `3.0.0` |
+| Kotlin serialization Gradle plugin | `2.2.10` |
+| Safe Args Gradle plugin | `2.10.2` |
+
+ViewBinding and BuildConfig are enabled. All dependency and plugin versions are in `gradle/libs.versions.toml`; the module Gradle file uses catalog aliases and no longer repeats dependency declarations. `API_BASE_URL` uses `http://10.0.2.2:3000/api/v1/` for debug by default, accepts `agroclima.apiBaseUrl` from the ignored local properties file or `-PapiBaseUrl`, and requires a configured value for release.
+
+Compose, Room, CameraX and Gson remain temporarily because the existing draft still references them. They are not duplicated; remove or replace them only when their owning screen/data tasks have migrated those references.
 
 ## Existing resources and screens
 
@@ -114,4 +135,4 @@ The app also enables ViewBinding and Compose. Retrofit, its Gson converter, the 
 - The API client guide is available in the backend project at `AgroClimaService/docs/GUIA_API_CLIENTE.md`; backend changes remain outside this Android task.
 - The architecture folder contains the decision log and traceability matrix. The backend and UI change registers are available under `docs/api/` and `docs/ui/`.
 - The original UI Specification is not present as a separate read-only document in the workspace. Use the existing feature specs and approved UI change register; add the original reference when it becomes available rather than reconstructing it.
-- The dependency list, package structure and retained legacy decisions must be revisited by the foundation tasks as the implementation is replaced.
+- The package structure and retained legacy decisions must be revisited by the foundation tasks as the implementation is replaced.

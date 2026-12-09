@@ -18,12 +18,13 @@ Before starting: read constitution, `spec.md`, `plan.md`.
   - Done when: AC-001-01 holds; if the build fails, the fix is committed and the build passes.
   - Evidence: `docs/architecture/baseline-audit.md`; `cd AgroClima && ./gradlew assembleDebug testDebugUnitTest` passed after removing duplicate TOML catalog entries.
 
-- [ ] **T-001-02 [MOBILE] Gradle configuration and version catalog**
+- [x] **T-001-02 [MOBILE] Gradle configuration and version catalog**
   - Objective: FR-001-02, FR-001-03, FR-001-15 (build side).
   - Files: `gradle/libs.versions.toml`, root and app Gradle files, `local.properties` handling.
   - Depends on: T-001-01.
   - Work: set the fixed build values; enable ViewBinding and BuildConfig; add plugins; move every version to the catalog; add only the dependencies of spec section FR-001-03; define `API_BASE_URL` per build type (section 6.1), failing the release build when unset; remove unused or duplicated dependencies.
   - Done when: AC-001-02, AC-001-03, AC-001-04 hold; chosen versions are written into `baseline-audit.md`.
+  - Evidence: `cd AgroClima && ./gradlew assembleDebug testDebugUnitTest` passed; BuildConfig override verified; release build rejected an empty URL; duplicate declarations removed and versions recorded in `docs/architecture/baseline-audit.md`.
 
 - [ ] **T-001-03 [MOBILE] Package skeleton and AppContainer**
   - Objective: FR-001-04.
@@ -92,9 +93,9 @@ Before starting: read constitution, `spec.md`, `plan.md`.
 | AC | Evidence |
 |----|----------|
 | AC-001-01 | `docs/architecture/baseline-audit.md` |
-| AC-001-02 | |
-| AC-001-03 | |
-| AC-001-04 | |
+| AC-001-02 | `cd AgroClima && ./gradlew assembleDebug testDebugUnitTest` |
+| AC-001-03 | Gradle `android` configuration in `AgroClima/app/build.gradle.kts` |
+| AC-001-04 | Catalog and dependency alias review in `AgroClima/gradle/libs.versions.toml` and `AgroClima/app/build.gradle.kts` |
 | AC-001-05 | |
 | AC-001-06 | |
 | AC-001-07 | |
