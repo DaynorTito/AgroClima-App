@@ -1,9 +1,15 @@
 package com.example.agroclima.domain.model
 
-/** Health status of a [Crop] or [Plant]. */
 enum class Health {
     Healthy,
     Monitoring,
     Warning,
-    Emergency
+    Emergency;
+
+    companion object {
+        fun fromApi(value: String?): Health =
+            entries.firstOrNull {
+                it.name.equals(value?.trim(), ignoreCase = true)
+            } ?: Warning
+    }
 }

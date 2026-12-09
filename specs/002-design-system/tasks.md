@@ -41,11 +41,12 @@ Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-
   - Done when: every icon of spec section 7 exists (the 001 bottom-bar icons are not duplicated), 24dp, tintable, with no hardcoded colors.
   - Evidence: Added the missing `check_circle`, `visibility`, `visibility_off`, `warning`, `error`, `info`, `grass`, `eco`, `more_vert`, `close`, `filter_list`, `thermostat`, `umbrella`, `humidity_percentage`, `water_drop`, `wb_sunny`, `lightbulb`, `photo_camera` and `delete` 24dp tintable vectors. Existing bottom-bar and common icons remain reused; `assembleDebug` passes.
 
-- [ ] **T-002-06 [MOBILE] Domain enums and semantic UI mappers**
+- [x] **T-002-06 [MOBILE] Domain enums and semantic UI mappers**
   - Objective: FR-002-07.
   - Files: `domain/model/Health.kt`, `domain/model/AlertSeverity.kt`, `ui/common/HealthUi.kt`, `ui/common/SeverityUi.kt`, tests.
   - Depends on: T-002-01, T-002-05, T-002-08 (strings).
   - Done when: AC-002-05 passes.
+  - Evidence: `Health.fromApi` and `AlertSeverity.fromApi` cover documented values and fallback to `Warning`; shared `HealthUi` and `SeverityUi` map labels, icons and theme attributes. Existing crop/local health mappers use `Health.fromApi`. `SemanticStatusTest` passes.
 
 - [ ] **T-002-07 [MOBILE] Reusable state views**
   - Objective: FR-002-08.

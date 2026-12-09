@@ -180,6 +180,11 @@
     <string name="health_monitoring">Monitoring</string>
     <string name="health_warning">Warning</string>
     <string name="health_emergency">Emergency</string>
+    <string name="severity_low">Low</string>
+    <string name="severity_medium">Medium</string>
+    <string name="severity_high">High</string>
+    <string name="severity_critical">Critical</string>
+    <string name="severity_warning">Warning</string>
     <string name="crop_placeholder_description">Crop photo placeholder for %1$s</string>
     <string name="crop_photo_description">Crop photo</string>
     <string name="crop_photo_description_for">Photo of %1$s</string>
