@@ -7,7 +7,7 @@ Read constitution, `spec.md`, `plan.md`. Commit format `T-003-nn: summary`. A ta
 - [x] **T-003-03 [MOBILE] Feature flags, hooks and cleaner registry**. Files: `FeatureFlags`, `SessionHooks`, `LocalDataCleaner`, container wiring. Depends: T-003-01. Done when: AC-003-13 registry test passes.
 - [x] **T-003-04 [MOBILE] UserRepository**. Files: `UserRepository(+Impl)`. Depends: T-003-02. Done when: `refreshProfile()` upserts and `observeProfile()` emits; error mapped through `safeApiCall`.
 - [x] **T-003-05 [MOBILE] AuthRepository (login, logout)**. Files: `AuthRepository(+Impl)`. Depends: T-003-02, T-003-03. Done when: AC-003-07 (token stored), AC-003-08, AC-003-13 pass at repository level.
-- [ ] **T-003-06 [MOBILE] Splash screen and session check**. Files: `SplashFragment`, `SplashViewModel`, layout, nav actions. Depends: T-003-04. Done when: AC-003-01 to AC-003-04 pass.
+- [x] **T-003-06 [MOBILE] Splash screen and session check**. Files: `SplashFragment`, `SplashViewModel`, layout, nav actions. Depends: T-003-04. Done when: AC-003-01 to AC-003-04 pass.
 - [ ] **T-003-07 [MOBILE] Welcome screen**. Files: `WelcomeFragment`, layout. Depends: T-003-06. Done when: AC-003-05 and AC-003-16 hold.
 - [ ] **T-003-08 [MOBILE] Login screen**. Files: `LoginFragment`, `LoginViewModel`, layout, strings. Depends: T-003-05, T-003-07. Done when: AC-003-06 to AC-003-12, AC-003-14, AC-003-16 hold.
 - [ ] **T-003-09 [MOBILE] Chrome registry update**. Files: `ChromeConfig`. Depends: T-003-07, T-003-08. Done when: Splash, Welcome, Login show no toolbar and no bottom bar.
@@ -24,5 +24,7 @@ Acceptance evidence: add one line per AC (`AC-003-nn: test name or manual note`)
 `T-003-04` evidence: `UserRepositoryProfileUpdateTest.refreshProfileUpsertsAndObserveProfileMapsTheCachedDomainModel` and `UserRepositoryProfileUpdateTest.refreshProfileFailureKeepsExistingCachedProfile` pass.
 
 `T-003-05` evidence: `AuthRepositoryImplTest` passes for successful token storage/post-login hooks, `INVALID_CREDENTIALS` retaining an existing token, and logout continuing through hooks and cleaners before clearing the token.
+
+`T-003-06` evidence: `SplashViewModelTest` passes for no-token Welcome routing, valid-token/profile Home routing, expired-session Welcome routing and network fallback to Home.
 
 Owner-directed validation timing: defer test execution until the complete login, location-picker and registration feature flows are implemented. No task or spec may be marked done until its required checks have then passed.
