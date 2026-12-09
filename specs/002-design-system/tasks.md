@@ -20,11 +20,12 @@ Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-
   - Done when: AC-002-03 holds. If the font files cannot be obtained, document `OI-06`, use the system font and keep the style definitions.
   - Evidence: bundled Outfit static weights 400/500/600/700 and the upstream SIL OFL 1.1 license from Google Fonts; nine text appearances use Outfit at the specified sizes/weights. `assembleDebug` and `testDebugUnitTest` pass; `ThemeColorTest` passes on Xiaomi `24115RA8EG`.
 
-- [ ] **T-002-03 [MOBILE] Dimensions and shapes**
+- [x] **T-002-03 [MOBILE] Dimensions and shapes**
   - Objective: FR-002-04.
   - Files: `res/values/dimens.xml`, `res/values/shapes.xml`.
   - Depends on: T-002-01.
   - Done when: every value of spec 5.4 exists as a named resource; no unused token is invented.
+  - Evidence: `res/values/dimens.xml` defines the complete spacing, touch target, component, icon, avatar and media dimensions; `res/values/shapes.xml` defines card, button, chip, text-field, image, map, thumbnail, dialog and avatar shape appearances. Resource usage in layouts and the successful `assembleDebug` build confirm integration.
 
 - [ ] **T-002-04 [MOBILE] Component styles**
   - Objective: FR-002-05.
