@@ -33,11 +33,12 @@ Before starting: read constitution, `spec.md`, `plan.md`.
   - Done when: the app starts; `AppContainer` is reachable from any Fragment through the extension created in T-001-08 (stub allowed until then); package folders exist.
   - Evidence: `./gradlew assembleDebug` passed; installed and launched `com.example.agroclima/.ui.MainActivity` on Xiaomi `24115RA8EG`; the merged manifest registers `AgroClimaApp`, which creates one `AppContainer`.
 
-- [ ] **T-001-04 [MOBILE] Test infrastructure**
+- [x] **T-001-04 [MOBILE] Test infrastructure**
   - Objective: FR-001-16.
   - Files: `src/test/.../MainDispatcherRule.kt`, `src/test/.../fakes/`, `src/test/.../MockWebServerHelper.kt`, `src/androidTest` setup.
   - Depends on: T-001-03.
   - Done when: one trivial test in each source set runs green with `./gradlew testDebugUnitTest` and `connectedDebugAndroidTest` (or the emulator run).
+  - Evidence: `./gradlew testDebugUnitTest connectedDebugAndroidTest` passed on Xiaomi `24115RA8EG`; added `MainDispatcherRule`, `FakeAppDispatchers` and `MockWebServerHelper`.
 
 - [ ] **T-001-05 [MOBILE] Result and error model**
   - Objective: FR-001-07 (types and mapper).
