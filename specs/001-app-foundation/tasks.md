@@ -26,11 +26,12 @@ Before starting: read constitution, `spec.md`, `plan.md`.
   - Done when: AC-001-02, AC-001-03, AC-001-04 hold; chosen versions are written into `baseline-audit.md`.
   - Evidence: `cd AgroClima && ./gradlew assembleDebug testDebugUnitTest` passed; BuildConfig override verified; release build rejected an empty URL; duplicate declarations removed and versions recorded in `docs/architecture/baseline-audit.md`.
 
-- [ ] **T-001-03 [MOBILE] Package skeleton and AppContainer**
+- [x] **T-001-03 [MOBILE] Package skeleton and AppContainer**
   - Objective: FR-001-04.
   - Files: `AgroClimaApp.kt`, `di/AppContainer.kt`, `core/dispatch/AppDispatchers.kt`, `AndroidManifest.xml` (application name).
   - Depends on: T-001-02.
   - Done when: the app starts; `AppContainer` is reachable from any Fragment through the extension created in T-001-08 (stub allowed until then); package folders exist.
+  - Evidence: `./gradlew assembleDebug` passed; installed and launched `com.example.agroclima/.ui.MainActivity` on Xiaomi `24115RA8EG`; the merged manifest registers `AgroClimaApp`, which creates one `AppContainer`.
 
 - [ ] **T-001-04 [MOBILE] Test infrastructure**
   - Objective: FR-001-16.
