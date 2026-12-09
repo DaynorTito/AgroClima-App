@@ -4,7 +4,8 @@ name: login-session
 status: Draft
 priority: P0
 type: Mobile only (EXISTING endpoints; BD-03 consumed when available)
-depends_on: [001, 002]
+depends_on: [001]
+prerequisite_tasks: [T-002-01, T-002-02, T-002-03]
 screens: [S01 Splash, S02 Welcome, S03 Login]
 backend_entries: [BD-03 optional]
 ---
@@ -23,7 +24,7 @@ Out: registration (005), password recovery screens (017), profile editing and th
 
 ## 3. Actors and preconditions
 
-Actor: farmer (anonymous or returning). Preconditions: spec 001 (SessionStore, AppError, shell) and 002 (theme, form helpers, dialogs).
+Actor: farmer (anonymous or returning). Preconditions: spec 001 and design-system foundation tasks T-002-01 through T-002-03. Login-specific validation, progress and error presentation are implemented in this spec; remaining shared design-system helpers do not block the authentication flow.
 
 ## 4. Contracts
 
@@ -51,7 +52,7 @@ Domain model `UserProfile` mirrors it. Room `UserEntity` stores the same fields 
 | FR-003-09 | `AuthRepository.logout()`: runs `LogoutHook`s (best effort), clears the token, runs every registered `LocalDataCleaner`, cancels unique WorkManager work registered by cleaners, and returns. The caller then navigates to Welcome with the back stack cleared. |
 | FR-003-10 | `LocalDataCleaner` registry in `AppContainer`. 003 registers: Room (`clearAllTables`) and DataStore (clear every key except `theme_mode`). Later specs register their own cleaners (for example 006 pending photo files). |
 | FR-003-11 | `UserRepository`: `observeProfile(): Flow<UserProfile?>` (from Room) and `refreshProfile(): AppResult<Unit>` (GET and upsert). Used by 013, 015 and the session check. |
-| FR-003-12 | `AgroClimaDatabase` is created here, version 1, schema export enabled, containing `UserEntity`. |
+| FR-003-12 | Extend the existing `AgroClimaDatabase` v1 with `UserEntity` as schema v2, export the schema, and migrate v1 to v2 without deleting crop or plant data. |
 | FR-003-13 | `FeatureFlags` (`core/FeatureFlags.kt`): `PASSWORD_RECOVERY = false`, `PUSH = false`. Specs 017 and 016 switch them on. |
 | FR-003-14 | `ChromeConfig` entries: Splash, Welcome, Login without toolbar and without bottom bar. |
 
@@ -85,10 +86,10 @@ Domain model `UserProfile` mirrors it. Room `UserEntity` stores the same fields 
 | AC-003-12 | From registration, the identifier is prefilled and the snackbar appears once (not again after rotation). | Unit plus manual |
 | AC-003-13 | `logout()` clears the token, every Room table and DataStore except `theme_mode`, and invokes every registered hook and cleaner even if one of them fails. | Unit plus instrumented |
 | AC-003-14 | "Forgot password?" is hidden when `PASSWORD_RECOVERY` is false and visible when true. | Unit |
-| AC-003-15 | The Room schema JSON for version 1 is committed and contains `UserEntity`. | Repository check |
+| AC-003-15 | The committed Room schema JSON for version 2 contains `UserEntity`, and migration from the existing v1 schema preserves crop and plant rows. | Schema and migration check |
 | AC-003-16 | Splash, Welcome and Login show no toolbar and no bottom bar in light and dark. | Manual |
 
 ## 9. Dependencies and references
 
-Upstream: 001, 002. Downstream: every authenticated spec; 005 (Login prefill), 015 (logout), 016 (hooks), 017 (flag).
+Upstream: 001 and T-002-01 through T-002-03. Downstream: every authenticated spec; 005 (Login prefill), 015 (logout), 016 (hooks), 017 (flag).
 References: UI Spec S01-S03, sections 4.7, 7.3, 9; API guide section 4 (`/auth/login`, `/users/me`); constitution `C-SEC-04`, `C-SEC-05`, `C-DATA-06`; change log UC-11, UC-14, UC-26.

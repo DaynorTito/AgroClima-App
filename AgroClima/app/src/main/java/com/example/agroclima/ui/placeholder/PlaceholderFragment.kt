@@ -25,13 +25,6 @@ class PlaceholderFragment : Fragment(R.layout.fragment_placeholder) {
                     findNavController().navigate(R.id.action_splash_to_welcome)
                 }
             }
-            R.id.welcomeFragment -> {
-                binding.placeholderAction.visibility = View.VISIBLE
-                binding.placeholderAction.setText(R.string.open_home)
-                binding.placeholderAction.setOnClickListener {
-                    findNavController().navigate(R.id.action_welcome_to_home)
-                }
-            }
             else -> binding.placeholderAction.visibility = View.GONE
         }
     }

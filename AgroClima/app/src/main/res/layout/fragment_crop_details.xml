@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/crop_details_refresh"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:id="@+id/crop_details_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/crop_carousel_height">
+
+                <androidx.viewpager2.widget.ViewPager2
+                    android:id="@+id/crop_photo_pager"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone" />
+
+                <ImageView
+                    android:id="@+id/crop_photo_placeholder"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color/primary_container"
+                    android:contentDescription="@string/crop_placeholder_description"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_crops_outline" />
+
+                <LinearLayout
+                    android:id="@+id/crop_photo_dots"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|center_horizontal"
+                    android:layout_marginBottom="@dimen/list_item_spacing"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:fillViewport="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/screen_horizontal_margin"
+                    android:paddingTop="@dimen/field_spacing"
+                    android:paddingEnd="@dimen/screen_horizontal_margin"
+                    android:paddingBottom="@dimen/section_spacing">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/crop_health"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="false"
+                        android:textAppearance="@style/TextAppearance.AgroClima.Label" />
+
+                    <TextView
+                        android:id="@+id/crop_role"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/list_item_spacing"
+                        android:textAppearance="@style/TextAppearance.AgroClima.BodySmall" />
+
+                    <TextView
+                        android:id="@+id/crop_location"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/list_item_spacing"
+                        android:drawableStart="@drawable/ic_location_on"
+                        android:drawablePadding="@dimen/list_item_spacing"
+                        android:gravity="center_vertical"
+                        android:minHeight="@dimen/minimum_touch_target"
+                        android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+
+                    <TextView
+                        android:id="@+id/crop_detail_updated"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/list_item_spacing"
+                        android:textAppearance="@style/TextAppearance.AgroClima.BodySmall" />
+
+                    <TextView
+                        android:id="@+id/crop_description"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/list_item_spacing"
+                        android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+
+                    <TextView
+                        android:id="@+id/crop_summary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/field_spacing"
+                        android:textAppearance="@style/TextAppearance.AgroClima.Title" />
+
+                    <com.example.agroclima.ui.map.AgroMapPreviewView
+                        android:id="@+id/crop_map_preview"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/crop_detail_map_height"
+                        android:layout_marginTop="@dimen/field_spacing" />
+
+                    <com.google.android.material.tabs.TabLayout
+                        android:id="@+id/crop_tabs"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/field_spacing"
+                        app:tabMode="fixed" />
+
+                    <androidx.viewpager2.widget.ViewPager2
+                        android:id="@+id/crop_tab_pager"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/crop_details_tab_height" />
+                </LinearLayout>
+            </ScrollView>
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/crop_details_progress"
+            android:layout_width="@dimen/icon_size_weather"
+            android:layout_height="@dimen/icon_size_weather"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/crop_details_error"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="@dimen/section_spacing"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/error_generic"
+                android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/crop_details_retry"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/button_height"
+                android:layout_marginTop="@dimen/field_spacing"
+                android:text="@string/common_retry" />
+        </LinearLayout>
+    </FrameLayout>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

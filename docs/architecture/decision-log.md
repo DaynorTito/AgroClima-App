@@ -1,6 +1,6 @@
 # Decision Log, Open Items and Roadmap
 
-Last updated: 2026-12-08. A proposal is not a decision until it is marked Approved (constitution section 13).
+Last updated: 2026-12-09. A proposal is not a decision until it is marked Approved (constitution section 13).
 
 ## 1. Decisions
 
@@ -41,14 +41,16 @@ Source: `Owner` = stated by the project owner; `Delegated` = chosen by the analy
 | D-31 | Geocoding through Android `Geocoder`; no refresh token | Delegated | Approved | 004, 003 |
 | D-32 | Primary button contrast kept at the UI Spec value until the owner decides | Delegated | Open (OD-002-1) | 002 |
 | D-33 | Crop drafts keep text and location only (no photos) in v1 | Delegated | Approved | 007 |
-| D-34 | Home main temperature is today's `tempMax` with the low as a caption; owner may change it | Delegated | Open (confirm) | 013 |
-| D-35 | The Room database is created by spec 003 (first entity: cached user profile); schema may change without migrations until the freeze in spec 018 | Delegated | Approved | 003, 018 |
+| D-34 | Home main temperature is today's `tempMax` with `tempMin` as the low caption | Owner | Approved | 013 |
+| D-35 | The Room database is created by spec 003 (first entity: cached user profile); schema may change without migrations until the freeze in spec 018, except where an owner-approved migration is required to preserve existing local data | Delegated | Approved, amended by D-43 | 003, 018 |
 | D-36 | Feature flags `PASSWORD_RECOVERY` and `PUSH` (default false) gate specs 017 and 016 so the app is complete without them | Delegated | Approved | 003, 016, 017 |
 | D-37 | Marker dragging on the map picker is optional; tap-to-move is required | Delegated | Approved | 004 |
 | D-38 | Alerts are shown soonest date first (the UI Spec said newest first, which does not fit forecast alerts) | Delegated | Approved | 012 |
 | D-39 | A device push token is reassigned to the user who registers it (protects shared devices) | Delegated | Approved | 016 |
 | D-40 | Crop role is shown always in crop details and in the list only for Member | Delegated | Approved | 007, 008 |
 | D-41 | Outfit font files are bundled from Google Fonts under SIL OFL 1.1; license is retained in `AgroClima/THIRD_PARTY_LICENSES/Outfit-OFL.txt` | Spec 002 | Approved | 002 |
+| D-42 | Feature-first sequencing: spec 003 may start after T-002-01 through T-002-03; spec 004 may start after T-003-08, T-003-09 and the same design-system foundation; spec 005 may start after T-003-08 and T-004-07. Remaining shared design-system tasks and spec close-out checks do not gate feature implementation. | Owner | Approved | 002, 003, 004, 005 |
+| D-43 | Extend the existing AgroClima Room v1 database to v2 with `UserEntity` and a non-destructive migration that preserves crop and plant data | Owner | Approved | 003 |
 
 ## 2. Open items
 
@@ -59,8 +61,8 @@ Source: `Owner` = stated by the project owner; `Delegated` = chosen by the analy
 | OI-03 | Firebase project and service account | 016 | Document only |
 | OI-04 | Email provider for recovery codes | 017 | Document only |
 | OI-05 | Production API base URL | release build | Release build fails if not provided |
-| OI-07 | MapLibre version and its `minSdk` against 29 | 004 | Verify at implementation |
-| OI-08 | Dark map style availability | 004 | Light map in dark mode if absent |
+| OI-07 | MapLibre version and its `minSdk` against 29 | 004 | Resolved: `org.maplibre.gl:android-sdk:13.8.0` is a stable Maven Central release; its Android manifest declares no higher `minSdk`; verify merged manifest/build in T-004-01 |
+| OI-08 | Dark map style availability | 004 | Resolved: OpenFreeMap's documented Liberty style is used in both app themes; no dark style is specified |
 | OI-09 | Contents of the existing Android project | 001 | Task T-001-01 |
 | OI-10 | Verification of species values against ECOCROP, temperature mapping rule | 009 | Unverified values stay `null` |
 | OI-11 | Default push time and time zone | 016 | Suggested 07:00 America/La_Paz, confirm |

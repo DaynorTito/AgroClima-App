@@ -4,7 +4,8 @@ name: registration
 status: Draft
 priority: P0
 type: Mobile only (EXISTING endpoint)
-depends_on: [003, 004]
+depends_on: [001]
+prerequisite_tasks: [T-003-08, T-004-07]
 screens: [S04 Register, S05 in REGISTER mode]
 open_items: [OI-12]
 ---
@@ -70,5 +71,5 @@ S03 or S02 -> S04 -> (valid) -> S05 (REGISTER) -> confirm -> `POST users` -> suc
 
 ## 7. Dependencies and references
 
-Upstream: 003 (Login destination and prefill), 004 (S05 and handler interface). Downstream: none.
+Upstream: implemented Login task T-003-08 (destination and prefill), S05 task T-004-07 (screen and handler interface), and T-002-03 design tokens. Per D-42, spec close-out checks do not gate implementation. Downstream: none.
 References: UI Spec S04, S05 (REGISTER), section 8; API guide section 4 (`POST /users`); constitution `C-SEC-02`, `C-UI-09`; decision log D-17; change log UC-20.

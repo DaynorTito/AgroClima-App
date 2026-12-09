@@ -4,7 +4,8 @@ name: location-picker
 status: Draft
 priority: P0
 type: Mobile only (no backend call in this spec)
-depends_on: [001, 002]
+depends_on: [001]
+prerequisite_tasks: [T-002-01, T-002-02, T-002-03, T-003-08, T-003-09]
 screens: [S05 Your Location, map components reused by S10, S11, S12, S19]
 open_items: [OI-07, OI-08]
 ---
@@ -90,5 +91,5 @@ Navigation arguments: `mode`, optional `initialLatitude`, `initialLongitude`. Re
 
 ## 7. Dependencies and references
 
-Upstream: 001, 002. Downstream: 005 (REGISTER handler), 007 (CROP_PICK, previews), 008 (preview), 015 (PROFILE_CHANGE handler and preview).
+Upstream: 001, design-system foundation tasks T-002-01 through T-002-03, and implemented login and chrome tasks T-003-08 and T-003-09. Per D-42, remaining design-system tasks and spec close-out do not block this feature. Downstream: 005 (REGISTER handler), 007 (CROP_PICK, previews), 008 (preview), 015 (PROFILE_CHANGE handler and preview).
 References: UI Spec S05, sections 2.4 and 3.4; constitution `C-NET-01`, `C-SEC-03`; decision log D-05, D-27; change log UC-09, UC-10, UC-27.

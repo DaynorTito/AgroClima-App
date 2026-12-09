@@ -37,13 +37,13 @@ class MainActivity : AppCompatActivity() {
         NavigationUI.setupWithNavController(binding.bottomNav, navController)
 
         binding.toolbar.setNavigationOnClickListener {
-            navController.navigateUp()
+            onBackPressedDispatcher.onBackPressed()
         }
-        navController.addOnDestinationChangedListener { _, destination, _ ->
+        navController.addOnDestinationChangedListener { _, destination, arguments ->
             AppChrome.apply(
                 binding,
                 ChromeConfig.forDestination(destination.id),
-                destination.label
+                destinationTitle(destination.id, arguments, destination.label)
             )
         }
         installBackBehavior()
@@ -52,6 +52,21 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSupportNavigateUp(): Boolean =
         navController.navigateUp() || super.onSupportNavigateUp()
+
+    private fun destinationTitle(
+        destinationId: Int,
+        arguments: Bundle?,
+        defaultTitle: CharSequence?
+    ): CharSequence? =
+        if (destinationId == R.id.locationFragment) {
+            when (arguments?.getString(LOCATION_MODE_ARGUMENT)) {
+                LOCATION_MODE_CROP_PICK -> getString(R.string.location_title_crop)
+                LOCATION_MODE_PROFILE_CHANGE -> getString(R.string.location_title_profile)
+                else -> getString(R.string.location_title_register)
+            }
+        } else {
+            defaultTitle
+        }
 
     private fun applyWindowInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
@@ -70,7 +85,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when (navController.currentDestination?.id) {
-                    R.id.homeFragment -> finish()
+                    R.id.homeFragment, R.id.welcomeFragment -> finish()
                     R.id.cropsFragment, R.id.alertsFragment, R.id.profileFragment ->
                         navigateToHome()
                     else -> if (!navController.navigateUp()) finish()
@@ -91,17 +106,27 @@ class MainActivity : AppCompatActivity() {
     private fun observeSessionExpiry() {
         lifecycleScope.launch(start = CoroutineStart.UNDISPATCHED) {
             appContainer.sessionEvents.expired.collect {
-                val options = NavOptions.Builder()
-                    .setPopUpTo(navController.graph.id, true)
-                    .build()
-                navController.navigate(R.id.welcomeFragment, null, options)
-                Snackbar.make(
-                    binding.root,
-                    R.string.session_expired,
-                    Snackbar.LENGTH_LONG
-                ).show()
+                if (navController.currentDestination?.id != R.id.splashFragment) {
+                    if (navController.currentDestination?.id != R.id.welcomeFragment) {
+                        val options = NavOptions.Builder()
+                            .setPopUpTo(navController.graph.id, true)
+                            .build()
+                        navController.navigate(R.id.welcomeFragment, null, options)
+                    }
+                    Snackbar.make(
+                        binding.root,
+                        R.string.session_expired,
+                        Snackbar.LENGTH_LONG
+                    ).show()
+                }
                 appContainer.sessionManager.acknowledgeExpiry()
             }
         }
+    }
+
+    private companion object {
+        const val LOCATION_MODE_ARGUMENT = "mode"
+        const val LOCATION_MODE_CROP_PICK = "CROP_PICK"
+        const val LOCATION_MODE_PROFILE_CHANGE = "PROFILE_CHANGE"
     }
 }

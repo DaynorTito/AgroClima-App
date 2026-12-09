@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_horizontal_margin"
+    android:paddingTop="@dimen/section_spacing"
+    android:paddingEnd="@dimen/screen_horizontal_margin"
+    android:paddingBottom="@dimen/section_spacing">
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <ImageView
+        android:layout_width="@dimen/logo_size"
+        android:layout_height="@dimen/logo_size"
+        android:contentDescription="@string/cd_agroclima_logo"
+        android:src="@drawable/ic_agroclima_logo" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/field_spacing"
+        android:text="@string/app_name"
+        android:textAppearance="@style/TextAppearance.AgroClima.Display"
+        android:textColor="?attr/colorPrimaryText" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/list_item_spacing"
+        android:gravity="center"
+        android:text="@string/splash_slogan"
+        android:textAppearance="@style/TextAppearance.AgroClima.Body"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <ProgressBar
+        android:layout_width="@dimen/icon_size_bar_row"
+        android:layout_height="@dimen/icon_size_bar_row"
+        android:indeterminateTint="?attr/colorPrimary" />
+</LinearLayout>

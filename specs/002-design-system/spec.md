@@ -229,7 +229,8 @@ Spec 001 already owns `nav_home`, `nav_crops`, `nav_alerts`, `nav_profile` and `
 ## 13. Dependencies
 
 - Upstream: 001.
-- Downstream: every screen spec (003 onward). 014 adds the theme-mode setting that switches between system, light and dark using this theme.
+- Foundation gate for feature work: T-002-01 through T-002-03 (palette/theme, typography and dimensions/shapes). Per D-42, later component, helper, gallery and close-out tasks are not a gate for starting specs 003 and 004; those features use the available resources and own any remaining screen-specific behavior.
+- Downstream: every screen spec (003 onward) consumes the shared design system as its tasks become available. 014 adds the theme-mode setting that switches between system, light and dark using this theme.
 - Backend: none.
 
 ## 14. References

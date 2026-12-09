@@ -62,7 +62,8 @@ Record in `docs/architecture/backend-baseline.md` (in the backend repo or copied
 ## BD-05 Crop role, photos and thumbnail
 
 - `CropDetail` adds `role: "owner" | "member"` and `photos: Photo[]`.
-- `CropSummary` adds `thumbnailUrl: string | null` (first photo by creation order, or `null`).
+- `CropSummary` adds `thumbnailUrl: string | null` (first photo by creation order, or `null`) and `createdAt: ISODateTime`.
+- `createdAt` is required so the mobile client can preserve the `createdAt`/`-createdAt` sort order from its Room cache while offline.
 - `Photo` schema: see BD-06.
 
 ## BD-06 Crop photos and the shared `Photo` schema

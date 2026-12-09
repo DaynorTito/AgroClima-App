@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/map_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/map_attribution"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:background="?attr/colorSurface"
+        android:padding="@dimen/list_item_spacing"
+        android:text="@string/location_attribution"
+        android:textAppearance="@style/TextAppearance.AgroClima.Caption"
+        android:textColor="?attr/colorOnSurface" />
+</FrameLayout>

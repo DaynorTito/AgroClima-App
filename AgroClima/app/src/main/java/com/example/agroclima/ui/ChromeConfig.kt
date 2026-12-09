@@ -11,6 +11,7 @@ data class ChromeConfig(
         private val configurations = mapOf(
             R.id.splashFragment to ChromeConfig(false, false, false),
             R.id.welcomeFragment to ChromeConfig(false, false, false),
+            R.id.loginFragment to ChromeConfig(false, false, false),
             R.id.homeFragment to ChromeConfig(true, false, true),
             R.id.cropsFragment to ChromeConfig(true, false, true),
             R.id.alertsFragment to ChromeConfig(true, false, true),

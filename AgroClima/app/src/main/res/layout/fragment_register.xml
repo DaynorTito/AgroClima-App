@@ -1,79 +1,202 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="32dp">
+        android:paddingStart="@dimen/screen_horizontal_margin"
+        android:paddingTop="@dimen/field_spacing"
+        android:paddingEnd="@dimen/screen_horizontal_margin"
+        android:paddingBottom="@dimen/section_spacing">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="@dimen/icon_size_weather"
+                android:layout_height="@dimen/icon_size_weather"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_person_add"
+                android:tint="?attr/colorPrimaryText" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/list_item_spacing"
+                android:text="@string/register_header"
+                android:textAppearance="@style/TextAppearance.AgroClima.Headline" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Register"
-            android:textSize="28sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="@dimen/field_spacing"
+            android:text="@string/common_required_note"
+            android:textAppearance="@style/TextAppearance.AgroClima.BodySmall" />
 
-        <EditText
-            android:id="@+id/etFirstName"
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/first_name_layout"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:hint="First Name" />
+            android:layout_marginTop="@dimen/field_spacing"
+            android:hint="@string/register_first_name_label">
 
-        <EditText
-            android:id="@+id/etLastName"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/first_name_input"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/text_field_height"
+                android:autofillHints="personGivenName"
+                android:inputType="textPersonName|textCapWords"
+                android:singleLine="true"
+                android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/last_name_layout"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="Last Name" />
+            android:layout_marginTop="@dimen/list_item_spacing"
+            android:hint="@string/register_last_name_label">
 
-        <EditText
-            android:id="@+id/etEmail"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/last_name_input"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/text_field_height"
+                android:autofillHints="personFamilyName"
+                android:inputType="textPersonName|textCapWords"
+                android:singleLine="true"
+                android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/identifier_layout"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="test@mail.com"
-            android:inputType="textEmailAddress" />
+            android:layout_marginTop="@dimen/list_item_spacing"
+            android:hint="@string/register_identifier_label">
 
-        <EditText
-            android:id="@+id/etPassword"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="Password (min 8 char...)"
-            android:inputType="textPassword" />
-
-        <EditText
-            android:id="@+id/etConfirmPassword"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="Confirm Password"
-            android:inputType="textPassword" />
-
-        <CheckBox
-            android:id="@+id/cbAlerts"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Alerts?"
-            android:checked="true" />
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/identifier_input"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/text_field_height"
+                android:autofillHints="username"
+                android:inputType="textEmailAddress|textNoSuggestions"
+                android:singleLine="true"
+                android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+        </com.google.android.material.textfield.TextInputLayout>
 
         <TextView
-            android:id="@+id/tvBackToLogin"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Have you already an account?" />
-
-        <Button
-            android:id="@+id/btnContinue"
+            android:id="@+id/password_recovery_helper"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Continue" />
+            android:layout_marginTop="@dimen/list_item_spacing"
+            android:text="@string/register_recovery_helper"
+            android:textAppearance="@style/TextAppearance.AgroClima.BodySmall"
+            android:visibility="gone" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/password_layout"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/list_item_spacing"
+            android:hint="@string/register_password_label"
+            app:endIconMode="password_toggle">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/password_input"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/text_field_height"
+                android:autofillHints="newPassword"
+                android:inputType="textPassword"
+                android:saveEnabled="false"
+                android:singleLine="true"
+                android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/list_item_spacing"
+            android:text="@string/register_password_rules"
+            android:textAppearance="@style/TextAppearance.AgroClima.BodySmall" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/confirmation_layout"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/list_item_spacing"
+            android:hint="@string/register_confirm_password_label"
+            app:endIconMode="password_toggle">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/confirmation_input"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/text_field_height"
+                android:autofillHints="newPassword"
+                android:inputType="textPassword"
+                android:saveEnabled="false"
+                android:singleLine="true"
+                android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/alerts_checkbox"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/minimum_touch_target"
+            android:checked="true"
+            android:text="@string/register_alerts_label"
+            android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/button_height"
+            android:layout_marginTop="@dimen/field_spacing">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/continue_button"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:enabled="false"
+                android:text="@string/register_continue"
+                android:textAppearance="@style/TextAppearance.AgroClima.Label" />
+
+            <ProgressBar
+                android:id="@+id/continue_progress"
+                android:layout_width="@dimen/icon_size_bar_row"
+                android:layout_height="@dimen/icon_size_bar_row"
+                android:layout_gravity="center"
+                android:indeterminateTint="?attr/colorOnPrimary"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/section_spacing"
+            android:text="@string/register_already_account"
+            android:textAppearance="@style/TextAppearance.AgroClima.BodySmall" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/login_button"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/button_height"
+            android:layout_marginTop="@dimen/list_item_spacing"
+            android:text="@string/register_log_in"
+            android:textAppearance="@style/TextAppearance.AgroClima.Label" />
     </LinearLayout>
 </ScrollView>

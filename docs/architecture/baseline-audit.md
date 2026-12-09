@@ -87,8 +87,10 @@ T-001-02 selected or aligned these foundation dependency versions:
 | OkHttp, logging interceptor and MockWebServer | `5.5.1` |
 | AndroidX Test core/runner | `1.7.0` |
 | Retrofit kotlinx.serialization converter | `3.0.0` |
-| Kotlin serialization Gradle plugin | `2.2.10` |
+| Kotlin serialization Gradle plugin | `2.4.20` |
 | Safe Args Gradle plugin | `2.10.2` |
+
+The Kotlin serialization plugin is aligned with AGP 9.1.1's Kotlin 2.4.20 runtime. KSP uses the decoupled KSP2 release `2.3.15`; the previous Kotlin/KSP plugin versions caused Kotlin metadata errors during compilation.
 
 ViewBinding and BuildConfig are enabled. All dependency and plugin versions are in `gradle/libs.versions.toml`; the module Gradle file uses catalog aliases and no longer repeats dependency declarations. `API_BASE_URL` uses `http://10.0.2.2:3000/api/v1/` for debug by default, accepts `agroclima.apiBaseUrl` from the ignored local properties file or `-PapiBaseUrl`, and requires a configured value for release.
 
@@ -136,3 +138,20 @@ T-001-12 removed the unused Compose starter theme and dependencies to enforce th
 - The architecture folder contains the decision log and traceability matrix. The backend and UI change registers are available under `docs/api/` and `docs/ui/`.
 - The original UI Specification is not present as a separate read-only document in the workspace. Use the existing feature specs and approved UI change register; add the original reference when it becomes available rather than reconstructing it.
 - The package structure and retained legacy decisions must be revisited by the foundation tasks as the implementation is replaced.
+
+## Spec 003 implementation
+
+- The existing `agroclima.db` is extended from Room schema v1 to v2 with the cached user profile table. A registered `Migration(1, 2)` adds only `user_profile`, preserving existing crop and plant rows.
+- `AppContainer` and existing plant ViewModels now use the same `AgroClimaDatabase` singleton; logout clears every table in that database.
+- The legacy auth ViewModel, duplicate login/register Retrofit contract, and placeholder location screen are replaced by the spec-owned repository and Fragment flows.
+
+## Spec 004 implementation
+
+- MapLibre Native Android `13.8.0` is pinned from Maven Central. Its published Android manifest declares no `minSdk` above the app's fixed minimum of 29; the merged manifest and debug build remain the implementation check.
+- OpenFreeMap documents the Liberty style URL `https://tiles.openfreemap.org/styles/liberty` for MapLibre mobile clients. The same style is used in light and dark app themes because no dark style is documented.
+- The MapLibre dependency contributes `INTERNET`, network-state, Wi-Fi-state and location declarations through manifest merging. AgroClima explicitly declares the two runtime location permissions required by spec 004 and requests them only when the user asks for device location.
+
+## Spec 007 implementation
+
+- The pre-existing `crops` and `plants` tables remain intact because the legacy plant table has a foreign key to `crops` and existing local rows must be preserved. Spec 007 remote summaries and drafts use separate `crop_cache` and `crop_drafts` tables added by the non-destructive Room v2-to-v3 migration.
+- The new crop cache does not read or display legacy demo rows. `createdAt` is stored in the remote summary cache per the owner-approved BD-05 extension so Newest/Oldest sorting remains correct offline.

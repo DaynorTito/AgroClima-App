@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/crops_swipe_refresh"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_horizontal_margin"
+            android:paddingEnd="@dimen/screen_horizontal_margin">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="@string/crops_search_hint"
+                    app:startIconDrawable="@drawable/ic_search">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/crops_search_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionSearch"
+                        android:inputType="text"
+                        android:maxLength="100"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <ImageButton
+                    android:id="@+id/crops_sort_button"
+                    android:layout_width="@dimen/minimum_touch_target"
+                    android:layout_height="@dimen/minimum_touch_target"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/cd_crop_sort"
+                    android:src="@drawable/ic_sort"
+                    app:tint="?attr/colorOnSurface" />
+            </LinearLayout>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/crops_filter_group"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="@dimen/list_item_spacing"
+                    android:paddingBottom="@dimen/list_item_spacing"
+                    app:chipSpacingHorizontal="@dimen/list_item_spacing"
+                    app:singleLine="true"
+                    app:singleSelection="true"
+                    app:selectionRequired="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/crops_chip_all"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:checked="true"
+                        android:text="@string/crops_chip_all" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/crops_chip_healthy"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:text="@string/health_healthy" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/crops_chip_monitoring"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:text="@string/health_monitoring" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/crops_chip_warning"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:text="@string/health_warning" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/crops_chip_emergency"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:text="@string/health_emergency" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/crops_chip_drafts"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:text="@string/crops_chip_drafts_zero" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/crops_recycler_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingBottom="@dimen/section_spacing" />
+
+                <ProgressBar
+                    android:id="@+id/crops_loading"
+                    android:layout_width="@dimen/icon_size_weather"
+                    android:layout_height="@dimen/icon_size_weather"
+                    android:layout_gravity="center"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/crops_empty_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="@dimen/section_spacing"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/crops_empty_message"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/crops_empty_action"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/button_height"
+                        android:layout_marginTop="@dimen/field_spacing"
+                        android:text="@string/crops_empty_action"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/crops_error_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="@dimen/section_spacing"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="@string/error_generic"
+                        android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/crops_retry_button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/button_height"
+                        android:layout_marginTop="@dimen/field_spacing"
+                        android:text="@string/common_retry" />
+                </LinearLayout>
+
+                <ProgressBar
+                    android:id="@+id/crops_loading_more"
+                    android:layout_width="@dimen/icon_size_inline"
+                    android:layout_height="@dimen/icon_size_inline"
+                    android:layout_gravity="bottom|center_horizontal"
+                    android:layout_marginBottom="@dimen/list_item_spacing"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/crops_fab"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="@dimen/fab_end_margin"
+            android:layout_marginBottom="@dimen/fab_bottom_margin"
+            android:contentDescription="@string/crops_create"
+            android:src="@drawable/ic_add"
+            app:tint="@color/on_primary" />
+    </FrameLayout>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

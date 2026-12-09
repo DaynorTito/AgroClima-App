@@ -20,7 +20,7 @@ val configuredApiBaseUrl = if (gradleApiBaseUrl.isPresent) {
 } else {
     localProperties.getProperty("agroclima.apiBaseUrl")?.takeIf(String::isNotBlank)
 }
-val debugApiBaseUrl = configuredApiBaseUrl ?: "http://10.0.2.2:3000/api/v1/"
+val debugApiBaseUrl = configuredApiBaseUrl ?: "http://192.168.0.15:3000/api/v1/"
 val releaseApiBaseUrl = configuredApiBaseUrl.orEmpty()
 
 fun validateApiBaseUrl(value: String) {
@@ -119,6 +119,11 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.swipe.refresh.layout)
+    implementation(libs.androidx.viewpager2)
+    implementation(libs.glide)
+    implementation(libs.maplibre.android)
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)
     testImplementation(libs.androidx.coroutines.test)

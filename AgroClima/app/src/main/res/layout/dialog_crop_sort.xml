@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/card_padding">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/crops_sort_title"
+        android:textAppearance="@style/TextAppearance.AgroClima.Title" />
+
+    <RadioGroup
+        android:id="@+id/crop_sort_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/list_item_spacing">
+
+        <RadioButton
+            android:id="@+id/crop_sort_last_updated"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/minimum_touch_target"
+            android:text="@string/crops_sort_last_updated" />
+
+        <RadioButton
+            android:id="@+id/crop_sort_name_az"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/minimum_touch_target"
+            android:text="@string/crops_sort_name_az" />
+
+        <RadioButton
+            android:id="@+id/crop_sort_name_za"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/minimum_touch_target"
+            android:text="@string/crops_sort_name_za" />
+
+        <RadioButton
+            android:id="@+id/crop_sort_newest"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/minimum_touch_target"
+            android:text="@string/crops_sort_newest" />
+
+        <RadioButton
+            android:id="@+id/crop_sort_oldest"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/minimum_touch_target"
+            android:text="@string/crops_sort_oldest" />
+    </RadioGroup>
+</LinearLayout>

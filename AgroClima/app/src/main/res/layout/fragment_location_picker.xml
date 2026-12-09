@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingStart="@dimen/screen_horizontal_margin"
+    android:paddingEnd="@dimen/screen_horizontal_margin">
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/search_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/list_item_spacing"
+        android:hint="@string/location_search_hint"
+        app:startIconDrawable="@drawable/ic_search"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+            android:id="@+id/search_input"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/text_field_height"
+            android:inputType="text"
+            android:saveEnabled="false"
+            android:singleLine="true"
+            android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <ProgressBar
+        android:id="@+id/search_progress"
+        android:layout_width="@dimen/icon_size_inline"
+        android:layout_height="@dimen/icon_size_inline"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/search_layout"
+        app:layout_constraintEnd_toEndOf="@id/search_layout"
+        app:layout_constraintTop_toTopOf="@id/search_layout" />
+
+    <TextView
+        android:id="@+id/search_helper"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.AgroClima.BodySmall"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/search_layout" />
+
+    <FrameLayout
+        android:id="@+id/map_container"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/list_item_spacing"
+        android:minHeight="@dimen/map_picker_min_height"
+        app:layout_constraintBottom_toTopOf="@id/zoom_controls"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/search_helper">
+
+        <TextView
+            android:id="@+id/map_attribution"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:background="?attr/colorSurface"
+            android:padding="@dimen/list_item_spacing"
+            android:text="@string/location_attribution"
+            android:textAppearance="@style/TextAppearance.AgroClima.Caption"
+            android:textColor="?attr/colorOnSurface" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/zoom_controls"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toTopOf="@id/current_location_button"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/zoom_out_button"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/minimum_touch_target"
+            android:contentDescription="@string/location_zoom_out"
+            android:text="@string/location_zoom_out"
+            android:textAppearance="@style/TextAppearance.AgroClima.Label" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/zoom_in_button"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/minimum_touch_target"
+            android:layout_marginStart="@dimen/list_item_spacing"
+            android:contentDescription="@string/location_zoom_in"
+            android:text="@string/location_zoom_in"
+            android:textAppearance="@style/TextAppearance.AgroClima.Label" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/current_location_button"
+        style="?attr/materialButtonOutlinedStyle"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/button_height"
+        android:layout_marginTop="@dimen/list_item_spacing"
+        android:contentDescription="@string/location_use_current"
+        android:text="@string/location_use_current"
+        android:textAppearance="@style/TextAppearance.AgroClima.Label"
+        app:icon="@drawable/ic_my_location"
+        app:layout_constraintBottom_toTopOf="@id/selected_location"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <ProgressBar
+        android:id="@+id/current_location_progress"
+        android:layout_width="@dimen/icon_size_inline"
+        android:layout_height="@dimen/icon_size_inline"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/current_location_button"
+        app:layout_constraintEnd_toEndOf="@id/current_location_button"
+        app:layout_constraintTop_toTopOf="@id/current_location_button" />
+
+    <TextView
+        android:id="@+id/selected_location"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/list_item_spacing"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textAppearance="@style/TextAppearance.AgroClima.Body"
+        app:layout_constraintBottom_toTopOf="@id/confirm_container"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <FrameLayout
+        android:id="@+id/confirm_container"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/button_height"
+        android:layout_marginTop="@dimen/list_item_spacing"
+        android:layout_marginBottom="@dimen/list_item_spacing"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/confirm_button"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:enabled="false"
+            android:text="@string/location_confirm_register"
+            android:textAppearance="@style/TextAppearance.AgroClima.Label" />
+
+        <ProgressBar
+            android:id="@+id/confirm_progress"
+            android:layout_width="@dimen/icon_size_bar_row"
+            android:layout_height="@dimen/icon_size_bar_row"
+            android:layout_gravity="center"
+            android:indeterminateTint="?attr/colorOnPrimary"
+            android:visibility="gone" />
+    </FrameLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

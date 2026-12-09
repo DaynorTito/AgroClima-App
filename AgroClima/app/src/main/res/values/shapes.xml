@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ShapeAppearance" />
+    <style name="ShapeAppearance.AgroClima" />
+    <style name="ShapeAppearance.AgroClima.Card">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_card</item>
+    </style>
+    <style name="ShapeAppearance.AgroClima.Button">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_button</item>
+    </style>
+    <style name="ShapeAppearance.AgroClima.Chip">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_chip</item>
+    </style>
+    <style name="ShapeAppearance.AgroClima.TextField">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_text_field</item>
+    </style>
+    <style name="ShapeAppearance.AgroClima.Image">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_image</item>
+    </style>
+    <style name="ShapeAppearance.AgroClima.Map">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_map</item>
+    </style>
+    <style name="ShapeAppearance.AgroClima.PhotoThumbnail">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_photo_thumbnail</item>
+    </style>
+    <style name="ShapeAppearance.AgroClima.Dialog">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_dialog</item>
+    </style>
+    <style name="ShapeAppearance.AgroClima.Avatar">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+</resources>

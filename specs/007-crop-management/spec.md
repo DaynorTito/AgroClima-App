@@ -26,7 +26,7 @@ Out: crop details screen (008), plants (010), sharing (`FUTURE`, D-07), crop hea
 
 | Call | Status | Notes |
 |------|--------|-------|
-| `GET crops` | EXISTING + MODIFY (BD-05) | Query `page`, `limit`, `health`, `q` (max 100), `sort` (`name`, `createdAt`, `lastUpdated`, prefix `-`). Item: `id, name, health, plantCount, role, lastUpdated`; BD-05 adds `thumbnailUrl` |
+| `GET crops` | EXISTING + MODIFY (BD-05) | Query `page`, `limit`, `health`, `q` (max 100), `sort` (`name`, `createdAt`, `lastUpdated`, prefix `-`). Item: `id, name, health, plantCount, role, createdAt, lastUpdated`; BD-05 adds `thumbnailUrl` |
 | `POST crops` | EXISTING | `{ name, description?, locationLatitude, locationLongitude }` -> `201 { crop:{id,name,health} }`; 409 ALREADY_EXISTS |
 | `GET crops/{id}` | EXISTING + MODIFY (BD-05) | `CropDetail` + `role`, `photos` |
 | `PATCH crops/{id}` | EXISTING + MODIFY (BD-01) | `name?`, `description?` (`null` clears); owner only |
@@ -34,9 +34,9 @@ Out: crop details screen (008), plants (010), sharing (`FUTURE`, D-07), crop hea
 | `DELETE crops/{id}?deletePlants=true` | EXISTING | `204`; owner only |
 | Photos | NEW (BD-06) | via spec 006 |
 
-Domain: `CropSummary(id, name, health, plantCount, role, lastUpdated, thumbnailUrl?)`, `CropDetail(...)`, `CropRole { Owner, Member }`, `CropDraft(id, name, description, latitude?, longitude?, updatedAt)`.
+Domain: `CropSummary(id, name, health, plantCount, role, createdAt, lastUpdated, thumbnailUrl?)`, `CropDetail(...)`, `CropRole { Owner, Member }`, `CropDraft(id, name, description, latitude?, longitude?, updatedAt)`.
 
-Room: `CropEntity(id, name, description?, latitude?, longitude?, health, plantCount, role, lastUpdated, thumbnailUrl?, activeAlerts?, photosJson?, fetchedAt)` and `CropDraftEntity(id UUID, name, description, latitude?, longitude?, updatedAt)`. Drafts keep no photos (D-33).
+Room: `CropEntity(id, name, description?, latitude?, longitude?, health, plantCount, role, createdAt, lastUpdated, thumbnailUrl?, activeAlerts?, photosJson?, fetchedAt)` and `CropDraftEntity(id UUID, name, description, latitude?, longitude?, updatedAt)`. Drafts keep no photos (D-33).
 
 ## 4. Functional requirements
 
