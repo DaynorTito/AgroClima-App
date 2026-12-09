@@ -1,41 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AgroClima" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:colorAccent">@color/green_primary</item>
-        <item name="android:colorControlActivated">@color/green_primary</item>
-        <item name="android:colorControlHighlight">@color/green_primary_light</item>
-        <item name="android:colorBackground">@color/app_background</item>
-        <item name="android:windowBackground">@color/app_background</item>
-        <item name="android:textViewStyle">@style/Widget.AgroClima.TextView</item>
-        <item name="android:statusBarColor">@color/green_primary_dark</item>
-        <item name="android:navigationBarColor">@color/app_background</item>
-        <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:windowLightStatusBar">false</item>
-    </style>
-
     <style name="Widget.AgroClima.TextView" parent="android:Widget.Material.TextView">
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">@color/on_surface</item>
     </style>
 
     <style name="TextAppearance.AgroClima.Title" parent="android:TextAppearance.Material">
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">@color/on_surface</item>
         <item name="android:textSize">24sp</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.AgroClima.Subtitle" parent="android:TextAppearance.Material">
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">@color/on_surface</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.AgroClima.Body" parent="android:TextAppearance.Material">
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">@color/on_surface</item>
         <item name="android:textSize">14sp</item>
     </style>
 
     <style name="TextAppearance.AgroClima.Caption" parent="android:TextAppearance.Material">
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">@color/on_surface_variant</item>
         <item name="android:textSize">12sp</item>
     </style>
 </resources>

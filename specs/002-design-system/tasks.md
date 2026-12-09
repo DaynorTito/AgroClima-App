@@ -6,11 +6,12 @@ Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-
 
 ## Tasks
 
-- [ ] **T-002-01 [MOBILE] Color tokens, theme attributes and base theme**
+- [x] **T-002-01 [MOBILE] Color tokens, theme attributes and base theme**
   - Objective: FR-002-01, FR-002-02.
   - Files: `res/values/colors.xml`, `res/values-night/colors.xml`, `res/values/attrs.xml`, `res/values/themes.xml`, manifest `android:theme`.
   - Depends on: T-001-12.
   - Done when: AC-002-01 and the palette part of AC-002-02 pass; the app shows the new colors in light and dark.
+  - Evidence: exact token values and matching names in `values/colors.xml` and `values-night/colors.xml` verified; no literal colors in layouts or Kotlin. `ThemeColorTest` resolves primary and emergency colors under both UI modes; `./gradlew assembleDebug testDebugUnitTest connectedDebugAndroidTest` passed with 10 device tests on Xiaomi `24115RA8EG`.
 
 - [ ] **T-002-02 [MOBILE] Typography and Outfit font**
   - Objective: FR-002-03.

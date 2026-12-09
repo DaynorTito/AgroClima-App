@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="green_primary">#228B22</color>
-    <color name="green_primary_dark">#176B17</color>
-    <color name="green_primary_light">#A5D6A7</color>
-    <color name="green_secondary">#6B8E23</color>
-    <color name="green_accent">#D89B32</color>
-    <color name="app_background">#F4F8F1</color>
-    <color name="app_surface">#FFFFFF</color>
-    <color name="text_primary">#1D2B1F</color>
-    <color name="text_secondary">#617064</color>
-    <color name="divider_color">#D8E2D6</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="primary">#618725</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#DDEBB8</color>
+    <color name="on_primary_container">#1B2D00</color>
+    <color name="primary_text">#4B6A1B</color>
+    <color name="background">#FAFBF5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#E4E8D8</color>
+    <color name="on_surface">#1B1D17</color>
+    <color name="on_surface_variant">#5B6050</color>
+    <color name="outline">#8A9078</color>
+    <color name="status_healthy">#3F8F2F</color>
+    <color name="status_monitoring">#B98600</color>
+    <color name="status_warning">#D4640A</color>
+    <color name="status_emergency">#BA1A1A</color>
 </resources>

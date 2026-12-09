@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="colorPrimaryText" format="color" />
+    <attr name="colorStatusHealthy" format="color" />
+    <attr name="colorStatusMonitoring" format="color" />
+    <attr name="colorStatusWarning" format="color" />
+    <attr name="colorStatusEmergency" format="color" />
+</resources>
