@@ -13,11 +13,12 @@ Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-
   - Done when: AC-002-01 and the palette part of AC-002-02 pass; the app shows the new colors in light and dark.
   - Evidence: exact token values and matching names in `values/colors.xml` and `values-night/colors.xml` verified; no literal colors in layouts or Kotlin. `ThemeColorTest` resolves primary and emergency colors under both UI modes; `./gradlew assembleDebug testDebugUnitTest connectedDebugAndroidTest` passed with 10 device tests on Xiaomi `24115RA8EG`.
 
-- [ ] **T-002-02 [MOBILE] Typography and Outfit font**
+- [x] **T-002-02 [MOBILE] Typography and Outfit font**
   - Objective: FR-002-03.
   - Files: `res/font/*`, `res/font/outfit.xml`, `res/values/type.xml`, font license file in the repo.
   - Depends on: T-002-01.
   - Done when: AC-002-03 holds. If the font files cannot be obtained, document `OI-06`, use the system font and keep the style definitions.
+  - Evidence: bundled Outfit static weights 400/500/600/700 and the upstream SIL OFL 1.1 license from Google Fonts; nine text appearances use Outfit at the specified sizes/weights. `assembleDebug` and `testDebugUnitTest` pass; `ThemeColorTest` passes on Xiaomi `24115RA8EG`.
 
 - [ ] **T-002-03 [MOBILE] Dimensions and shapes**
   - Objective: FR-002-04.

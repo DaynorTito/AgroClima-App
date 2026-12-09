@@ -21,6 +21,7 @@
         <item name="android:colorControlHighlight">@color/primary_container</item>
         <item name="android:colorBackground">@color/background</item>
         <item name="android:windowBackground">@color/background</item>
+        <item name="android:fontFamily">@font/outfit</item>
         <item name="android:textViewStyle">@style/Widget.AgroClima.TextView</item>
     </style>
 </resources>

@@ -48,6 +48,7 @@ Source: `Owner` = stated by the project owner; `Delegated` = chosen by the analy
 | D-38 | Alerts are shown soonest date first (the UI Spec said newest first, which does not fit forecast alerts) | Delegated | Approved | 012 |
 | D-39 | A device push token is reassigned to the user who registers it (protects shared devices) | Delegated | Approved | 016 |
 | D-40 | Crop role is shown always in crop details and in the list only for Member | Delegated | Approved | 007, 008 |
+| D-41 | Outfit font files are bundled from Google Fonts under SIL OFL 1.1; license is retained in `AgroClima/THIRD_PARTY_LICENSES/Outfit-OFL.txt` | Spec 002 | Approved | 002 |
 
 ## 2. Open items
 
@@ -58,7 +59,6 @@ Source: `Owner` = stated by the project owner; `Delegated` = chosen by the analy
 | OI-03 | Firebase project and service account | 016 | Document only |
 | OI-04 | Email provider for recovery codes | 017 | Document only |
 | OI-05 | Production API base URL | release build | Release build fails if not provided |
-| OI-06 | Outfit font files and license | 002 typography | Fall back to system font |
 | OI-07 | MapLibre version and its `minSdk` against 29 | 004 | Verify at implementation |
 | OI-08 | Dark map style availability | 004 | Light map in dark mode if absent |
 | OI-09 | Contents of the existing Android project | 001 | Task T-001-01 |

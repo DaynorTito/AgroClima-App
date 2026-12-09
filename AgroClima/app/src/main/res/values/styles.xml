@@ -4,25 +4,11 @@
         <item name="android:textColor">@color/on_surface</item>
     </style>
 
-    <style name="TextAppearance.AgroClima.Title" parent="android:TextAppearance.Material">
+    <style name="TextAppearance.AgroClima.Title" parent="TextAppearance.AgroClima.Headline">
         <item name="android:textColor">@color/on_surface</item>
-        <item name="android:textSize">24sp</item>
-        <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="TextAppearance.AgroClima.Subtitle" parent="android:TextAppearance.Material">
+    <style name="TextAppearance.AgroClima.Subtitle" parent="TextAppearance.AgroClima.CardTitle">
         <item name="android:textColor">@color/on_surface</item>
-        <item name="android:textSize">18sp</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-
-    <style name="TextAppearance.AgroClima.Body" parent="android:TextAppearance.Material">
-        <item name="android:textColor">@color/on_surface</item>
-        <item name="android:textSize">14sp</item>
-    </style>
-
-    <style name="TextAppearance.AgroClima.Caption" parent="android:TextAppearance.Material">
-        <item name="android:textColor">@color/on_surface_variant</item>
-        <item name="android:textSize">12sp</item>
     </style>
 </resources>

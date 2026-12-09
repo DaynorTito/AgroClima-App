@@ -100,7 +100,7 @@ T-001-12 removed the unused Compose starter theme and dependencies to enforce th
 - Resource directories include launcher assets, a small set of custom drawables, light and night color/theme resources, strings, navigation, backup rules and data-extraction rules.
 - The legacy theme initially extended the platform Material light theme. T-001-10 changed its parent to `Theme.Material3.DayNight.NoActionBar`; T-002-01 replaced legacy color resources with the spec's light/dark palette and theme attributes. Typography remains for T-002-02.
 - Several screen labels, form labels and navigation labels are written directly in Kotlin or navigation XML. `strings.xml` contains Spanish user-facing camera strings, while the project constitution requires English.
-- The design system's Outfit fonts, shared component styles, reusable state views and debug gallery are not present.
+- T-002-01 adds the design-token palette and T-002-02 bundles Outfit weights 400/500/600/700 with its SIL OFL 1.1 license; shared component styles, reusable state views and the debug gallery remain for their owning tasks.
 
 ## Architecture and integration findings
 
