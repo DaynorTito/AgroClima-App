@@ -1,7 +1,7 @@
 ---
 id: 001
 name: app-foundation
-status: Draft
+status: Implemented
 priority: P0
 type: Mobile only (no backend change required)
 depends_on: [constitution]

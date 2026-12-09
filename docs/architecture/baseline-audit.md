@@ -12,6 +12,7 @@ Verification:
 - `cd AgroClima && ./gradlew assembleDebug testDebugUnitTest` — passed after T-001-01 and T-001-02.
 - `./gradlew generateDebugBuildConfig -PapiBaseUrl=https://example.invalid/api/v1/` — generated the configured debug URL.
 - `./gradlew assembleRelease -PapiBaseUrl=` — failed with the expected missing-release-URL message.
+- Final T-001 verification: `./gradlew assembleDebug testDebugUnitTest connectedDebugAndroidTest processDebugManifest processReleaseManifest -PapiBaseUrl=https://example.invalid/api/v1/` — passed; all 9 instrumented tests passed on Xiaomi `24115RA8EG`.
 - Gradle reported an experimental `android.disallowKotlinSourceSets=false` option and an Android SDK XML version warning. Neither prevented the build.
 
 ## Project and package inventory
@@ -91,7 +92,7 @@ T-001-02 selected or aligned these foundation dependency versions:
 
 ViewBinding and BuildConfig are enabled. All dependency and plugin versions are in `gradle/libs.versions.toml`; the module Gradle file uses catalog aliases and no longer repeats dependency declarations. `API_BASE_URL` uses `http://10.0.2.2:3000/api/v1/` for debug by default, accepts `agroclima.apiBaseUrl` from the ignored local properties file or `-PapiBaseUrl`, and requires a configured value for release.
 
-Compose, Room and CameraX remain temporarily because the existing draft still references them. T-001-08 replaced the draft Gson-backed network client with the container-owned Retrofit/kotlinx.serialization client and removed the unused Gson converter.
+T-001-12 removed the unused Compose starter theme and dependencies to enforce the XML-only stack. Room and CameraX dependencies remain because existing Room and camera draft code still uses them; camera access is not exposed by the shell and its permission is deferred to spec 006. T-001-08 replaced the draft Gson-backed network client with the container-owned Retrofit/kotlinx.serialization client and removed the unused Gson converter.
 
 ## Existing resources and screens
 
@@ -121,7 +122,7 @@ Compose, Room and CameraX remain temporarily because the existing draft still re
 | Existing Android project, module, package ID and fixed Android build values | Keep | Foundation work must adapt the brownfield project. |
 | Domain crop/plant models and Room mappings | Assess and keep compatible portions | Feature specs own any schema/model changes; do not mass-migrate them in the audit task. |
 | Existing Fragment/XML screens and navigation resources | Replace or adapt incrementally | Spec 001 owns the shell; feature specs own their screens. |
-| Compose launcher, Compose theme and Compose dependencies | Remove as the XML shell replaces the draft | Spec 001/002 scope; avoid duplicate implementations. |
+| Compose launcher, Compose theme and Compose dependencies | Removed in T-001-10/T-001-12 | The app uses XML and Fragments only; no Compose source, plugin or dependency remains. |
 | Mock data, collections exercise and demo-seeding path | Remove from production flows | Keep only if a test or an explicit spec requires it. |
 | Retrofit singleton, Gson DTOs and hardcoded URL/body logging | Replaced in T-001-08 | Spec 001 owns client construction and error/session behavior. |
 | SharedPreferences demo marker | Remove | It is not a product preference or persistence contract. |

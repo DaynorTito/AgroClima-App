@@ -91,20 +91,22 @@ Before starting: read constitution, `spec.md`, `plan.md`.
   - Done when: AC-001-13 holds; `local.properties` is ignored by Git.
   - Evidence: merged manifests verified for debug and release; release has no platform permission beyond `INTERNET`, backup disabled and cleartext disabled. AndroidX Core's required private signature permission is retained. Debug cleartext is limited to `10.0.2.2` and `localhost`. `git check-ignore` confirms `AgroClima/local.properties` is ignored.
 
-- [ ] **T-001-12 [MOBILE] Verification and close-out**
+- [x] **T-001-12 [MOBILE] Verification and close-out**
   - Objective: prove the whole spec.
-  - Files: `baseline-audit.md` (update), `specs/001-app-foundation/spec.md` (status), `README.md` status table.
+  - Files: `baseline-audit.md`, `specs/001-app-foundation/spec.md`, `README.md`, and any baseline-only unused starter stack/dependencies found during verification.
   - Depends on: all above.
+  - Work: remove the unused Compose template/theme and dependencies to keep the project XML-only; verify all acceptance criteria and update status/evidence.
   - Done when: every `AC-001-xx` is verified and ticked in this file with evidence (test name or manual note); spec status set to `Implemented`; any spec change discovered along the way is written back into `spec.md`.
+  - Evidence: all acceptance criteria below have evidence; catalog aliases and version keys were checked for unused entries; no Compose or LiveData source remains. The final Gradle build, unit tests, release/debug manifest tasks and all 9 connected tests passed on Xiaomi `24115RA8EG`.
 
 ## Acceptance checklist (copy evidence here)
 
 | AC | Evidence |
 |----|----------|
 | AC-001-01 | `docs/architecture/baseline-audit.md` |
-| AC-001-02 | `cd AgroClima && ./gradlew assembleDebug testDebugUnitTest` |
+| AC-001-02 | `cd AgroClima && ./gradlew assembleDebug testDebugUnitTest connectedDebugAndroidTest processDebugManifest processReleaseManifest -PapiBaseUrl=https://example.invalid/api/v1/` |
 | AC-001-03 | Gradle `android` configuration in `AgroClima/app/build.gradle.kts` |
-| AC-001-04 | Catalog and dependency alias review in `AgroClima/gradle/libs.versions.toml` and `AgroClima/app/build.gradle.kts` |
+| AC-001-04 | Catalog alias/version-key usage check; `AgroClima/gradle/libs.versions.toml` and `AgroClima/app/build.gradle.kts` |
 | AC-001-05 | `ErrorMapperTest`, `SafeApiCallTest` |
 | AC-001-06 | `SafeApiCallTest.acceptsNoContentResponseWithoutParsingABody` |
 | AC-001-07 | `AuthInterceptorTest.addsBearerHeaderForAuthenticatedRequestsAndStripsPublicHeaders` |
