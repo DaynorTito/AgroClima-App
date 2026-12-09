@@ -34,11 +34,12 @@ Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-
   - Done when: each style of plan section 5 exists and the gallery (T-002-12) renders it correctly; Material base style names verified against the chosen version.
   - Evidence: `res/values/styles_components.xml` defines primary, secondary, tertiary, text-field, filter-chip, card, FAB, toolbar, bottom-navigation, tab, segmented-control, switch-row, dialog, snackbar and avatar styles; `themes.xml` wires the base component styles and shape appearances. `./gradlew clean assembleDebug -PapiBaseUrl=...` passes.
 
-- [ ] **T-002-05 [MOBILE] Icon inventory**
+- [x] **T-002-05 [MOBILE] Icon inventory**
   - Objective: FR-002-06.
   - Files: `res/drawable/ic_*.xml`.
   - Depends on: T-002-03.
   - Done when: every icon of spec section 7 exists (the 001 bottom-bar icons are not duplicated), 24dp, tintable, with no hardcoded colors.
+  - Evidence: Added the missing `check_circle`, `visibility`, `visibility_off`, `warning`, `error`, `info`, `grass`, `eco`, `more_vert`, `close`, `filter_list`, `thermostat`, `umbrella`, `humidity_percentage`, `water_drop`, `wb_sunny`, `lightbulb`, `photo_camera` and `delete` 24dp tintable vectors. Existing bottom-bar and common icons remain reused; `assembleDebug` passes.
 
 - [ ] **T-002-06 [MOBILE] Domain enums and semantic UI mappers**
   - Objective: FR-002-07.
