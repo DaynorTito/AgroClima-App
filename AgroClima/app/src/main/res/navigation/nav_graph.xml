@@ -23,6 +23,10 @@
             android:defaultValue="@null" />
     </action>
 
+    <action
+        android:id="@+id/action_global_species_search"
+        app:destination="@id/speciesSearchFragment" />
+
     <fragment
         android:id="@+id/splashFragment"
         android:name="com.example.agroclima.ui.auth.SplashFragment"
@@ -184,6 +188,11 @@
             android:name="cropId"
             app:argType="string" />
     </fragment>
+
+    <fragment
+        android:id="@+id/speciesSearchFragment"
+        android:name="com.example.agroclima.ui.species.SpeciesSearchFragment"
+        android:label="@string/species_search_title" />
 
     <fragment
         android:id="@+id/alertsFragment"
