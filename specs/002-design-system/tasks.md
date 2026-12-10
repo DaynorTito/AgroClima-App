@@ -76,11 +76,12 @@ Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-
   - Done when: AC-002-08 and AC-002-10 pass.
   - Evidence: Added shared error, forbidden, not-found and generic confirm dialog builders plus `ErrorUiMapper` presentations for validation, forbidden/not-found, session, rate-limit, payload and cached-data cases. `ErrorUiMapperTest` passes.
 
-- [ ] **T-002-11 [MOBILE] Apply the theme to the application shell**
+- [x] **T-002-11 [MOBILE] Apply the theme to the application shell**
   - Objective: AC-002-12.
   - Files: `res/layout/activity_main.xml`, `res/menu/bottom_nav_menu.xml`, placeholder fragments.
   - Depends on: T-002-04, T-002-05.
   - Done when: AC-002-12 holds in light and dark, and toolbar and bottom-bar heights match the spec.
+  - Evidence: `activity_main.xml` applies `Widget.AgroClima.Toolbar` and `Widget.AgroClima.BottomNavigation`; toolbar height is `toolbar_height` 64dp and bottom navigation height is `bottom_navigation_height` 80dp. Debug build passes.
 
 - [ ] **T-002-12 [MOBILE] Debug component gallery**
   - Objective: FR-002-14.
