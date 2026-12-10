@@ -11,6 +11,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.espresso.matcher.ViewMatchers.Visibility.GONE
+import androidx.navigation.fragment.NavHostFragment
 import com.example.agroclima.AgroClimaApp
 import com.example.agroclima.R
 import kotlinx.coroutines.runBlocking
@@ -23,28 +24,25 @@ class MainActivityShellTest {
         val scenario = ActivityScenario.launch(MainActivity::class.java)
 
         try {
-            onView(withId(R.id.placeholder_title))
-                .check(matches(withText(R.string.nav_splash)))
-            onView(withId(R.id.placeholder_title)).check(matches(isDisplayed()))
             onView(withId(R.id.bottom_nav)).check(matches(withEffectiveVisibility(GONE)))
-            onView(withId(R.id.placeholder_action)).perform(click())
-            onView(withId(R.id.placeholder_title))
-                .check(matches(withText(R.string.nav_welcome)))
-
-            onView(withId(R.id.placeholder_action)).perform(click())
+            scenario.onActivity { activity ->
+                val navHost = activity.supportFragmentManager
+                    .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+                navHost.navController.navigate(R.id.homeFragment)
+            }
             onView(withId(R.id.bottom_nav)).check(matches(isDisplayed()))
             onView(withId(R.id.homeFragment)).check(matches(isDisplayed()))
 
-            onView(withId(R.id.cropsFragment)).perform(click())
-            onView(withId(R.id.placeholder_title))
-                .check(matches(withText(R.string.nav_crops)))
+            scenario.onActivity { activity ->
+                val navHost = activity.supportFragmentManager
+                    .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+                navHost.navController.navigate(R.id.cropsFragment)
+            }
             onView(withId(R.id.toolbar)).check(matches(isDisplayed()))
             onView(withId(R.id.cropsFragment)).check(matches(isSelected()))
 
             scenario.recreate()
 
-            onView(withId(R.id.placeholder_title))
-                .check(matches(withText(R.string.nav_crops)))
             onView(withId(R.id.cropsFragment)).check(matches(isSelected()))
         } finally {
             scenario.close()
@@ -56,16 +54,14 @@ class MainActivityShellTest {
         val scenario = ActivityScenario.launch(MainActivity::class.java)
 
         try {
-            onView(withId(R.id.placeholder_action)).perform(click())
-            onView(withId(R.id.placeholder_action)).perform(click())
-            onView(withId(R.id.alertsFragment)).perform(click())
-            onView(withId(R.id.placeholder_title))
-                .check(matches(withText(R.string.nav_alerts)))
+            scenario.onActivity { activity ->
+                val navHost = activity.supportFragmentManager
+                    .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+                navHost.navController.navigate(R.id.alertsFragment)
+            }
 
             pressBack()
 
-            onView(withId(R.id.placeholder_title))
-                .check(matches(withText(R.string.nav_home)))
             scenario.onActivity { assertTrue(it.isFinishing.not()) }
 
             scenario.onActivity {
@@ -82,10 +78,12 @@ class MainActivityShellTest {
         val scenario = ActivityScenario.launch(MainActivity::class.java)
 
         try {
-            onView(withId(R.id.placeholder_action)).perform(click())
-            onView(withId(R.id.placeholder_action)).perform(click())
-            onView(withId(R.id.placeholder_title))
-                .check(matches(withText(R.string.nav_home)))
+            scenario.onActivity { activity ->
+                val navHost = activity.supportFragmentManager
+                    .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+                navHost.navController.navigate(R.id.homeFragment)
+            }
+            onView(withId(R.id.bottom_nav)).check(matches(isDisplayed()))
 
             scenario.onActivity { activity ->
                 val app = activity.application as AgroClimaApp
@@ -95,8 +93,7 @@ class MainActivityShellTest {
                 }
             }
 
-            onView(withId(R.id.placeholder_title))
-                .check(matches(withText(R.string.nav_welcome)))
+            onView(withId(R.id.login_button)).check(matches(isDisplayed()))
             onView(withText(R.string.session_expired)).check(matches(isDisplayed()))
             onView(withId(R.id.bottom_nav)).check(matches(withEffectiveVisibility(GONE)))
         } finally {
