@@ -88,6 +88,13 @@ class RegistrationViewModel(
 
     override suspend fun confirm(location: PickedLocation): LocationConfirmResult {
         val current = _state.value
+        if (current.isSubmitting) {
+            return LocationConfirmResult.Failed(
+                AppError.Unexpected(
+                    IllegalStateException("Registration submission is already in progress.")
+                )
+            )
+        }
         if (!current.isFormValid) {
             return LocationConfirmResult.Failed(
                 AppError.Unexpected(IllegalStateException("Registration form is invalid."))

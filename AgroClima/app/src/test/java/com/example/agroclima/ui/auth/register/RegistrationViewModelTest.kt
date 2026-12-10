@@ -12,6 +12,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -166,6 +168,27 @@ class RegistrationViewModelTest {
         assertFalse(viewModel.state.value.isSubmitting)
     }
 
+    @Test
+    fun duplicateConfirmCallsArePrevented() = runTest {
+        val repository = BlockingRegistrationRepository()
+        val viewModel = RegistrationViewModel(repository)
+        fillValidForm(viewModel)
+
+        val first = async {
+            viewModel.confirm(PickedLocation(-17.39, -66.16, null, null))
+        }
+        advanceUntilIdle()
+        val second = viewModel.confirm(
+            PickedLocation(-17.39, -66.16, null, null)
+        )
+
+        assertEquals(1, repository.callCount)
+        assertTrue(second is com.example.agroclima.domain.location.LocationConfirmResult.Failed)
+
+        repository.complete()
+        first.await()
+    }
+
     private fun fillValidForm(viewModel: RegistrationViewModel) {
         viewModel.onFieldChanged(RegistrationField.FirstName, "Ana")
         viewModel.onFieldChanged(RegistrationField.LastName, "Farmer")
@@ -181,5 +204,22 @@ class RegistrationViewModelTest {
             data: RegistrationData,
             location: PickedLocation
         ): AppResult<String> = result
+    }
+
+    private class BlockingRegistrationRepository : RegistrationRepository {
+        var callCount = 0
+        private val result = CompletableDeferred<AppResult<String>>()
+
+        override suspend fun register(
+            data: RegistrationData,
+            location: PickedLocation
+        ): AppResult<String> {
+            callCount++
+            return result.await()
+        }
+
+        fun complete() {
+            result.complete(AppResult.Success("farmer01"))
+        }
     }
 }
