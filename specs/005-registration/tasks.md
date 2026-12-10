@@ -9,7 +9,7 @@ Read the constitution, `spec.md`, and `plan.md` before implementation. Commit fo
 - [x] **T-005-03 [MOBILE] Registration form and navigation graph**. Implement S04, password visibility, confirmation, alerts default, helper text, and navigation to S05 without a network request. Depends on: T-005-01, T-003-08. Done when: AC-005-01 to AC-005-05 and AC-005-12 hold.
 - [x] **T-005-04 [MOBILE] REGISTER location handler**. Connect registration form state to the REGISTER mode of S05 and preserve the selection on recoverable errors. Depends on: T-005-01, T-004-07. Done when: AC-005-05 and AC-005-10 hold.
 - [x] **T-005-05 [MOBILE] Submit registration and map server errors**. Send the exact contract fields, omit unknown city/country and confirmation password, and return field/conflict errors to S04. Depends on: T-005-02, T-005-04. Done when: AC-005-06, AC-005-08, AC-005-09 and AC-005-10 hold.
-- [ ] **T-005-06 [MOBILE] Route successful registration to Login**. Clear registration state and pass the identifier plus one-time success message to Login without storing a token. Depends on: T-005-05, T-003-08. Done when: AC-005-07 holds.
+- [x] **T-005-06 [MOBILE] Route successful registration to Login**. Clear registration state and pass the identifier plus one-time success message to Login without storing a token. Depends on: T-005-05, T-003-08. Done when: AC-005-07 holds.
 - [ ] **T-005-07 [MOBILE] Validate authentication and registration journeys**. Run the required unit, repository, navigation, and device checks after the login, location-picker and registration implementations are complete. Depends on: T-003-09, T-004-09, T-005-06. Done when: all AC-003, AC-004 and AC-005 criteria have test or manual evidence.
 - [ ] **T-005-08 [MOBILE] Close out registration**. Update spec status and README only after the acceptance criteria are verified. Depends on: T-005-07. Done when: every acceptance criterion has evidence and the spec status is `Implemented`.
 
@@ -26,6 +26,8 @@ Automated test execution is intentionally scheduled after the complete feature f
 `T-005-04` evidence: `RegistrationViewModelTest` passes conflict and validation failure tests, confirming form/password retention, identifier conflict marking and password/username field mapping.
 
 `T-005-05` evidence: `RegistrationRepositoryImplTest` verifies exact request fields and 400/409/503 mapping. `RegistrationViewModelTest` verifies duplicate confirmations are prevented and recoverable failures keep form state.
+
+`T-005-06` evidence: Successful confirm in `RegistrationViewModelTest` clears names, identifier, password and confirmation and retains the completed identifier. `LocationPickerFragment` passes identifier/account-created arguments to Login, and `LoginFragmentTest` verifies prefill and one-time snackbar without token storage.
 
 | AC | Evidence |
 |----|----------|
