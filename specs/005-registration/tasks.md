@@ -11,7 +11,7 @@ Read the constitution, `spec.md`, and `plan.md` before implementation. Commit fo
 - [x] **T-005-05 [MOBILE] Submit registration and map server errors**. Send the exact contract fields, omit unknown city/country and confirmation password, and return field/conflict errors to S04. Depends on: T-005-02, T-005-04. Done when: AC-005-06, AC-005-08, AC-005-09 and AC-005-10 hold.
 - [x] **T-005-06 [MOBILE] Route successful registration to Login**. Clear registration state and pass the identifier plus one-time success message to Login without storing a token. Depends on: T-005-05, T-003-08. Done when: AC-005-07 holds.
 - [x] **T-005-07 [MOBILE] Validate authentication and registration journeys**. Run the required unit, repository, navigation, and device checks after the login, location-picker and registration implementations are complete. Depends on: T-003-09, T-004-09, T-005-06. Done when: all AC-003, AC-004 and AC-005 criteria have test or manual evidence.
-- [ ] **T-005-08 [MOBILE] Close out registration**. Update spec status and README only after the acceptance criteria are verified. Depends on: T-005-07. Done when: every acceptance criterion has evidence and the spec status is `Implemented`.
+- [x] **T-005-08 [MOBILE] Close out registration**. Update spec status and README only after the acceptance criteria are verified. Depends on: T-005-07. Done when: every acceptance criterion has evidence and the spec status is `Implemented`.
 
 Automated test execution is intentionally scheduled after the complete feature flows, per the owner's request. Do not mark code tasks done or commit them as complete before their required validation passes.
 
@@ -30,6 +30,8 @@ Automated test execution is intentionally scheduled after the complete feature f
 `T-005-06` evidence: Successful confirm in `RegistrationViewModelTest` clears names, identifier, password and confirmation and retains the completed identifier. `LocationPickerFragment` passes identifier/account-created arguments to Login, and `LoginFragmentTest` verifies prefill and one-time snackbar without token storage.
 
 `T-005-07` evidence: Combined JVM and connected validation passes; 21 instrumented tests pass on Infinix X678B - 14. `RegisterFragmentTest.backFromLocationKeepsFormAndLeavingGraphDiscardsIt` verifies AC-005-13.
+
+`T-005-08` evidence: Spec 005 and README status are updated to Implemented after every AC-005 criterion has unit, repository, device or code-review evidence.
 
 | AC | Evidence |
 |----|----------|
