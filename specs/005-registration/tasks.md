@@ -4,7 +4,7 @@ Read the constitution, `spec.md`, and `plan.md` before implementation. Commit fo
 
 ## Tasks
 
-- [ ] **T-005-01 [MOBILE] Registration state and validators**. Add the graph-scoped registration ViewModel, form state, field validation, and password-safe in-memory handling. Depends on: T-003-08, T-002-03. Done when: AC-005-01 to AC-005-04, AC-005-11 and AC-005-12 hold.
+- [x] **T-005-01 [MOBILE] Registration state and validators**. Add the graph-scoped registration ViewModel, form state, field validation, and password-safe in-memory handling. Depends on: T-003-08, T-002-03. Done when: AC-005-01 to AC-005-04, AC-005-11 and AC-005-12 hold.
 - [ ] **T-005-02 [MOBILE] Registration API and repository**. Add the public `POST users` request/response DTOs and repository error mapping. Depends on: T-003-02. Done when: AC-005-06 and server error mapping for AC-005-08 to AC-005-10 hold.
 - [ ] **T-005-03 [MOBILE] Registration form and navigation graph**. Implement S04, password visibility, confirmation, alerts default, helper text, and navigation to S05 without a network request. Depends on: T-005-01, T-003-08. Done when: AC-005-01 to AC-005-05 and AC-005-12 hold.
 - [ ] **T-005-04 [MOBILE] REGISTER location handler**. Connect registration form state to the REGISTER mode of S05 and preserve the selection on recoverable errors. Depends on: T-005-01, T-004-07. Done when: AC-005-05 and AC-005-10 hold.
@@ -16,6 +16,8 @@ Read the constitution, `spec.md`, and `plan.md` before implementation. Commit fo
 Automated test execution is intentionally scheduled after the complete feature flows, per the owner's request. Do not mark code tasks done or commit them as complete before their required validation passes.
 
 ## Acceptance evidence
+
+`T-005-01` evidence: `RegistrationValidatorsTest` passes name, identifier, password and confirmation boundaries. `RegistrationViewModelTest` passes valid-form enablement, field blur clearing, OpenLocation event and password/confirmation clearing after successful confirm.
 
 | AC | Evidence |
 |----|----------|
