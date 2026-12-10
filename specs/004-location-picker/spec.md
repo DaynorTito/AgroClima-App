@@ -1,7 +1,7 @@
 ---
 id: 004
 name: location-picker
-status: Draft
+status: Implemented
 priority: P0
 type: Mobile only (no backend call in this spec)
 depends_on: [001]

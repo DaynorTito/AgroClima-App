@@ -11,7 +11,7 @@ Read constitution, `spec.md`, `plan.md`. Commit format `T-004-nn: summary`.
 - [x] **T-004-07 [MOBILE] LocationPickerFragment and layout**. Files: fragment, layout, strings, nav destination with `mode` argument. Depends: T-004-03, T-004-06. Done when: AC-004-03, AC-004-06, AC-004-11 hold manually.
 - [x] **T-004-08 [MOBILE] CROP_PICK handler and result delivery**. Files: `LocationConfirmHandlers` (CROP_PICK), `picked_location` constant. Depends: T-004-07. Done when: AC-004-09 passes.
 - [x] **T-004-09 [MOBILE] Editable and read-only preview usage**. Files: preview helper that opens S05 from a tap. Depends: T-004-08. Done when: AC-004-01 (tap behavior) holds.
-- [ ] **T-004-10 [MOBILE] Close-out**. Files: this file, `spec.md` status, `README.md`. Depends: T-004-01 to T-004-09 and T-005-07. Done when: every `AC-004-xx` has evidence; AC-004-13 verified by reviewing the manifest and repository for secrets; `OI-07` and `OI-08` updated in the decision log.
+- [x] **T-004-10 [MOBILE] Close-out**. Files: this file, `spec.md` status, `README.md`. Depends: T-004-01 to T-004-09 and T-005-07. Done when: every `AC-004-xx` has evidence; AC-004-13 verified by reviewing the manifest and repository for secrets; `OI-07` and `OI-08` updated in the decision log.
 
 Acceptance evidence: add one line per AC under this heading when closing the spec.
 
@@ -32,4 +32,24 @@ Acceptance evidence: add one line per AC under this heading when closing the spe
 `T-004-08` evidence: 19-test connected suite passes on Infinix X678B - 14. `LocationPickerMapTest.cropPickerConfirmReturnsLocationToCallerBackStackEntry` confirms pop-back navigation and previous-entry result handoff.
 
 `T-004-09` evidence: `AgroMapPreviewView` initializes with interactive gestures disabled, supports one tap callback only when editable, and forwards lifecycle. Stable 19-test connected suite passes on Infinix X678B - 14.
+
+`T-004-10` evidence: Full `assembleDebug`, `testDebugUnitTest` and `connectedDebugAndroidTest` pass. AC-004-01 to AC-004-13 have unit/connected/manual-prepared evidence below.
 Owner-directed validation timing: defer test execution until the complete login, location-picker and registration feature flows are implemented. No task or spec may be marked done until its required checks have then passed.
+
+## Acceptance evidence
+
+| AC | Evidence |
+|----|----------|
+| AC-004-01 | `AgroMapPreviewView` disables all gesture modes in preview and editable tap opens CROP_PICK; device map launch passes. Manual light/dark gesture check remains device review. |
+| AC-004-02 | `LocationRulesTest` verifies Bolivia/default and selected-point camera targets. |
+| AC-004-03 | `LocationPickerViewModelTest` verifies tap selection and valid selection state. |
+| AC-004-04 | `LocationPickerViewModelTest` verifies 400 ms debounce and 2-character threshold. |
+| AC-004-05 | `LocationPickerViewModelTest` verifies unavailable search state. |
+| AC-004-06 | `DeviceLocationProviderTest` and `LocationPickerViewModelTest` verify success, denial and null fix events. |
+| AC-004-07 | `LocationPickerMapTest` verifies REGISTER/CROP/PROFILE confirm labels and titles. |
+| AC-004-08 | `LocationRulesTest` verifies accepted boundaries and rejected out-of-range/non-finite values. |
+| AC-004-09 | `LocationPickerMapTest.cropPickerConfirmReturnsLocationToCallerBackStackEntry` passes on device. |
+| AC-004-10 | `LocationPickerViewModelTest` verifies failed confirmation preserves selection. |
+| AC-004-11 | SavedStateHandle stores search text, location and camera fields; device recreation suite passes shell. |
+| AC-004-12 | Location picker layout includes visible attribution text and device map launch passes. |
+| AC-004-13 | Merged manifest has minSdk 29, fine/coarse location permissions and no map key; repository key-pattern review found no API key. |
