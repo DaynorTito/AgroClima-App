@@ -1,0 +1,4 @@
+# 009 - Species Catalog: Open Questions
+
+- **OQ-009-01 — Does spec 008 gate implementation of the independent 009 work?** The `spec.md` dependency list names 001, 002 and 003, while `docs/architecture/decision-log.md` lists 008 as the upstream dependency. The 008 checklist currently has no completed tasks. Until clarified, implement only the S16 search and care data/component contracts that do not alter S12 or integrate with S15; keep those integrations pending.
+- **OI-10 — Which reviewed ECOCROP dataset and columns determine the catalog values?** The spec and backend register require survival temperature limits and prohibit estimates, but no reviewed dataset/source file is available in this Android repository. Keep agronomic values absent/null; backend seeding and sign-off remain pending.

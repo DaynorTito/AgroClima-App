@@ -227,7 +227,8 @@ class AgroClimaDatabaseTest {
         ).addMigrations(
             AgroClimaDatabase.MIGRATION_1_2,
             AgroClimaDatabase.MIGRATION_2_3,
-            AgroClimaDatabase.MIGRATION_3_4
+            AgroClimaDatabase.MIGRATION_3_4,
+            AgroClimaDatabase.MIGRATION_4_5
         )
             .build()
         try {
