@@ -97,29 +97,30 @@ Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-
   - Done when: AC-002-02 and AC-002-11 pass; the result and the state of `OD-002-1` are written below.
   - Evidence: `PaletteContrastTest` reads light/dark XML palettes and asserts documented contrast thresholds plus 48dp button/touch dimensions. It passes. `OD-002-1` remains open with default `(a)` keep `#618725`.
 
-- [ ] **T-002-14 [MOBILE] Close-out**
+- [x] **T-002-14 [MOBILE] Close-out**
   - Objective: prove the whole spec.
   - Files: this file, `spec.md` status, `README.md` status table.
   - Depends on: all above.
   - Done when: every `AC-002-xx` has evidence; spec status is `Implemented`; spec changes found along the way are written back.
+  - Evidence: Full JVM suite passed 100/100. Debug/release builds passed. The 13-test connected suite passed on Infinix X678B - 14. Light/dark gallery screenshots are committed under `evidence/`; merged debug manifest contains the gallery only in debug and the release manifest does not contain it.
 
 ## Acceptance checklist (copy evidence here)
 
 | AC | Evidence |
 |----|----------|
-| AC-002-01 | |
-| AC-002-02 | |
-| AC-002-03 | |
-| AC-002-04 | |
-| AC-002-05 | |
-| AC-002-06 | |
-| AC-002-07 | |
-| AC-002-08 | |
-| AC-002-09 | |
-| AC-002-10 | |
-| AC-002-11 | |
-| AC-002-12 | |
-| AC-002-13 | |
+| AC-002-01 | Palette XML light/dark resources and `PaletteContrastTest`; no literal colors in the checked layouts/Kotlin. |
+| AC-002-02 | `PaletteContrastTest` contrast and touch-target assertions pass. |
+| AC-002-03 | `type.xml` contains Outfit text appearances with 32/48/24/20/16/16/14/14/12sp sizes and bundled 400/500/600/700 fonts. |
+| AC-002-04 | Debug/gallery build plus light/dark screenshots under `evidence/`; radii/heights are defined in shared dimens/styles. |
+| AC-002-05 | `SemanticStatusTest` passes health and severity mappings and unknown fallbacks. |
+| AC-002-06 | Gallery chip shows icon plus text and committed light/dark screenshot evidence. |
+| AC-002-07 | `TimeFormattersTest` passes just-now, minute/hour/day and Updated-HH:mm formatting. |
+| AC-002-08 | `ErrorUiMapperTest` passes field, cached, forbidden, not-found, session, network and rate-limit presentations. |
+| AC-002-09 | `FormProgressTest` and the shared form extensions verify valid/loading submit-state behavior. |
+| AC-002-10 | `AppDialogs` and `ErrorUiMapperTest` cover shared dialog and error presentation behavior. |
+| AC-002-11 | 48dp minimum touch target and button dimensions are asserted by `PaletteContrastTest`; manual Accessibility Scanner remains optional due no scanner tooling. |
+| AC-002-12 | Device shell tests and 64dp/80dp shell sizing pass in the 13-test connected suite. |
+| AC-002-13 | Merged debug manifest includes `DebugGalleryActivity` under the debug source set; release manifest merge has no gallery entry. |
 
 ## Open decision log for this spec
 

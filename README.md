@@ -37,7 +37,7 @@ The API guide, UI Spec and original course document should be added as read-only
 | Spec | Name | Priority | Status |
 |------|------|----------|--------|
 | 001 | app-foundation | P0 | Implemented |
-| 002 | design-system | P0 | Draft |
+| 002 | design-system | P0 | Implemented |
 | 003 | login-session | P0 | Draft |
 | 004 | location-picker | P0 | Draft |
 | 005 | registration | P0 | Draft |
