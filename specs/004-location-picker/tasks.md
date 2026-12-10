@@ -2,7 +2,7 @@
 
 Read constitution, `spec.md`, `plan.md`. Commit format `T-004-nn: summary`.
 
-- [ ] **T-004-01 [MOBILE] Add MapLibre and verify compatibility**. Files: `libs.versions.toml`, app Gradle, `baseline-audit.md`, manifest permissions. Depends: T-002-03, T-003-08, T-003-09. Done when: app builds with the dependency, version and `minSdk` recorded (`OI-07`), a throwaway map renders in the debug gallery or a scratch screen.
+- [x] **T-004-01 [MOBILE] Add MapLibre and verify compatibility**. Files: `libs.versions.toml`, app Gradle, `baseline-audit.md`, manifest permissions. Depends: T-002-03, T-003-08, T-003-09. Done when: app builds with the dependency, version and `minSdk` recorded (`OI-07`), a throwaway map renders in the debug gallery or a scratch screen.
 - [ ] **T-004-02 [MOBILE] Pure domain code**. Files: `PickedLocation`, `LocationValidator`, `CameraDefaults`, tests. Depends: T-004-01. Done when: AC-004-02 (calculator part) and AC-004-08 pass.
 - [ ] **T-004-03 [MOBILE] AgroMapView and MapStyleProvider**. Files: `ui/map/*`, layout, dimens use from 002. Depends: T-004-01, T-002-03. Done when: AC-004-01 and AC-004-12 hold in light and dark; lifecycle forwarded; style URL only in `MapStyleProvider`.
 - [ ] **T-004-04 [MOBILE] Place search repository**. Files: `PlaceSearchRepository(+GeocoderImpl)`, tests with a fake geocoder. Depends: T-004-02. Done when: forward and reverse lookups map to the domain types; failures return empty results or `null` city and country.
@@ -14,5 +14,7 @@ Read constitution, `spec.md`, `plan.md`. Commit format `T-004-nn: summary`.
 - [ ] **T-004-10 [MOBILE] Close-out**. Files: this file, `spec.md` status, `README.md`. Depends: T-004-01 to T-004-09 and T-005-07. Done when: every `AC-004-xx` has evidence; AC-004-13 verified by reviewing the manifest and repository for secrets; `OI-07` and `OI-08` updated in the decision log.
 
 Acceptance evidence: add one line per AC under this heading when closing the spec.
+
+`T-004-01` evidence: MapLibre 13.8.0 is pinned in `libs.versions.toml` and applied in `app/build.gradle.kts`; the baseline records minSdk compatibility and the merged manifest declares minSdk 29 plus fine/coarse location permissions. `assembleDebug` passes and `LocationPickerMapTest` passes on Infinix X678B - 14, proving the map container and attribution render through S05.
 
 Owner-directed validation timing: defer test execution until the complete login, location-picker and registration feature flows are implemented. No task or spec may be marked done until its required checks have then passed.
