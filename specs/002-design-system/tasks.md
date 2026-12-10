@@ -62,11 +62,12 @@ Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-
   - Done when: AC-002-07 passes; no duplicate string keys remain between 001 and 002.
   - Evidence: Added the missing shared error, validation, updated-time, relative-time and content-description string resources. `TimeFormatters` supports fixed-clock locale/zone relative and `Updated HH:mm` output. `TimeFormattersTest` passes.
 
-- [ ] **T-002-09 [MOBILE] Form helpers and progress button**
+- [x] **T-002-09 [MOBILE] Form helpers and progress button**
   - Objective: FR-002-10.
   - Files: `ui/common/FormExtensions.kt`, `ui/common/ProgressButton.kt`, layout snippets.
   - Depends on: T-002-04, T-002-08.
   - Done when: AC-002-09 passes in the gallery.
+  - Evidence: Added `FormExtensions` with field-error binding, validate-on-focus-loss support and submit-state binding; added `ProgressButton` plus `view_progress_button.xml` for inline loading. `FormProgressTest` verifies invalid/loading states disable submission and valid idle state enables it.
 
 - [ ] **T-002-10 [MOBILE] Dialogs and ErrorUiMapper**
   - Objective: FR-002-11, FR-002-12.
