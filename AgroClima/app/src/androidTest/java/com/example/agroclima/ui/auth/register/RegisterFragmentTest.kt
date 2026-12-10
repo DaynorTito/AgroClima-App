@@ -57,4 +57,46 @@ class RegisterFragmentTest {
             scenario.close()
         }
     }
+
+    @Test
+    fun backFromLocationKeepsFormAndLeavingGraphDiscardsIt() {
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
+
+        try {
+            scenario.onActivity { activity ->
+                val navHost = activity.supportFragmentManager
+                    .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+                navHost.navController.navigate(R.id.registration_graph)
+            }
+
+            onView(withId(R.id.first_name_input)).perform(replaceText("Ana"))
+            onView(withId(R.id.last_name_input)).perform(replaceText("Farmer"))
+            onView(withId(R.id.identifier_input)).perform(replaceText("farmer01"))
+            onView(withId(R.id.password_input)).perform(replaceText("Abcdef1!"))
+            onView(withId(R.id.confirmation_input)).perform(replaceText("Abcdef1!"))
+            onView(withId(R.id.continue_button)).perform(click())
+
+            scenario.onActivity { activity ->
+                val navHost = activity.supportFragmentManager
+                    .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+                assertEquals(true, navHost.navController.popBackStack())
+                assertEquals(R.id.registerFragment, navHost.navController.currentDestination?.id)
+            }
+            onView(withId(R.id.first_name_input)).check(matches(withText("Ana")))
+
+            scenario.onActivity { activity ->
+                val navHost = activity.supportFragmentManager
+                    .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+                assertEquals(true, navHost.navController.popBackStack())
+            }
+            scenario.onActivity { activity ->
+                val navHost = activity.supportFragmentManager
+                    .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+                navHost.navController.navigate(R.id.registration_graph)
+            }
+            onView(withId(R.id.first_name_input)).check(matches(withText("")))
+        } finally {
+            scenario.close()
+        }
+    }
 }
