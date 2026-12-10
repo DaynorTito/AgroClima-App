@@ -69,11 +69,12 @@ Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-
   - Done when: AC-002-09 passes in the gallery.
   - Evidence: Added `FormExtensions` with field-error binding, validate-on-focus-loss support and submit-state binding; added `ProgressButton` plus `view_progress_button.xml` for inline loading. `FormProgressTest` verifies invalid/loading states disable submission and valid idle state enables it.
 
-- [ ] **T-002-10 [MOBILE] Dialogs and ErrorUiMapper**
+- [x] **T-002-10 [MOBILE] Dialogs and ErrorUiMapper**
   - Objective: FR-002-11, FR-002-12.
   - Files: `ui/common/AppDialogs.kt`, `ui/common/ErrorUiMapper.kt`, tests.
   - Depends on: T-001-05 (`AppError`), T-002-08.
   - Done when: AC-002-08 and AC-002-10 pass.
+  - Evidence: Added shared error, forbidden, not-found and generic confirm dialog builders plus `ErrorUiMapper` presentations for validation, forbidden/not-found, session, rate-limit, payload and cached-data cases. `ErrorUiMapperTest` passes.
 
 - [ ] **T-002-11 [MOBILE] Apply the theme to the application shell**
   - Objective: AC-002-12.

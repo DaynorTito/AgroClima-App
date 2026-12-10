@@ -37,6 +37,7 @@
     <string name="error_forbidden">You do not have access to this resource.</string>
     <string name="error_not_found">This item no longer exists.</string>
     <string name="msg_refresh_failed_cached">Could not refresh. Showing saved data.</string>
+    <string name="photo_error_too_large">A photo is larger than 5 MB</string>
     <string name="label_updated">Updated %1$s</string>
     <string name="time_just_now">just now</string>
     <string name="time_minutes_ago">%1$dm ago</string>
