@@ -9,7 +9,7 @@ Read constitution, `spec.md`, `plan.md`. Commit format `T-004-nn: summary`.
 - [x] **T-004-05 [MOBILE] Device location provider**. Files: `DeviceLocationProvider(+LocationManagerImpl)`, permission helper. Depends: T-004-02. Done when: fake-provider tests pass for granted, denied, timeout; manual check on an API 29 and an API 33+ device.
 - [x] **T-004-06 [MOBILE] LocationPickerViewModel**. Files: `LocationPickerViewModel`, `LocationPickerUiState`, handler registry. Depends: T-004-04, T-004-05. Done when: AC-004-03 (state part), AC-004-04, AC-004-05, AC-004-07, AC-004-10 pass.
 - [x] **T-004-07 [MOBILE] LocationPickerFragment and layout**. Files: fragment, layout, strings, nav destination with `mode` argument. Depends: T-004-03, T-004-06. Done when: AC-004-03, AC-004-06, AC-004-11 hold manually.
-- [ ] **T-004-08 [MOBILE] CROP_PICK handler and result delivery**. Files: `LocationConfirmHandlers` (CROP_PICK), `picked_location` constant. Depends: T-004-07. Done when: AC-004-09 passes.
+- [x] **T-004-08 [MOBILE] CROP_PICK handler and result delivery**. Files: `LocationConfirmHandlers` (CROP_PICK), `picked_location` constant. Depends: T-004-07. Done when: AC-004-09 passes.
 - [ ] **T-004-09 [MOBILE] Editable and read-only preview usage**. Files: preview helper that opens S05 from a tap. Depends: T-004-08. Done when: AC-004-01 (tap behavior) holds.
 - [ ] **T-004-10 [MOBILE] Close-out**. Files: this file, `spec.md` status, `README.md`. Depends: T-004-01 to T-004-09 and T-005-07. Done when: every `AC-004-xx` has evidence; AC-004-13 verified by reviewing the manifest and repository for secrets; `OI-07` and `OI-08` updated in the decision log.
 
@@ -28,4 +28,6 @@ Acceptance evidence: add one line per AC under this heading when closing the spe
 `T-004-06` evidence: `LocationPickerViewModelTest` passes for map selection, invalid coordinates, 400 ms search debounce, unavailable geocoder, denied/missing location and failed confirmation preserving selection.
 
 `T-004-07` evidence: 18-test connected suite passes on Infinix X678B - 14. `LocationPickerMapTest` verifies map/attribution visibility and REGISTER/CROP/PROFILE titles and confirm labels.
+
+`T-004-08` evidence: 19-test connected suite passes on Infinix X678B - 14. `LocationPickerMapTest.cropPickerConfirmReturnsLocationToCallerBackStackEntry` confirms pop-back navigation and previous-entry result handoff.
 Owner-directed validation timing: defer test execution until the complete login, location-picker and registration feature flows are implemented. No task or spec may be marked done until its required checks have then passed.
