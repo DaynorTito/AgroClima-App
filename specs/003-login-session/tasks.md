@@ -10,7 +10,7 @@ Read constitution, `spec.md`, `plan.md`. Commit format `T-003-nn: summary`. A ta
 - [x] **T-003-06 [MOBILE] Splash screen and session check**. Files: `SplashFragment`, `SplashViewModel`, layout, nav actions. Depends: T-003-04. Done when: AC-003-01 to AC-003-04 pass.
 - [x] **T-003-07 [MOBILE] Welcome screen**. Files: `WelcomeFragment`, layout. Depends: T-003-06. Done when: AC-003-05 and AC-003-16 hold.
 - [x] **T-003-08 [MOBILE] Login screen**. Files: `LoginFragment`, `LoginViewModel`, layout, strings. Depends: T-003-05, T-003-07. Done when: AC-003-06 to AC-003-12, AC-003-14, AC-003-16 hold.
-- [ ] **T-003-09 [MOBILE] Chrome registry update**. Files: `ChromeConfig`. Depends: T-003-07, T-003-08. Done when: Splash, Welcome, Login show no toolbar and no bottom bar.
+- [x] **T-003-09 [MOBILE] Chrome registry update**. Files: `ChromeConfig`. Depends: T-003-07, T-003-08. Done when: Splash, Welcome, Login show no toolbar and no bottom bar.
 - [ ] **T-003-10 [MOBILE] Close-out**. Files: this file, `spec.md` status, `README.md` status table. Depends: T-003-01 to T-003-09 and T-005-07. Done when: every `AC-003-xx` has evidence below and spec status is `Implemented`.
 
 Acceptance evidence: add one line per AC (`AC-003-nn: test name or manual note`) under this heading when closing the spec.
@@ -30,5 +30,7 @@ Acceptance evidence: add one line per AC (`AC-003-nn: test name or manual note`)
 `T-003-07` evidence: `WelcomeFragmentTest` passes on Infinix X678B - 14. It verifies Login and Sign up navigation, hidden toolbar/bottom bar, and Back exiting the app.
 
 `T-003-08` evidence: `LoginViewModelTest` passes for submit enablement, trimming, duplicate-submit prevention, invalid credentials, validation fields, rate-limit/network events and identifier prefill. `LoginFragmentTest` passes on Infinix X678B - 14 for prefill, hidden Forgot password, account-created snackbar, and hidden toolbar/bottom bar.
+
+`T-003-09` evidence: `ChromeConfigTest` passes and verifies Splash, Welcome and Login hide toolbar and bottom bar while root destinations retain both.
 
 Owner-directed validation timing: defer test execution until the complete login, location-picker and registration feature flows are implemented. No task or spec may be marked done until its required checks have then passed.
