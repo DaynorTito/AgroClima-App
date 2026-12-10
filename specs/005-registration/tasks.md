@@ -6,7 +6,7 @@ Read the constitution, `spec.md`, and `plan.md` before implementation. Commit fo
 
 - [x] **T-005-01 [MOBILE] Registration state and validators**. Add the graph-scoped registration ViewModel, form state, field validation, and password-safe in-memory handling. Depends on: T-003-08, T-002-03. Done when: AC-005-01 to AC-005-04, AC-005-11 and AC-005-12 hold.
 - [x] **T-005-02 [MOBILE] Registration API and repository**. Add the public `POST users` request/response DTOs and repository error mapping. Depends on: T-003-02. Done when: AC-005-06 and server error mapping for AC-005-08 to AC-005-10 hold.
-- [ ] **T-005-03 [MOBILE] Registration form and navigation graph**. Implement S04, password visibility, confirmation, alerts default, helper text, and navigation to S05 without a network request. Depends on: T-005-01, T-003-08. Done when: AC-005-01 to AC-005-05 and AC-005-12 hold.
+- [x] **T-005-03 [MOBILE] Registration form and navigation graph**. Implement S04, password visibility, confirmation, alerts default, helper text, and navigation to S05 without a network request. Depends on: T-005-01, T-003-08. Done when: AC-005-01 to AC-005-05 and AC-005-12 hold.
 - [ ] **T-005-04 [MOBILE] REGISTER location handler**. Connect registration form state to the REGISTER mode of S05 and preserve the selection on recoverable errors. Depends on: T-005-01, T-004-07. Done when: AC-005-05 and AC-005-10 hold.
 - [ ] **T-005-05 [MOBILE] Submit registration and map server errors**. Send the exact contract fields, omit unknown city/country and confirmation password, and return field/conflict errors to S04. Depends on: T-005-02, T-005-04. Done when: AC-005-06, AC-005-08, AC-005-09 and AC-005-10 hold.
 - [ ] **T-005-06 [MOBILE] Route successful registration to Login**. Clear registration state and pass the identifier plus one-time success message to Login without storing a token. Depends on: T-005-05, T-003-08. Done when: AC-005-07 holds.
@@ -20,6 +20,8 @@ Automated test execution is intentionally scheduled after the complete feature f
 `T-005-01` evidence: `RegistrationValidatorsTest` passes name, identifier, password and confirmation boundaries. `RegistrationViewModelTest` passes valid-form enablement, field blur clearing, OpenLocation event and password/confirmation clearing after successful confirm.
 
 `T-005-02` evidence: `RegistrationRepositoryImplTest` passes exact 201 request-body fields, city/country omission, no confirmation password, and 400 VALIDATION/409 ALREADY_EXISTS/503 SERVER mapping.
+
+`T-005-03` evidence: `RegisterFragmentTest` passes on Infinix X678B - 14 for default alerts, hidden recovery helper, disabled/enabled Continue, and navigation to S05 before registration submission.
 
 | AC | Evidence |
 |----|----------|
