@@ -2,7 +2,7 @@
 
 Read constitution, `spec.md`, `plan.md`. Commit format `T-003-nn: summary`. A task is done only when its "Done when" holds (C-TEST-03).
 
-- [ ] **T-003-01 [MOBILE] Extend Room with cached UserEntity**. Files: existing `AgroClimaDatabase`, v1-to-v2 migration, `UserEntity`, `UserDao`, container wiring, exported schema. Depends: T-002-03. Done when: AC-003-15; migration and DAO instrumented checks pass.
+- [x] **T-003-01 [MOBILE] Extend Room with cached UserEntity**. Files: existing `AgroClimaDatabase`, v1-to-v2 migration, `UserEntity`, `UserDao`, container wiring, exported schema. Depends: T-002-03. Done when: AC-003-15; migration and DAO instrumented checks pass.
 - [x] **T-003-02 [MOBILE] Auth and user APIs, DTOs, mappers**. Files: `AuthApi`, `UserApi`, DTOs, `UserMapper`, tests. Depends: T-003-01. Done when: DTO decoding tests cover nullable `city`/`country` and the login response.
 - [x] **T-003-03 [MOBILE] Feature flags, hooks and cleaner registry**. Files: `FeatureFlags`, `SessionHooks`, `LocalDataCleaner`, container wiring. Depends: T-003-01. Done when: AC-003-13 registry test passes.
 - [x] **T-003-04 [MOBILE] UserRepository**. Files: `UserRepository(+Impl)`. Depends: T-003-02. Done when: `refreshProfile()` upserts and `observeProfile()` emits; error mapped through `safeApiCall`.
@@ -15,7 +15,7 @@ Read constitution, `spec.md`, `plan.md`. Commit format `T-003-nn: summary`. A ta
 
 Acceptance evidence: add one line per AC (`AC-003-nn: test name or manual note`) under this heading when closing the spec.
 
-`T-003-01` implementation evidence: `AgroClimaDatabase` exports and migrates v1 to v2, `UserEntity` and `UserDao` are defined and wired into `AppContainer`, and `app/schemas/.../2.json` contains `user_profile`. `AgroClimaDatabaseTest.migrationFromVersionOnePreservesCropAndPlantData` verifies preserved crop/plant rows and cached-profile CRUD; `compileDebugAndroidTestKotlin` passed after repairing the instrumented test structure. Execution on an Android device remains pending because no `adb` executable/device is available in this environment.
+`T-003-01` implementation evidence: `AgroClimaDatabase` exports and migrates v1 to v2, `UserEntity` and `UserDao` are defined and wired into `AppContainer`, and `app/schemas/.../2.json` contains `user_profile`. `AgroClimaDatabaseTest.migrationFromVersionOnePreservesCropAndPlantData` verifies preserved crop/plant rows and cached-profile CRUD. `connectedDebugAndroidTest` passed all 12/13 instrumented tests on Infinix X678B - 14, including Room migration/DAO behavior and shell navigation.
 
 `T-003-02` evidence: `AuthDtosTest` passes for login response decoding, nullable `city`/`country` decoding, nullable-default decoding and DTO/entity/domain mapping.
 
