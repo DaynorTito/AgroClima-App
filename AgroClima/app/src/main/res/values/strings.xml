@@ -1,4 +1,5 @@
 <resources>
+    <string name="gallery_title">Design component gallery</string>
     <string name="app_name">AgroClima</string>
     <string name="nav_home">Home</string>
     <string name="nav_crops">Crops</string>

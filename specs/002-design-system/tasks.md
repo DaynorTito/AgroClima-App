@@ -88,6 +88,7 @@ Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-
   - Files: `src/debug/.../DebugGalleryActivity.kt`, layout, debug manifest overlay.
   - Depends on: T-002-04 to T-002-10.
   - Done when: AC-002-04, AC-002-06, AC-002-13 hold; screenshots (light and dark) are saved in `specs/002-design-system/evidence/`.
+  - Evidence: Added a debug-only `DebugGalleryActivity`, `activity_debug_gallery.xml`, and a non-exported debug manifest entry. The debug build passes. Light/dark visual rendering and screenshots remain pending the Android device checks.
 
 - [ ] **T-002-13 [MOBILE] Contrast and accessibility verification**
   - Objective: FR-002-13.
