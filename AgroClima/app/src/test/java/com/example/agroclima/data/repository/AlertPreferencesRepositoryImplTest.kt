@@ -1,44 +1,30 @@
 package com.example.agroclima.data.repository
 
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import androidx.datastore.preferences.core.edit
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import com.example.agroclima.MockWebServerHelper
 import com.example.agroclima.core.result.AppError
 import com.example.agroclima.core.result.AppResult
 import com.example.agroclima.data.local.preferences.PreferenceKeys
 import com.example.agroclima.data.remote.JsonProvider
 import com.example.agroclima.data.remote.api.UserApi
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 class AlertPreferencesRepositoryImplTest {
-    @get:Rule
-    val temporaryFolder = TemporaryFolder()
-    private val dataStoreScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
-    @After
-    fun cancelDataStoreScope() {
-        dataStoreScope.cancel()
-    }
-
     @Test
     fun alertChangeIsSavedDirtyThenOnlyAlertsIsPatched() = runBlocking {
         MockWebServerHelper().use { helper ->
@@ -120,10 +106,21 @@ class AlertPreferencesRepositoryImplTest {
     private fun repository(helper: MockWebServerHelper): AlertPreferencesRepositoryImpl =
         AlertPreferencesRepositoryImpl(newDataStore(), userApi(helper))
 
-    private fun newDataStore() = PreferenceDataStoreFactory.create(
-        scope = dataStoreScope,
-        produceFile = { temporaryFolder.newFile("preferences-${System.nanoTime()}.preferences_pb") }
-    )
+    private fun newDataStore(): DataStore<Preferences> = FakePreferencesDataStore()
+
+    private class FakePreferencesDataStore : DataStore<Preferences> {
+        private val state = MutableStateFlow<Preferences>(androidx.datastore.preferences.core.emptyPreferences())
+
+        override val data: Flow<Preferences> = state
+
+        override suspend fun updateData(
+            transform: suspend (t: Preferences) -> Preferences
+        ): Preferences {
+            val updated = transform(state.value)
+            state.value = updated
+            return updated
+        }
+    }
 
     private fun userApi(helper: MockWebServerHelper): UserApi {
         val baseUrl = helper.start()

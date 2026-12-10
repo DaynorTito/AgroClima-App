@@ -29,7 +29,7 @@ class ThemePreferencesRepositoryTest {
     fun themeModeDefaultsToSystemAndPersistsAcrossRepositoryReads() = runBlocking {
         val dataStore = PreferenceDataStoreFactory.create(
             scope = dataStoreScope,
-            produceFile = { temporaryFolder.newFile("theme.preferences_pb") }
+            produceFile = { temporaryFolder.root.resolve("theme.preferences_pb") }
         )
         val repository = ThemePreferencesRepository(dataStore)
 
@@ -45,7 +45,7 @@ class ThemePreferencesRepositoryTest {
     fun unknownThemeValueFallsBackToSystem() = runBlocking {
         val dataStore = PreferenceDataStoreFactory.create(
             scope = dataStoreScope,
-            produceFile = { temporaryFolder.newFile("unknown-theme.preferences_pb") }
+            produceFile = { temporaryFolder.root.resolve("unknown-theme.preferences_pb") }
         )
         dataStore.edit { it[PreferenceKeys.themeMode] = "unexpected" }
 

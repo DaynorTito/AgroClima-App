@@ -11,6 +11,7 @@ import com.example.agroclima.data.local.PlantEntity
 import com.example.agroclima.data.local.db.entity.CropCacheEntity
 import com.example.agroclima.data.local.db.entity.CropDraftEntity
 import com.example.agroclima.data.local.db.entity.UserEntity
+import com.example.agroclima.data.local.db.entity.PendingUploadEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -22,6 +23,40 @@ import org.junit.runner.RunWith
 class AgroClimaDatabaseTest {
     private val context: Context
         get() = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Test
+    fun pendingUploadsPersistAndObserveByOwner() = runBlocking {
+        val database = Room.inMemoryDatabaseBuilder(
+            context,
+            AgroClimaDatabase::class.java
+        ).build()
+
+        try {
+            database.pendingUploadDao().insertAll(
+                listOf(
+                    PendingUploadEntity(
+                        id = "upload-1",
+                        ownerType = "CROP",
+                        ownerId = "crop-1",
+                        filePath = "/data/pending/photo.jpg",
+                        status = "PENDING",
+                        attempts = 0,
+                        lastErrorCode = null,
+                        createdAt = 1L
+                    )
+                )
+            )
+
+            val uploads = database.pendingUploadDao()
+                .observeOwner("CROP", "crop-1")
+                .first()
+            assertEquals(1, uploads.size)
+            assertEquals("upload-1", uploads.single().id)
+            assertEquals(1, database.pendingUploadDao().countPending("CROP", "crop-1"))
+        } finally {
+            database.close()
+        }
+    }
 
     @Test
     fun plantCropCrudMaintainsRelationAndNullsCropOnCropDeletion() = runBlocking {
@@ -79,44 +114,44 @@ class AgroClimaDatabaseTest {
             reopened.close()
             context.deleteDatabase(databaseName)
         }
+    }
 
-        @Test
-        fun cropCacheSortsByCreationTimeAndPersistsDrafts() = runBlocking {
-            val database = Room.inMemoryDatabaseBuilder(
-                context,
-                AgroClimaDatabase::class.java
-            ).build()
+    @Test
+    fun cropCacheSortsByCreationTimeAndPersistsDrafts() = runBlocking {
+        val database = Room.inMemoryDatabaseBuilder(
+            context,
+            AgroClimaDatabase::class.java
+        ).build()
 
-            try {
-                database.cropCacheDao().upsertAll(
-                    listOf(
-                        sampleCachedCrop.copy(id = "newer", createdAt = "2026-02-01T00:00:00Z"),
-                        sampleCachedCrop.copy(id = "older", createdAt = "2026-01-01T00:00:00Z")
-                    )
+        try {
+            database.cropCacheDao().upsertAll(
+                listOf(
+                    sampleCachedCrop.copy(id = "newer", createdAt = "2026-02-01T00:00:00Z"),
+                    sampleCachedCrop.copy(id = "older", createdAt = "2026-01-01T00:00:00Z")
                 )
-                database.cropDraftDao().upsert(
-                    CropDraftEntity(
-                        id = "draft-1",
-                        name = "Draft crop",
-                        description = null,
-                        latitude = null,
-                        longitude = null,
-                        updatedAt = 1L
-                    )
+            )
+            database.cropDraftDao().upsert(
+                CropDraftEntity(
+                    id = "draft-1",
+                    name = "Draft crop",
+                    description = null,
+                    latitude = null,
+                    longitude = null,
+                    updatedAt = 1L
                 )
+            )
 
-                assertEquals(
-                    listOf("older", "newer"),
-                    database.cropCacheDao().observeCrops(null, null, "createdAt")
-                        .first().map(CropCacheEntity::id)
-                )
-                assertEquals(
-                    "Draft crop",
-                    database.cropDraftDao().observeAll().first().single().name
-                )
-            } finally {
-                database.close()
-            }
+            assertEquals(
+                listOf("older", "newer"),
+                database.cropCacheDao().observeCrops(null, null, "createdAt")
+                    .first().map(CropCacheEntity::id)
+            )
+            assertEquals(
+                "Draft crop",
+                database.cropDraftDao().observeAll().first().single().name
+            )
+        } finally {
+            database.close()
         }
     }
 
@@ -189,11 +224,16 @@ class AgroClimaDatabaseTest {
             context,
             AgroClimaDatabase::class.java,
             databaseName
-        ).addMigrations(AgroClimaDatabase.MIGRATION_1_2, AgroClimaDatabase.MIGRATION_2_3)
+        ).addMigrations(
+            AgroClimaDatabase.MIGRATION_1_2,
+            AgroClimaDatabase.MIGRATION_2_3,
+            AgroClimaDatabase.MIGRATION_3_4
+        )
             .build()
         try {
             assertEquals(1, migrated.cropDao().count())
             assertEquals(samplePlant, migrated.plantDao().observeById(samplePlant.id).first())
+            assertEquals(0, migrated.pendingUploadDao().countPending("CROP", "missing"))
             assertNull(migrated.userDao().getProfile())
             migrated.userDao().upsert(sampleUser)
             assertEquals(sampleUser, migrated.userDao().getProfile())

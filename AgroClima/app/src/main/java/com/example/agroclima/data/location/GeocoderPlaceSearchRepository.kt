@@ -17,23 +17,31 @@ class GeocoderPlaceSearchRepository(
     override suspend fun search(query: String): List<PlaceSuggestion> =
         withContext(Dispatchers.IO) {
             if (!isAvailable) return@withContext emptyList()
-            geocoder.getFromLocationName(query, MAX_RESULTS)
-                .orEmpty()
-                .mapNotNull { address -> address.toSuggestion() }
+            try {
+                geocoder.getFromLocationName(query, MAX_RESULTS)
+                    .orEmpty()
+                    .mapNotNull { address -> address.toSuggestion() }
+            } catch (_: Exception) {
+                emptyList()
+            }
         }
 
     @Suppress("DEPRECATION")
     override suspend fun reverse(latitude: Double, longitude: Double): ResolvedPlace? =
         withContext(Dispatchers.IO) {
             if (!isAvailable) return@withContext null
-            geocoder.getFromLocation(latitude, longitude, 1)
-                ?.firstOrNull()
-                ?.let { address ->
-                    ResolvedPlace(
-                        city = address.locality ?: address.subAdminArea,
-                        country = address.countryName
-                    )
-                }
+            try {
+                geocoder.getFromLocation(latitude, longitude, 1)
+                    ?.firstOrNull()
+                    ?.let { address ->
+                        ResolvedPlace(
+                            city = address.locality ?: address.subAdminArea,
+                            country = address.countryName
+                        )
+                    }
+            } catch (_: Exception) {
+                null
+            }
         }
 
     private fun Address.toSuggestion(): PlaceSuggestion? {

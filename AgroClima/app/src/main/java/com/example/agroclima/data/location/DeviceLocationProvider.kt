@@ -1,7 +1,7 @@
 package com.example.agroclima.data.location
 
-import android.location.Location
+import com.example.agroclima.domain.location.PickedLocation
 
 fun interface DeviceLocationProvider {
-    suspend fun currentLocation(): Location?
+    suspend fun currentLocation(): PickedLocation?
 }

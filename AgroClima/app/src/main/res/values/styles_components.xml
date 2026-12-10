@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Widget.AgroClima.Button.Primary" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:paddingStart">@dimen/field_spacing</item>
+        <item name="android:paddingEnd">@dimen/field_spacing</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.AgroClima.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.AgroClima.Label</item>
+    </style>
+
+    <style name="Widget.AgroClima.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:paddingStart">@dimen/field_spacing</item>
+        <item name="android:paddingEnd">@dimen/field_spacing</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.AgroClima.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.AgroClima.Label</item>
+    </style>
+
+    <style name="Widget.AgroClima.Button.Tertiary" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">@dimen/minimum_touch_target</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.AgroClima.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.AgroClima.Label</item>
+        <item name="android:textColor">?attr/colorPrimaryText</item>
+    </style>
+
+    <style name="Widget.AgroClima.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="shapeAppearance">@style/ShapeAppearance.AgroClima.TextField</item>
+        <item name="helperTextTextAppearance">@style/TextAppearance.AgroClima.BodySmall</item>
+        <item name="errorTextAppearance">@style/TextAppearance.AgroClima.BodySmall</item>
+        <item name="android:minHeight">@dimen/text_field_height</item>
+    </style>
+
+    <style name="Widget.AgroClima.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="android:minHeight">@dimen/minimum_touch_target</item>
+        <item name="chipMinHeight">@dimen/chip_height</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.AgroClima.Chip</item>
+        <item name="android:textAppearance">@style/TextAppearance.AgroClima.Label</item>
+        <item name="chipIconSize">@dimen/chip_icon_size</item>
+        <item name="checkedIconVisible">true</item>
+        <item name="chipBackgroundColor">@color/surface_variant</item>
+    </style>
+
+    <style name="Widget.AgroClima.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardCornerRadius">@dimen/corner_card</item>
+        <item name="cardElevation">@dimen/card_elevation</item>
+        <item name="contentPadding">@dimen/card_padding</item>
+        <item name="android:minHeight">@dimen/card_min_height</item>
+    </style>
+
+    <style name="Widget.AgroClima.Fab" parent="Widget.Material3.FloatingActionButton.Primary">
+        <item name="android:layout_width">@dimen/fab_size</item>
+        <item name="android:layout_height">@dimen/fab_size</item>
+    </style>
+
+    <style name="Widget.AgroClima.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:minHeight">@dimen/toolbar_height</item>
+        <item name="titleTextAppearance">@style/TextAppearance.AgroClima.TopBarTitle</item>
+    </style>
+
+    <style name="Widget.AgroClima.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:minHeight">@dimen/bottom_navigation_height</item>
+        <item name="itemIconSize">@dimen/bottom_navigation_icon_size</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.AgroClima.Label</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.AgroClima.Label</item>
+    </style>
+
+    <style name="Widget.AgroClima.TabLayout" parent="Widget.Material3.TabLayout">
+        <item name="android:minHeight">@dimen/minimum_touch_target</item>
+        <item name="tabTextAppearance">@style/TextAppearance.AgroClima.Label</item>
+    </style>
+
+    <style name="Widget.AgroClima.SegmentedControl" parent="Widget.Material3.MaterialButtonToggleGroup">
+        <item name="android:minHeight">@dimen/minimum_touch_target</item>
+    </style>
+
+    <style name="Widget.AgroClima.SegmentedControl.Button" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/minimum_touch_target</item>
+        <item name="android:textAppearance">@style/TextAppearance.AgroClima.Label</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.AgroClima.Button</item>
+    </style>
+
+    <style name="Widget.AgroClima.SwitchRow" parent="android:Widget">
+        <item name="android:minHeight">@dimen/settings_switch_row_height</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">@dimen/screen_horizontal_margin</item>
+        <item name="android:paddingEnd">@dimen/screen_horizontal_margin</item>
+    </style>
+
+    <style name="Widget.AgroClima.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearance">@style/ShapeAppearance.AgroClima.Dialog</item>
+    </style>
+
+    <style name="Widget.AgroClima.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="shapeAppearance">@style/ShapeAppearance.AgroClima.Card</item>
+    </style>
+
+    <style name="Widget.AgroClima.Avatar" parent="Widget.MaterialComponents.ShapeableImageView">
+        <item name="shapeAppearance">@style/ShapeAppearance.AgroClima.Avatar</item>
+        <item name="android:layout_width">@dimen/avatar_size</item>
+        <item name="android:layout_height">@dimen/avatar_size</item>
+    </style>
+</resources>

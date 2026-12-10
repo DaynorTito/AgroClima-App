@@ -126,5 +126,4 @@ internal fun CropDraftEntity.toDomain() = CropDraft(
 )
 
 private fun parseHealth(value: String): Health =
-    Health.entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
-        ?: throw IllegalArgumentException("Unsupported crop health: $value")
+    Health.fromApi(value)

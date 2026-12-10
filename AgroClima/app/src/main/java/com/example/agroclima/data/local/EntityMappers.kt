@@ -21,7 +21,7 @@ internal fun CropEntity.toDomain() = Crop(
     ownerId = ownerId,
     locationLatitude = locationLatitude,
     locationLongitude = locationLongitude,
-    health = Health.entries.firstOrNull { it.name == health } ?: Health.Healthy
+    health = Health.fromApi(health)
 )
 
 internal fun Plant.toEntity() = PlantEntity(
@@ -46,7 +46,7 @@ internal fun PlantEntity.toDomain() = Plant(
     age = age,
     locationLatitude = locationLatitude,
     locationLongitude = locationLongitude,
-    health = Health.entries.firstOrNull { it.name == health } ?: Health.Healthy,
+    health = Health.fromApi(health),
     cropId = cropId,
     speciesId = speciesId,
     createdBy = createdBy

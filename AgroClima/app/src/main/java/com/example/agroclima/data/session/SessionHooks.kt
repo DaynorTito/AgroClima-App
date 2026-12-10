@@ -15,7 +15,10 @@ fun interface LocalDataCleaner {
     suspend fun clear()
 }
 
-class SessionHooks {
+class SessionHooks(
+    private val logError: (tag: String, message: String, throwable: Throwable) -> Unit =
+        { tag, message, throwable -> Log.e(tag, message, throwable) }
+) {
     val postLogin = mutableListOf<PostLoginHook>()
     val logout = mutableListOf<LogoutHook>()
     val localDataCleaners = mutableListOf<LocalDataCleaner>()
@@ -26,8 +29,8 @@ class SessionHooks {
                 hook.onLogin()
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (_: Exception) {
-                Log.e(TAG, "A post-login hook failed.")
+            } catch (exception: Exception) {
+                logError(TAG, "A post-login hook failed.", exception)
             }
         }
     }
@@ -38,8 +41,8 @@ class SessionHooks {
                 hook.onLogout()
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (_: Exception) {
-                Log.e(TAG, "A logout hook failed.")
+            } catch (exception: Exception) {
+                logError(TAG, "A logout hook failed.", exception)
             }
         }
     }
@@ -50,8 +53,8 @@ class SessionHooks {
                 cleaner.clear()
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (_: Exception) {
-                Log.e(TAG, "A local data cleaner failed.")
+            } catch (exception: Exception) {
+                logError(TAG, "A local data cleaner failed.", exception)
             }
         }
     }

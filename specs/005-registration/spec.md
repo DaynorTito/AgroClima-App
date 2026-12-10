@@ -1,7 +1,7 @@
 ---
 id: 005
 name: registration
-status: Draft
+status: Implemented
 priority: P0
 type: Mobile only (EXISTING endpoint)
 depends_on: [001]
