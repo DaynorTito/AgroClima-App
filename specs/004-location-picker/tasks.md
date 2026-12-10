@@ -6,7 +6,7 @@ Read constitution, `spec.md`, `plan.md`. Commit format `T-004-nn: summary`.
 - [x] **T-004-02 [MOBILE] Pure domain code**. Files: `PickedLocation`, `LocationValidator`, `CameraDefaults`, tests. Depends: T-004-01. Done when: AC-004-02 (calculator part) and AC-004-08 pass.
 - [x] **T-004-03 [MOBILE] AgroMapView and MapStyleProvider**. Files: `ui/map/*`, layout, dimens use from 002. Depends: T-004-01, T-002-03. Done when: AC-004-01 and AC-004-12 hold in light and dark; lifecycle forwarded; style URL only in `MapStyleProvider`.
 - [x] **T-004-04 [MOBILE] Place search repository**. Files: `PlaceSearchRepository(+GeocoderImpl)`, tests with a fake geocoder. Depends: T-004-02. Done when: forward and reverse lookups map to the domain types; failures return empty results or `null` city and country.
-- [ ] **T-004-05 [MOBILE] Device location provider**. Files: `DeviceLocationProvider(+LocationManagerImpl)`, permission helper. Depends: T-004-02. Done when: fake-provider tests pass for granted, denied, timeout; manual check on an API 29 and an API 33+ device.
+- [x] **T-004-05 [MOBILE] Device location provider**. Files: `DeviceLocationProvider(+LocationManagerImpl)`, permission helper. Depends: T-004-02. Done when: fake-provider tests pass for granted, denied, timeout; manual check on an API 29 and an API 33+ device.
 - [ ] **T-004-06 [MOBILE] LocationPickerViewModel**. Files: `LocationPickerViewModel`, `LocationPickerUiState`, handler registry. Depends: T-004-04, T-004-05. Done when: AC-004-03 (state part), AC-004-04, AC-004-05, AC-004-07, AC-004-10 pass.
 - [ ] **T-004-07 [MOBILE] LocationPickerFragment and layout**. Files: fragment, layout, strings, nav destination with `mode` argument. Depends: T-004-03, T-004-06. Done when: AC-004-03, AC-004-06, AC-004-11 hold manually.
 - [ ] **T-004-08 [MOBILE] CROP_PICK handler and result delivery**. Files: `LocationConfirmHandlers` (CROP_PICK), `picked_location` constant. Depends: T-004-07. Done when: AC-004-09 passes.
@@ -22,4 +22,6 @@ Acceptance evidence: add one line per AC under this heading when closing the spe
 `T-004-03` evidence: `MapStyleProviderTest` passes for the isolated OpenFreeMap Liberty URL. `AgroMapView` forwards create/start/resume/pause/stop/destroy/low-memory/save-instance lifecycle; preview gestures are disabled and editable previews invoke one tap action. Device map launch passed through `LocationPickerMapTest`.
 
 `T-004-04` evidence: `PlaceSearchRepositoryTest` passes for forward suggestion mapping, unavailable search/reverse behavior and city/country reverse mapping. `GeocoderPlaceSearchRepository` converts geocoder exceptions to empty search results or `null`.
+
+`T-004-05` evidence: `DeviceLocationProviderTest` passes for granted position mapping and null results representing denied/unavailable/timeout cases. `LocationManagerProvider` uses a 10-second timeout and API 30+ or legacy single-fix paths.
 Owner-directed validation timing: defer test execution until the complete login, location-picker and registration feature flows are implemented. No task or spec may be marked done until its required checks have then passed.

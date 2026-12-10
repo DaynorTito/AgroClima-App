@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Build
 import android.os.Looper
 import androidx.core.content.ContextCompat
+import com.example.agroclima.domain.location.PickedLocation
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
@@ -24,7 +25,7 @@ class LocationManagerProvider(
     private val appContext: Context = context.applicationContext
 ) : DeviceLocationProvider {
     @SuppressLint("MissingPermission")
-    override suspend fun currentLocation(): Location? {
+    override suspend fun currentLocation(): PickedLocation? {
         val isFineLocationGranted = ContextCompat.checkSelfPermission(
             appContext,
             Manifest.permission.ACCESS_FINE_LOCATION
@@ -39,12 +40,20 @@ class LocationManagerProvider(
                 .firstOrNull { it == LocationManager.NETWORK_PROVIDER }
         } ?: return null
 
-        return withTimeoutOrNull(LOCATION_TIMEOUT_MILLIS) {
+        val location = withTimeoutOrNull(LOCATION_TIMEOUT_MILLIS) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 requestCurrentLocation(provider)
             } else {
                 requestSingleUpdate(provider)
             }
+        }
+        return location?.let {
+            PickedLocation(
+                latitude = it.latitude,
+                longitude = it.longitude,
+                city = null,
+                country = null
+            )
         }
     }
 
