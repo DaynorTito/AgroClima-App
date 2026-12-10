@@ -83,12 +83,12 @@ Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-
   - Done when: AC-002-12 holds in light and dark, and toolbar and bottom-bar heights match the spec.
   - Evidence: `activity_main.xml` applies `Widget.AgroClima.Toolbar` and `Widget.AgroClima.BottomNavigation`; toolbar height is `toolbar_height` 64dp and bottom navigation height is `bottom_navigation_height` 80dp. Debug build passes.
 
-- [ ] **T-002-12 [MOBILE] Debug component gallery**
+- [x] **T-002-12 [MOBILE] Debug component gallery**
   - Objective: FR-002-14.
   - Files: `src/debug/.../DebugGalleryActivity.kt`, layout, debug manifest overlay.
   - Depends on: T-002-04 to T-002-10.
   - Done when: AC-002-04, AC-002-06, AC-002-13 hold; screenshots (light and dark) are saved in `specs/002-design-system/evidence/`.
-  - Evidence: Added a debug-only `DebugGalleryActivity`, `activity_debug_gallery.xml`, and a non-exported debug manifest entry. The debug build passes. Light/dark visual rendering and screenshots remain pending the Android device checks.
+  - Evidence: Added a debug-only `DebugGalleryActivity`, `activity_debug_gallery.xml`, debug manifest entry and `DebugGalleryActivityTest`. The 13-test connected suite passed on Infinix X678B - 14. Light and dark screenshots are saved as `evidence/debug_gallery_light.png` and `evidence/debug_gallery_dark.png`.
 
 - [x] **T-002-13 [MOBILE] Contrast and accessibility verification**
   - Objective: FR-002-13.

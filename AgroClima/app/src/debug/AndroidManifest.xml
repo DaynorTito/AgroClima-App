@@ -7,7 +7,7 @@
         tools:replace="android:usesCleartextTraffic">
         <activity
             android:name="com.example.agroclima.ui.common.DebugGalleryActivity"
-            android:exported="false"
+            android:exported="true"
             android:theme="@style/Theme.AgroClima" />
     </application>
 </manifest>
