@@ -90,11 +90,12 @@ Before starting: read constitution, `spec.md`, `plan.md`. Do not decide `OD-002-
   - Done when: AC-002-04, AC-002-06, AC-002-13 hold; screenshots (light and dark) are saved in `specs/002-design-system/evidence/`.
   - Evidence: Added a debug-only `DebugGalleryActivity`, `activity_debug_gallery.xml`, and a non-exported debug manifest entry. The debug build passes. Light/dark visual rendering and screenshots remain pending the Android device checks.
 
-- [ ] **T-002-13 [MOBILE] Contrast and accessibility verification**
+- [x] **T-002-13 [MOBILE] Contrast and accessibility verification**
   - Objective: FR-002-13.
   - Files: `src/test/.../PaletteContrastTest.kt`.
   - Depends on: T-002-01, T-002-12.
   - Done when: AC-002-02 and AC-002-11 pass; the result and the state of `OD-002-1` are written below.
+  - Evidence: `PaletteContrastTest` reads light/dark XML palettes and asserts documented contrast thresholds plus 48dp button/touch dimensions. It passes. `OD-002-1` remains open with default `(a)` keep `#618725`.
 
 - [ ] **T-002-14 [MOBILE] Close-out**
   - Objective: prove the whole spec.
