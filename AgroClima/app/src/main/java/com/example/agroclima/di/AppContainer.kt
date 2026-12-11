@@ -25,6 +25,7 @@ import com.example.agroclima.data.remote.api.CropApi
 import com.example.agroclima.data.remote.api.UserApi
 import com.example.agroclima.data.remote.api.PhotoApi
 import com.example.agroclima.data.remote.api.SpeciesApi
+import com.example.agroclima.data.remote.api.PlantApi
 import com.example.agroclima.data.repository.AuthRepository
 import com.example.agroclima.data.repository.AuthRepositoryImpl
 import com.example.agroclima.data.repository.CropRepository
@@ -39,6 +40,8 @@ import com.example.agroclima.data.repository.SpeciesRepository
 import com.example.agroclima.data.repository.SpeciesRepositoryImpl
 import com.example.agroclima.data.repository.CareRepository
 import com.example.agroclima.data.repository.CareRepositoryImpl
+import com.example.agroclima.data.repository.ManagedPlantRepository
+import com.example.agroclima.data.repository.ManagedPlantRepositoryImpl
 import com.example.agroclima.data.work.PreferenceSyncScheduler
 import com.example.agroclima.data.session.SessionEvents
 import com.example.agroclima.data.session.SessionHooks
@@ -82,6 +85,9 @@ class AppContainer(
     val speciesApi: SpeciesApi by lazy {
         retrofit.create(SpeciesApi::class.java)
     }
+    val plantApi: PlantApi by lazy {
+        retrofit.create(PlantApi::class.java)
+    }
     val database: AgroClimaDatabase by lazy {
         AgroClimaDatabase.getInstance(appContext)
     }
@@ -104,6 +110,9 @@ class AppContainer(
     }
     val careRepository: CareRepository by lazy {
         CareRepositoryImpl(speciesApi, database.plantCareDao())
+    }
+    val managedPlantRepository: ManagedPlantRepository by lazy {
+        ManagedPlantRepositoryImpl(plantApi, database.plantCacheDao())
     }
     val alertPreferencesRepository: AlertPreferencesRepository by lazy {
         AlertPreferencesRepositoryImpl(appContext.dataStore, userApi)

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="@dimen/screen_horizontal_margin">
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/species_search_hint"
+        app:startIconDrawable="@drawable/ic_search"
+        xmlns:app="http://schemas.android.com/apk/res-auto">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/species_search_input"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/text_field_height"
+            android:inputType="text"
+            android:singleLine="true" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/species_search_helper"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/list_item_spacing"
+        android:text="@string/species_min_chars"
+        android:textAppearance="@style/TextAppearance.AgroClima.BodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <ProgressBar
+        android:id="@+id/species_search_progress"
+        android:layout_width="@dimen/icon_size_bar_row"
+        android:layout_height="@dimen/icon_size_bar_row"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/field_spacing"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/species_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/field_spacing"
+        android:gravity="center"
+        android:text="@string/species_empty"
+        android:textAppearance="@style/TextAppearance.AgroClima.Body"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/species_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/field_spacing"
+        android:gravity="center"
+        android:text="@string/error_generic"
+        android:textAppearance="@style/TextAppearance.AgroClima.Body"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/species_recycler"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="@dimen/field_spacing"
+        android:clipToPadding="false" />
+</LinearLayout>

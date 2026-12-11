@@ -1,4 +1,18 @@
 <resources>
+    <string name="species_search_title">Search species</string>
+    <string name="species_search_hint">Search species</string>
+    <string name="species_min_chars">Type at least 2 characters</string>
+    <string name="species_empty">No species found. You can continue without one.</string>
+    <string name="care_title">Care information</string>
+    <string name="care_watering">Every %1$d days</string>
+    <string name="care_range_celsius">%1$s - %2$s °C</string>
+    <string name="care_range_percent">%1$s - %2$s %%</string>
+    <string name="care_min">Min %1$s</string>
+    <string name="care_max">Max %1$s</string>
+    <string name="care_source">Source: %1$s</string>
+    <string name="care_no_species">No species linked</string>
+    <string name="care_search_species">Search species</string>
+    <string name="care_no_data">No care data available for this species</string>
     <string name="gallery_title">Design component gallery</string>
     <string name="app_name">AgroClima</string>
     <string name="nav_home">Home</string>

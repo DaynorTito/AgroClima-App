@@ -11,11 +11,13 @@ import com.example.agroclima.data.local.db.dao.CropCacheDao
 import com.example.agroclima.data.local.db.dao.CropDraftDao
 import com.example.agroclima.data.local.db.dao.PendingUploadDao
 import com.example.agroclima.data.local.db.dao.PlantCareDao
+import com.example.agroclima.data.local.db.dao.PlantCacheDao
 import com.example.agroclima.data.local.db.entity.CropCacheEntity
 import com.example.agroclima.data.local.db.entity.CropDraftEntity
 import com.example.agroclima.data.local.db.entity.UserEntity
 import com.example.agroclima.data.local.db.entity.PendingUploadEntity
 import com.example.agroclima.data.local.db.entity.PlantCareEntity
+import com.example.agroclima.data.local.db.entity.PlantCacheEntity
 
 @Database(
     entities = [
@@ -25,9 +27,10 @@ import com.example.agroclima.data.local.db.entity.PlantCareEntity
         CropCacheEntity::class,
         CropDraftEntity::class,
         PendingUploadEntity::class,
-        PlantCareEntity::class
+        PlantCareEntity::class,
+        PlantCacheEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 abstract class AgroClimaDatabase : RoomDatabase() {
@@ -38,6 +41,7 @@ abstract class AgroClimaDatabase : RoomDatabase() {
     abstract fun cropDraftDao(): CropDraftDao
     abstract fun pendingUploadDao(): PendingUploadDao
     abstract fun plantCareDao(): PlantCareDao
+    abstract fun plantCacheDao(): PlantCacheDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -144,6 +148,36 @@ abstract class AgroClimaDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `plant_cache` (
+                        `id` TEXT NOT NULL,
+                        `cropId` TEXT,
+                        `name` TEXT NOT NULL,
+                        `description` TEXT,
+                        `type` TEXT NOT NULL,
+                        `age` INTEGER,
+                        `locationLatitude` REAL NOT NULL,
+                        `locationLongitude` REAL NOT NULL,
+                        `health` TEXT NOT NULL,
+                        `speciesId` TEXT,
+                        `environmentRequirementsJson` TEXT,
+                        `photosJson` TEXT,
+                        `createdAt` TEXT NOT NULL,
+                        `lastUpdated` TEXT NOT NULL,
+                        `fetchedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_plant_cache_cropId` ON `plant_cache` (`cropId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_plant_cache_name` ON `plant_cache` (`name`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_plant_cache_lastUpdated` ON `plant_cache` (`lastUpdated`)")
+            }
+        }
+
         @Volatile
         private var instance: AgroClimaDatabase? = null
 
@@ -158,7 +192,8 @@ abstract class AgroClimaDatabase : RoomDatabase() {
                         MIGRATION_1_2,
                         MIGRATION_2_3,
                         MIGRATION_3_4,
-                        MIGRATION_4_5
+                        MIGRATION_4_5,
+                        MIGRATION_5_6
                     )
                     .build()
                     .also { instance = it }
