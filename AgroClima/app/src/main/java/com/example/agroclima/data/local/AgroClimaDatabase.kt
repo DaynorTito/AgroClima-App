@@ -10,10 +10,12 @@ import com.example.agroclima.data.local.db.dao.UserDao
 import com.example.agroclima.data.local.db.dao.CropCacheDao
 import com.example.agroclima.data.local.db.dao.CropDraftDao
 import com.example.agroclima.data.local.db.dao.PendingUploadDao
+import com.example.agroclima.data.local.db.dao.PlantCareDao
 import com.example.agroclima.data.local.db.entity.CropCacheEntity
 import com.example.agroclima.data.local.db.entity.CropDraftEntity
 import com.example.agroclima.data.local.db.entity.UserEntity
 import com.example.agroclima.data.local.db.entity.PendingUploadEntity
+import com.example.agroclima.data.local.db.entity.PlantCareEntity
 
 @Database(
     entities = [
@@ -22,9 +24,10 @@ import com.example.agroclima.data.local.db.entity.PendingUploadEntity
         UserEntity::class,
         CropCacheEntity::class,
         CropDraftEntity::class,
-        PendingUploadEntity::class
+        PendingUploadEntity::class,
+        PlantCareEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 abstract class AgroClimaDatabase : RoomDatabase() {
@@ -34,6 +37,7 @@ abstract class AgroClimaDatabase : RoomDatabase() {
     abstract fun cropCacheDao(): CropCacheDao
     abstract fun cropDraftDao(): CropDraftDao
     abstract fun pendingUploadDao(): PendingUploadDao
+    abstract fun plantCareDao(): PlantCareDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -125,6 +129,21 @@ abstract class AgroClimaDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `plant_care` (
+                        `plantId` TEXT NOT NULL,
+                        `json` TEXT NOT NULL,
+                        `fetchedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`plantId`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         @Volatile
         private var instance: AgroClimaDatabase? = null
 
@@ -135,7 +154,12 @@ abstract class AgroClimaDatabase : RoomDatabase() {
                     AgroClimaDatabase::class.java,
                     "agroclima.db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(
+                        MIGRATION_1_2,
+                        MIGRATION_2_3,
+                        MIGRATION_3_4,
+                        MIGRATION_4_5
+                    )
                     .build()
                     .also { instance = it }
             }

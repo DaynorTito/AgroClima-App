@@ -24,6 +24,7 @@ import com.example.agroclima.data.remote.api.AuthApi
 import com.example.agroclima.data.remote.api.CropApi
 import com.example.agroclima.data.remote.api.UserApi
 import com.example.agroclima.data.remote.api.PhotoApi
+import com.example.agroclima.data.remote.api.SpeciesApi
 import com.example.agroclima.data.repository.AuthRepository
 import com.example.agroclima.data.repository.AuthRepositoryImpl
 import com.example.agroclima.data.repository.CropRepository
@@ -34,6 +35,10 @@ import com.example.agroclima.data.repository.UserRepository
 import com.example.agroclima.data.repository.UserRepositoryImpl
 import com.example.agroclima.data.repository.PhotoRepository
 import com.example.agroclima.data.repository.PhotoRepositoryImpl
+import com.example.agroclima.data.repository.SpeciesRepository
+import com.example.agroclima.data.repository.SpeciesRepositoryImpl
+import com.example.agroclima.data.repository.CareRepository
+import com.example.agroclima.data.repository.CareRepositoryImpl
 import com.example.agroclima.data.work.PreferenceSyncScheduler
 import com.example.agroclima.data.session.SessionEvents
 import com.example.agroclima.data.session.SessionHooks
@@ -74,6 +79,9 @@ class AppContainer(
     val photoApi: PhotoApi by lazy {
         retrofit.create(PhotoApi::class.java)
     }
+    val speciesApi: SpeciesApi by lazy {
+        retrofit.create(SpeciesApi::class.java)
+    }
     val database: AgroClimaDatabase by lazy {
         AgroClimaDatabase.getInstance(appContext)
     }
@@ -90,6 +98,12 @@ class AppContainer(
     }
     val photoRepository: PhotoRepository by lazy {
         PhotoRepositoryImpl(photoApi, database.pendingUploadDao())
+    }
+    val speciesRepository: SpeciesRepository by lazy {
+        SpeciesRepositoryImpl(speciesApi)
+    }
+    val careRepository: CareRepository by lazy {
+        CareRepositoryImpl(speciesApi, database.plantCareDao())
     }
     val alertPreferencesRepository: AlertPreferencesRepository by lazy {
         AlertPreferencesRepositoryImpl(appContext.dataStore, userApi)
