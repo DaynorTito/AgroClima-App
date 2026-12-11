@@ -50,6 +50,15 @@ export const createPlantController = ({ plantService }) => ({
     res.json({ message: 'Climate alerts retrieved successfully', error: null, ...result });
   },
 
+  getCare: async (req, res) => {
+    const care = await plantService.getCare(req.user.id, plantIdOf(req));
+    res.json({
+      message: 'Plant care retrieved successfully',
+      error: null,
+      care,
+    });
+  },
+
   update: async (req, res) => {
     const result = await plantService.update(
       req.user.id,

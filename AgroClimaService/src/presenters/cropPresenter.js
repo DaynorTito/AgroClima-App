@@ -43,6 +43,14 @@ export const toCropWithPlantIds = ({ crop, plants }) => ({
   plants: plants.map((plant) => plant.id),
 });
 
+export const toCreatedPlant = (plant) => ({
+  id: plant.id,
+  name: plant.name,
+  type: plant.type,
+  health: plant.health,
+  cropId: plant.cropId,
+});
+
 export const toCropPlant = (plant) => ({
   id: plant.id,
   name: plant.name,

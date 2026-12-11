@@ -4,7 +4,49 @@ import { detectImageType } from '../utils/imageSignature.js';
 
 const MAX_PHOTOS_PER_PLANT = 20;
 
-export const createPlantService = ({ plantRepository, cropAccess, photoStorage, climateAlertService }) => {
+export const createPlantService = ({
+  plantRepository,
+  cropAccess,
+  photoStorage,
+  climateAlertService,
+  speciesRepository,
+}) => {
+  const requirementsFromSpecies = (species) => {
+    const requirements = {};
+    if (species.temperatureMinC !== null) {
+      requirements.temperatureMinC = species.temperatureMinC;
+    }
+    if (species.temperatureMaxC !== null) {
+      requirements.temperatureMaxC = species.temperatureMaxC;
+    }
+    if (species.humidityMinPercent !== null) {
+      requirements.humidityMinPercent = species.humidityMinPercent;
+    }
+    if (species.humidityMaxPercent !== null) {
+      requirements.humidityMaxPercent = species.humidityMaxPercent;
+    }
+    if (species.precipitationMinMm !== null) {
+      requirements.precipitationMinMm = species.precipitationMinMm;
+    }
+    if (species.precipitationMaxMm !== null) {
+      requirements.precipitationMaxMm = species.precipitationMaxMm;
+    }
+    return Object.keys(requirements).length > 0 ? requirements : null;
+  };
+
+  const resolveSpeciesLink = async (speciesId, field = 'speciesId') => {
+    if (speciesId === undefined || speciesId === null) {
+      return null;
+    }
+    const species = await speciesRepository.findById(speciesId);
+    if (!species) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Validation failed', [
+        { field, issue: 'Species not found' },
+      ]);
+    }
+    return species;
+  };
+
   const resolveRole = async (plant, userId) => {
     if (plant.createdBy === userId) {
       return 'owner';
@@ -84,6 +126,9 @@ export const createPlantService = ({ plantRepository, cropAccess, photoStorage, 
       if (dto.cropId) {
         await assertCropOwner(dto.cropId, userId);
       }
+      const species = await resolveSpeciesLink(dto.speciesId);
+      const environmentRequirements =
+        species ? requirementsFromSpecies(species) : dto.environmentRequirements ?? null;
       return plantRepository.create({
         id: randomUUID(),
         createdBy: userId,
@@ -94,8 +139,9 @@ export const createPlantService = ({ plantRepository, cropAccess, photoStorage, 
         locationLatitude: dto.locationLatitude,
         locationLongitude: dto.locationLongitude,
         cropId: dto.cropId ?? null,
-        speciesId: dto.speciesId ?? null,
-        environmentRequirements: dto.environmentRequirements ?? null,
+        speciesId: species?.id ?? dto.speciesId ?? null,
+        environmentRequirements,
+        environmentRequirementsSource: species ? 'species' : null,
       });
     },
 
@@ -113,23 +159,107 @@ export const createPlantService = ({ plantRepository, cropAccess, photoStorage, 
       return climateAlertService.getAlertsForPlants([plant], days);
     },
 
+    async getCare(userId, plantId) {
+      const plant = await getReadable(userId, plantId);
+      if (!plant.speciesId) {
+        throw new AppError(
+          422,
+          'SPECIES_NOT_LINKED',
+          'No species is linked to this plant',
+        );
+      }
+      const species = await speciesRepository.findById(plant.speciesId);
+      if (!species) {
+        throw new AppError(
+          404,
+          'PLANT_CARE_NOT_FOUND',
+          'No care data found for this plant species',
+        );
+      }
+
+      const care = {
+        temperatureMinC: species.temperatureMinC,
+        temperatureMaxC: species.temperatureMaxC,
+        humidityMinPercent: species.humidityMinPercent,
+        humidityMaxPercent: species.humidityMaxPercent,
+        wateringIntervalDays: species.wateringIntervalDays,
+        sunlight: species.sunlight,
+        notes: species.notes,
+        source: species.source,
+        sourceRef: species.sourceRef,
+      };
+      const careFieldsExceptSource = [
+        care.temperatureMinC,
+        care.temperatureMaxC,
+        care.humidityMinPercent,
+        care.humidityMaxPercent,
+        care.wateringIntervalDays,
+        care.sunlight,
+        care.notes,
+        care.sourceRef,
+      ];
+      if (careFieldsExceptSource.every((value) => value === null || value === undefined)) {
+        throw new AppError(
+          404,
+          'PLANT_CARE_NOT_FOUND',
+          'No care data found for this plant species',
+        );
+      }
+      return care;
+    },
+
     async update(userId, plantId, fields) {
       await getModifiable(userId, plantId);
       if (fields.cropId) {
         await assertCropOwner(fields.cropId, userId);
       }
-      const values =
+      let values =
         fields.locationLatitude !== undefined || fields.cropId !== undefined
           ? { ...fields, inheritsCropLocation: false }
           : fields;
+      if (Object.hasOwn(fields, 'speciesId')) {
+        if (fields.speciesId === null) {
+          const plant = await loadPlant(plantId);
+          if (plant.environmentRequirementsSource === 'species') {
+            values = {
+              ...values,
+              environmentRequirements: null,
+              environmentRequirementsSource: null,
+            };
+          } else {
+            values = {
+              ...values,
+              environmentRequirementsSource: null,
+            };
+          }
+        } else {
+          const species = await resolveSpeciesLink(fields.speciesId);
+          values = {
+            ...values,
+            environmentRequirements: requirementsFromSpecies(species),
+            environmentRequirementsSource: 'species',
+          };
+        }
+      } else if (Object.hasOwn(fields, 'environmentRequirements')) {
+        values = {
+          ...values,
+          environmentRequirementsSource: null,
+        };
+      }
       await plantRepository.update(plantId, values);
       return withPhotos(await loadPlant(plantId));
     },
 
-        async createMany({ userId, crop, plants }) {
-      const rows = plants.map((plant) => {
+    async createMany({ userId, crop, plants }) {
+      const rows = [];
+      for (let index = 0; index < plants.length; index += 1) {
+        const plant = plants[index];
         const inheritsLocation = plant.locationLatitude === undefined;
-        return {
+        const species = await resolveSpeciesLink(
+          plant.speciesId,
+          `plants[${index}].speciesId`,
+        );
+        rows.push({
           id: randomUUID(),
           createdBy: userId,
           cropId: crop.id,
@@ -137,13 +267,15 @@ export const createPlantService = ({ plantRepository, cropAccess, photoStorage, 
           description: plant.description ?? null,
           type: plant.type,
           age: plant.age ?? null,
-          speciesId: plant.speciesId ?? null,
-          environmentRequirements: plant.environmentRequirements ?? null,
+          speciesId: species?.id ?? plant.speciesId ?? null,
+          environmentRequirements:
+            species ? requirementsFromSpecies(species) : plant.environmentRequirements ?? null,
+          environmentRequirementsSource: species ? 'species' : null,
           locationLatitude: inheritsLocation ? crop.locationLatitude : plant.locationLatitude,
           locationLongitude: inheritsLocation ? crop.locationLongitude : plant.locationLongitude,
           inheritsCropLocation: inheritsLocation,
-        };
-      });
+        });
+      }
       return plantRepository.createMany(rows);
     },
 
