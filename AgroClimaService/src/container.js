@@ -3,6 +3,7 @@ import { sequelize } from './config/database.js';
 import { User } from './models/userModel.js';
 import { Plant, PlantPhoto } from './models/plantModel.js';
 import { Crop, CropMember } from './models/cropModel.js';
+import { Species } from './models/speciesModel.js';
 import { createUserRepository } from './repositories/userRepository.js';
 import { createPlantRepository } from './repositories/plantRepository.js';
 import { createCropRepository } from './repositories/cropRepository.js';
