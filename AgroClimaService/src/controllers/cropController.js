@@ -17,6 +17,7 @@ import {
   toCropLocation,
   toCropWithPlantIds,
   toCropPlant,
+  toCreatedPlant,
 } from '../presenters/cropPresenter.js';
 
 const cropIdOf = (req) => validateUuidParam(req.params.cropId, 'cropId');
@@ -88,6 +89,7 @@ export const createCropController = ({ cropService }) => ({
       message: 'Plants added successfully',
       error: null,
       crop: toCropWithPlantIds(result),
+      plants: result.plants.map(toCreatedPlant),
     });
   },
 

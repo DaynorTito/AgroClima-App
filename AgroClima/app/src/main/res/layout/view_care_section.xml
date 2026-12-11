@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/care_title"
+        android:textAppearance="@style/TextAppearance.AgroClima.CardTitle"
+        android:textColor="?attr/colorOnSurface" />
+
+    <ProgressBar
+        android:id="@+id/care_loading"
+        android:layout_width="@dimen/icon_size_bar_row"
+        android:layout_height="@dimen/icon_size_bar_row"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/field_spacing"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/care_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/care_watering"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/field_spacing"
+            android:drawableStart="@drawable/ic_water_drop"
+            android:drawablePadding="@dimen/list_item_spacing"
+            android:textAppearance="@style/TextAppearance.AgroClima.Body"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/care_temperature"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/list_item_spacing"
+            android:drawableStart="@drawable/ic_thermostat"
+            android:drawablePadding="@dimen/list_item_spacing"
+            android:textAppearance="@style/TextAppearance.AgroClima.Body"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/care_humidity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/list_item_spacing"
+            android:drawableStart="@drawable/ic_humidity_percentage"
+            android:drawablePadding="@dimen/list_item_spacing"
+            android:textAppearance="@style/TextAppearance.AgroClima.Body"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/care_sunlight"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/list_item_spacing"
+            android:drawableStart="@drawable/ic_wb_sunny"
+            android:drawablePadding="@dimen/list_item_spacing"
+            android:textAppearance="@style/TextAppearance.AgroClima.Body"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/care_notes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/list_item_spacing"
+            android:textAppearance="@style/TextAppearance.AgroClima.Body"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/care_source"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/list_item_spacing"
+            android:textAppearance="@style/TextAppearance.AgroClima.Caption"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/care_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginTop="@dimen/field_spacing"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/care_error_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.AgroClima.Body"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/care_search_species"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/button_height"
+            android:layout_marginTop="@dimen/list_item_spacing"
+            android:text="@string/care_search_species"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

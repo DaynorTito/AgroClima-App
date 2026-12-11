@@ -20,7 +20,7 @@ val configuredApiBaseUrl = if (gradleApiBaseUrl.isPresent) {
 } else {
     localProperties.getProperty("agroclima.apiBaseUrl")?.takeIf(String::isNotBlank)
 }
-val debugApiBaseUrl = configuredApiBaseUrl ?: "http://192.168.0.15:3000/api/v1/"
+val debugApiBaseUrl = configuredApiBaseUrl ?: "http://192.168.1.2:3000/api/v1/"
 val releaseApiBaseUrl = configuredApiBaseUrl.orEmpty()
 
 fun validateApiBaseUrl(value: String) {

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_horizontal_margin">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/gallery_title"
+            android:textAppearance="@style/TextAppearance.AgroClima.Headline" />
+
+        <com.google.android.material.button.MaterialButton
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/button_height"
+            android:layout_marginTop="@dimen/field_spacing"
+            android:text="@string/common_accept" />
+
+        <com.google.android.material.button.MaterialButton
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/button_height"
+            android:layout_marginTop="@dimen/field_spacing"
+            android:text="@string/common_cancel" />
+
+        <com.google.android.material.button.MaterialButton
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/minimum_touch_target"
+            android:layout_marginTop="@dimen/field_spacing"
+            android:text="@string/common_retry" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.AgroClima.TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/section_spacing"
+            android:hint="@string/crop_name_label">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/text_field_height" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.chip.Chip
+            style="@style/Widget.AgroClima.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/minimum_touch_target"
+            android:layout_marginTop="@dimen/field_spacing"
+            android:checked="true"
+            android:text="@string/health_healthy"
+            app:chipIcon="@drawable/ic_check_circle" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.AgroClima.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/section_spacing">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/card_min_height"
+                android:gravity="center_vertical"
+                android:text="@string/crops_title"
+                android:textAppearance="@style/TextAppearance.AgroClima.CardTitle" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/settings_switch_row_height"
+            android:layout_marginTop="@dimen/field_spacing"
+            android:text="@string/settings_alerts_switch" />
+
+        <include
+            layout="@layout/view_state_loading"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/crop_details_tab_height"
+            android:layout_marginTop="@dimen/section_spacing" />
+
+        <include
+            layout="@layout/view_state_empty"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/crop_details_tab_height"
+            android:layout_marginTop="@dimen/field_spacing" />
+
+        <include
+            layout="@layout/view_state_error"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/crop_details_tab_height"
+            android:layout_marginTop="@dimen/field_spacing" />
+    </LinearLayout>
+</ScrollView>

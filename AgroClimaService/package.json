@@ -8,7 +8,8 @@
     "start": "node src/index.js",
     "test": "node --test",
     "migrate": "node src/database/migrate.js",
-    "migrate:undo": "node src/database/migrate.js down"
+    "migrate:undo": "node src/database/migrate.js down",
+    "seed:species": "node src/database/seeds/seedSpecies.js"
   },
   "keywords": [],
   "author": "",

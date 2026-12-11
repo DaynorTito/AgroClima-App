@@ -11,6 +11,7 @@ export const Plant = sequelize.define(
     cropId: { type: DataTypes.UUID, allowNull: true },
     speciesId: { type: DataTypes.STRING(100), allowNull: true },
     environmentRequirements: { type: DataTypes.JSON, allowNull: true },
+    environmentRequirementsSource: { type: DataTypes.STRING(20), allowNull: true },
     name: { type: DataTypes.STRING(100), allowNull: false },
     description: { type: DataTypes.STRING(500), allowNull: true },
     type: { type: DataTypes.STRING(50), allowNull: false },

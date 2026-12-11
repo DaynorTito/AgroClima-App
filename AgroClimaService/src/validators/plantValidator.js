@@ -51,7 +51,7 @@ export const validateCreatePlant = (body) => {
 
   const dto = {
     name: readString(data, 'name', issues, { required: true, max: 100 }),
-    description: readString(data, 'description', issues, { max: 500 }),
+    description: readNullableString(data, 'description', issues, { max: 500 }),
     type: readString(data, 'type', issues, { required: true, max: 50 }),
     age: readInteger(data, 'age', issues, { min: 0, max: MAX_AGE_MONTHS }),
     locationLatitude: readNumber(data, 'locationLatitude', issues, {
@@ -81,7 +81,7 @@ export const validateUpdatePlant = (body) => {
 
   const candidate = {
     name: readString(data, 'name', issues, { max: 100 }),
-    description: readString(data, 'description', issues, { max: 500 }),
+    description: readNullableString(data, 'description', issues, { max: 500 }),
     type: readString(data, 'type', issues, { max: 50 }),
     age: readInteger(data, 'age', issues, { min: 0, max: MAX_AGE_MONTHS }),
     locationLatitude: readNumber(data, 'locationLatitude', issues, { min: -90, max: 90 }),

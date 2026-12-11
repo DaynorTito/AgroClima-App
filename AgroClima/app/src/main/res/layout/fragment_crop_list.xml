@@ -68,32 +68,44 @@
                     <com.google.android.material.chip.Chip
                         android:id="@+id/crops_chip_all"
                         style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/minimum_touch_target"
                         android:checked="true"
                         android:text="@string/crops_chip_all" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/crops_chip_healthy"
                         style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/minimum_touch_target"
                         android:text="@string/health_healthy" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/crops_chip_monitoring"
                         style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/minimum_touch_target"
                         android:text="@string/health_monitoring" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/crops_chip_warning"
                         style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/minimum_touch_target"
                         android:text="@string/health_warning" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/crops_chip_emergency"
                         style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/minimum_touch_target"
                         android:text="@string/health_emergency" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/crops_chip_drafts"
                         style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/minimum_touch_target"
                         android:text="@string/crops_chip_drafts_zero" />
                 </com.google.android.material.chip.ChipGroup>
             </HorizontalScrollView>

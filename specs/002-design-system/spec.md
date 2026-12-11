@@ -1,7 +1,7 @@
 ---
 id: 002
 name: design-system
-status: Draft
+status: Implemented
 priority: P0
 type: Mobile only (no backend change required)
 depends_on: [001]

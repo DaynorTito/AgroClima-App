@@ -1,7 +1,7 @@
 ---
 id: 003
 name: login-session
-status: Draft
+status: Implemented
 priority: P0
 type: Mobile only (EXISTING endpoints; BD-03 consumed when available)
 depends_on: [001]
