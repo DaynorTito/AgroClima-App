@@ -1,6 +1,7 @@
 import { DataTypes } from 'sequelize';
 import { sequelize } from '../config/database.js';
 import { User } from './userModel.js';
+import { Species } from './speciesModel.js';
 import { HEALTH_LEVELS } from '../constants/healthLevels.js';
 
 export const Plant = sequelize.define(
@@ -11,6 +12,7 @@ export const Plant = sequelize.define(
     cropId: { type: DataTypes.UUID, allowNull: true },
     speciesId: { type: DataTypes.STRING(100), allowNull: true },
     environmentRequirements: { type: DataTypes.JSON, allowNull: true },
+    environmentRequirementsSource: { type: DataTypes.STRING(20), allowNull: true },
     name: { type: DataTypes.STRING(100), allowNull: false },
     description: { type: DataTypes.STRING(500), allowNull: true },
     type: { type: DataTypes.STRING(50), allowNull: false },
@@ -56,5 +58,6 @@ export const PlantPhoto = sequelize.define(
 
 Plant.hasMany(PlantPhoto, { foreignKey: 'plantId', as: 'photos', onDelete: 'CASCADE' });
 PlantPhoto.belongsTo(Plant, { foreignKey: 'plantId' });
+Plant.belongsTo(Species, { foreignKey: 'speciesId', as: 'species', constraints: false });
 User.hasMany(Plant, { foreignKey: 'createdBy', as: 'plants', onDelete: 'CASCADE' });
 Plant.belongsTo(User, { foreignKey: 'createdBy', as: 'owner', onDelete: 'CASCADE' });

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/list_item_spacing"
+    app:cardBackgroundColor="?attr/colorSurface"
+    app:cardCornerRadius="@dimen/corner_card"
+    app:cardElevation="@dimen/card_elevation">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="@dimen/card_padding">
+
+        <ImageView
+            android:id="@+id/weather_code_icon"
+            android:layout_width="@dimen/icon_size_weather"
+            android:layout_height="@dimen/icon_size_weather"
+            android:contentDescription="@null"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/list_item_spacing"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/weather_date"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.AgroClima.Title" />
+
+            <TextView
+                android:id="@+id/weather_temperature"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_thermostat"
+                android:drawablePadding="@dimen/list_item_spacing"
+                android:gravity="center_vertical"
+                android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+
+            <TextView
+                android:id="@+id/weather_precipitation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_umbrella"
+                android:drawablePadding="@dimen/list_item_spacing"
+                android:gravity="center_vertical"
+                android:textAppearance="@style/TextAppearance.AgroClima.BodySmall" />
+
+            <TextView
+                android:id="@+id/weather_humidity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_humidity_percentage"
+                android:drawablePadding="@dimen/list_item_spacing"
+                android:gravity="center_vertical"
+                android:textAppearance="@style/TextAppearance.AgroClima.BodySmall" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

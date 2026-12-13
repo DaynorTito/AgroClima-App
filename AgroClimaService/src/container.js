@@ -2,14 +2,17 @@ import { env } from './config/env.js';
 import { sequelize } from './config/database.js';
 import { User } from './models/userModel.js';
 import { Plant, PlantPhoto } from './models/plantModel.js';
-import { Crop, CropMember } from './models/cropModel.js';
+import { Species } from './models/speciesModel.js';
+import { Crop, CropMember, CropPhoto } from './models/cropModel.js';
 import { createUserRepository } from './repositories/userRepository.js';
 import { createPlantRepository } from './repositories/plantRepository.js';
+import { createSpeciesRepository } from './repositories/speciesRepository.js';
 import { createCropRepository } from './repositories/cropRepository.js';
 import { createTokenService } from './utils/tokenService.js';
 import { createAuthService } from './services/authService.js';
 import { createUserService } from './services/userService.js';
 import { createPlantService } from './services/plantService.js';
+import { createSpeciesService } from './services/speciesService.js';
 import { createCropService } from './services/cropService.js';
 import { createForecastService } from './services/forecastService.js';
 import { createClimateAlertService } from './services/climateAlertService.js';
@@ -21,14 +24,22 @@ import { createMemoryCache } from './cache/memoryCache.js';
 import { createAuthController } from './controllers/authController.js';
 import { createUserController } from './controllers/userController.js';
 import { createPlantController } from './controllers/plantController.js';
+import { createSpeciesController } from './controllers/speciesController.js';
 import { createCropController } from './controllers/cropController.js';
 import { createAuthenticate } from './middlewares/authenticate.js';
 import { createLoginLimiter } from './middlewares/loginRateLimiter.js';
 
 export const buildContainer = () => {
   const userRepository = createUserRepository({ User });
-  const plantRepository = createPlantRepository({ Plant, PlantPhoto });
-  const cropRepository = createCropRepository({ sequelize, Crop, CropMember, Plant });
+  const speciesRepository = createSpeciesRepository({ Species });
+  const plantRepository = createPlantRepository({ Plant, PlantPhoto, Species });
+  const cropRepository = createCropRepository({
+    sequelize,
+    Crop,
+    CropMember,
+    CropPhoto,
+    Plant,
+  });
   const tokenService = createTokenService(env.jwt);
 
   const { cloudName, apiKey, apiSecret } = env.cloudinary;
@@ -45,10 +56,12 @@ export const buildContainer = () => {
   const climateAlertService = createClimateAlertService({ forecastService });
   const plantService = createPlantService({
     plantRepository,
+    speciesRepository,
     cropAccess: createCropAccessGateway({ cropRepository }),
     photoStorage,
     climateAlertService,
   });
+  const speciesService = createSpeciesService({ speciesRepository });
   const cropService = createCropService({
     cropRepository,
     userRepository,
@@ -64,6 +77,7 @@ export const buildContainer = () => {
     authController: createAuthController({ authService }),
     userController: createUserController({ userService, forecastService }),
     plantController: createPlantController({ plantService }),
+    speciesController: createSpeciesController({ speciesService }),
     cropController: createCropController({ cropService }),
   };
 };

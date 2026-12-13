@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ScrollView
+        android:id="@+id/alert_details_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_horizontal_margin">
+
+            <TextView
+                android:id="@+id/alert_detail_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.AgroClima.Headline" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/alert_detail_severity"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/field_spacing"
+                android:checkable="false"
+                android:textAppearance="@style/TextAppearance.AgroClima.Label" />
+
+            <TextView
+                android:id="@+id/alert_detail_crop"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/field_spacing"
+                android:drawableStart="@drawable/ic_grass"
+                android:drawablePadding="@dimen/list_item_spacing"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/minimum_touch_target"
+                android:textAppearance="@style/TextAppearance.AgroClima.Title" />
+
+            <TextView
+                android:id="@+id/alert_detail_plant"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/list_item_spacing"
+                android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+
+            <TextView
+                android:id="@+id/alert_detail_date"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/list_item_spacing"
+                android:textAppearance="@style/TextAppearance.AgroClima.BodySmall" />
+
+            <TextView
+                android:id="@+id/alert_detail_message"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/field_spacing"
+                android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+
+            <TextView
+                android:id="@+id/alert_detail_detected"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/field_spacing"
+                android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+
+            <TextView
+                android:id="@+id/alert_detail_created"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/field_spacing"
+                android:textAppearance="@style/TextAppearance.AgroClima.BodySmall" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/alert_go_to_crop"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height"
+                android:layout_marginTop="@dimen/section_spacing"
+                android:text="@string/alert_go_to_crop" />
+        </LinearLayout>
+    </ScrollView>
+
+    <ProgressBar
+        android:id="@+id/alert_details_progress"
+        android:layout_width="@dimen/icon_size_weather"
+        android:layout_height="@dimen/icon_size_weather"
+        android:layout_gravity="center"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/alert_details_error"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/section_spacing"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/error_generic"
+            android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/alert_details_retry"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/button_height"
+            android:layout_marginTop="@dimen/field_spacing"
+            android:text="@string/common_retry" />
+    </LinearLayout>
+</FrameLayout>

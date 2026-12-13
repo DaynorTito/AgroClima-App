@@ -6,14 +6,14 @@ Implement S09-S11 with the existing XML, ViewBinding, Fragment, Navigation, manu
 
 The existing `CropEntity`/`crops` table belongs to the legacy course data path and has required fields that do not match the remote crop-summary contract. Preserve it and add a separate `CropCacheEntity` table rather than silently mixing remote data with legacy rows. Add a non-destructive Room migration and document this brownfield deviation in `docs/architecture/baseline-audit.md`.
 
-BD-01 and BD-05 are Accepted but not verified in the backend. BD-06/photo UI is optional through spec 006 and is excluded from this implementation; hide photo controls.
+BD-01 and BD-05 are Accepted but not verified in the backend. The reusable photo components from spec 006 are integrated into crop forms and details; new-crop photo selection must remain available.
 
 ## Implementation sequence
 
 1. Add crop summary/detail and draft domain models, endpoint DTOs, API methods, repository interface/implementation and Room cache/draft tables.
 2. Implement cache observation, filtered/sorted queries, pagination, default-query pruning, drafts and delete cleanup.
 3. Implement S09 list/search/filter/sort/paging, online refresh and cached/empty/error states.
-4. Implement S10/S11 forms, location picker result handling, draft prompts, create/update/delete requests and navigation results.
+4. Implement S10/S11 forms, location picker result handling, draft prompts, create/update/delete requests, spec 006 photo staging and navigation results.
 5. Map every AC to automated or manual evidence; record backend and downstream S12 integration as pending until their owners are implemented.
 
 ## Validation strategy

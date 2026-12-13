@@ -19,6 +19,13 @@ import com.example.agroclima.databinding.FragmentCropFormBinding
 import com.example.agroclima.domain.location.LocationPickerMode
 import com.example.agroclima.domain.location.PickedLocation
 import com.example.agroclima.ui.common.appSavedStateViewModelFactory
+import com.example.agroclima.ui.photos.PhotoPickerController
+import com.example.agroclima.ui.photos.PhotoPickerItem
+import com.example.agroclima.ui.photos.PhotoPickerKind
+import com.example.agroclima.data.media.PhotoPreparationError
+import com.example.agroclima.domain.model.PhotoLimits
+import com.example.agroclima.domain.model.PendingUploadStatus
+import com.example.agroclima.domain.model.PendingUpload
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputLayout
@@ -27,6 +34,7 @@ import kotlinx.coroutines.launch
 class CropFormFragment : Fragment(R.layout.fragment_crop_form) {
     private var _binding: FragmentCropFormBinding? = null
     private val binding get() = requireNotNull(_binding)
+    private var lastFailedUploadIds = emptySet<String>()
     private var renderingState = false
     private val viewModel: CropFormViewModel by viewModels {
         appSavedStateViewModelFactory { container, savedState ->
@@ -34,7 +42,9 @@ class CropFormFragment : Fragment(R.layout.fragment_crop_form) {
                 savedState,
                 container.cropRepository,
                 container.userRepository,
-                container.deviceLocationProvider
+                container.deviceLocationProvider,
+                container.forecastRepository,
+                container.photoRepository
             )
         }
     }
@@ -47,6 +57,13 @@ class CropFormFragment : Fragment(R.layout.fragment_crop_form) {
             Snackbar.make(binding.root, R.string.crop_location_permission_denied, Snackbar.LENGTH_LONG)
                 .show()
         }
+    }
+    private var photoPickerController: PhotoPickerController? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        photoPickerController =
+            PhotoPickerController(this, viewModel::addPhotos, ::showPhotoPreparationError)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -82,6 +99,15 @@ class CropFormFragment : Fragment(R.layout.fragment_crop_form) {
     private fun setupActions() = with(binding) {
         cropSaveButton.setOnClickListener { viewModel.save() }
         cropSaveDraftButton.setOnClickListener { viewModel.saveDraft() }
+        cropPhotoPickerRow.onAddPhoto = {
+            val state = viewModel.state.value
+            photoPickerController?.showSourceDialog(
+                PhotoLimits.MAX_PER_OWNER -
+                    (state.photos.size + state.pendingUploads.size + state.selectedPhotoPaths.size)
+            )
+        }
+        cropPhotoPickerRow.onRemovePhoto = ::removePhoto
+        cropPhotoPickerRow.onRetryUploads = viewModel::retryPhotoUploads
         cropChooseOnMap.setOnClickListener { openLocationPicker() }
         cropMapPreview.render(null, editable = true, onEditLocation = ::openLocationPicker)
         cropUseCurrentLocation.setOnClickListener {
@@ -142,6 +168,36 @@ class CropFormFragment : Fragment(R.layout.fragment_crop_form) {
         cropFormProgress.visibility =
             if (state.isLoading || state.isSaving || state.isSavingDraft) View.VISIBLE
             else View.GONE
+        showUploadFailure(state.pendingUploads)
+        val photoItems = buildList {
+            state.photos.forEach { photo ->
+                add(PhotoPickerItem(photo.id, photo.url, false, PhotoPickerKind.REMOTE))
+            }
+            state.pendingUploads.forEach { upload ->
+                add(
+                    PhotoPickerItem(
+                        upload.id,
+                        upload.filePath,
+                        true,
+                        PhotoPickerKind.PENDING,
+                        upload.status == PendingUploadStatus.FAILED
+                    )
+                )
+            }
+            state.selectedPhotoPaths.forEach { path ->
+                add(PhotoPickerItem(path, path, true, PhotoPickerKind.SELECTED))
+            }
+        }
+        cropPhotoPickerRow.placeholderResource = R.drawable.ic_crops_outline
+        cropPhotoPickerRow.visibility = if (state.draftId != null) View.GONE else View.VISIBLE
+        cropPhotoPickerRow.render(
+            photoItems,
+            canAdd = state.isOwner && !state.isLoading && state.draftId == null &&
+                photoItems.size < PhotoLimits.MAX_PER_OWNER,
+            hasFailedUploads = state.pendingUploads.any {
+                it.status == PendingUploadStatus.FAILED
+            }
+        )
         requireActivity().findViewById<com.google.android.material.appbar.MaterialToolbar>(
             R.id.toolbar
         ).title = getString(if (state.isEditing) R.string.crop_edit_title else R.string.crop_new_title)
@@ -192,7 +248,50 @@ class CropFormFragment : Fragment(R.layout.fragment_crop_form) {
             CropFormViewModel.CropFormEvent.NotFound -> showBlockedError(R.string.crop_details_error_not_found)
             CropFormViewModel.CropFormEvent.GenericFailure ->
                 Snackbar.make(binding.root, R.string.error_generic, Snackbar.LENGTH_LONG).show()
+            CropFormViewModel.CropFormEvent.PhotoLimitReached ->
+                Snackbar.make(binding.root, R.string.photo_error_limit, Snackbar.LENGTH_LONG).show()
+            CropFormViewModel.CropFormEvent.PhotoDeleted ->
+                Snackbar.make(binding.root, R.string.photo_deleted, Snackbar.LENGTH_LONG).show()
+            CropFormViewModel.CropFormEvent.PhotoOperationFailed ->
+                Snackbar.make(binding.root, R.string.error_generic, Snackbar.LENGTH_LONG).show()
         }
+    }
+
+    private fun removePhoto(item: PhotoPickerItem) {
+        when (item.kind) {
+            PhotoPickerKind.REMOTE -> MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.photo_dialog_delete_title)
+                .setMessage(R.string.photo_dialog_delete_body)
+                .setNegativeButton(R.string.common_cancel, null)
+                .setPositiveButton(R.string.common_delete) { _, _ ->
+                    viewModel.deleteUploadedPhoto(item.id)
+                }
+                .show()
+            PhotoPickerKind.PENDING -> viewModel.removePendingPhoto(item.id)
+            PhotoPickerKind.SELECTED -> viewModel.removeSelectedPhoto(item.image)
+        }
+    }
+
+    private fun showUploadFailure(uploads: List<PendingUpload>) {
+        val failedIds = uploads.filter { it.status == PendingUploadStatus.FAILED }
+            .mapTo(mutableSetOf()) { it.id }
+        if (failedIds.any { it !in lastFailedUploadIds }) {
+            Snackbar.make(binding.root, R.string.photo_upload_failed, Snackbar.LENGTH_INDEFINITE)
+                .setAction(R.string.common_retry) { viewModel.retryPhotoUploads() }
+                .show()
+        }
+        lastFailedUploadIds = failedIds
+    }
+
+    private fun showPhotoPreparationError(error: PhotoPreparationError?) {
+        val message = when (error) {
+            PhotoPreparationError.UNSUPPORTED_TYPE -> R.string.photo_error_type
+            PhotoPreparationError.INVALID_IMAGE -> R.string.photo_error_invalid
+            PhotoPreparationError.TOO_LARGE -> R.string.photo_error_too_large
+            PhotoPreparationError.LIMIT_REACHED -> R.string.photo_error_limit
+            null -> R.string.photo_error_prepare
+        }
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
     }
 
     private fun openLocationPicker() {

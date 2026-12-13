@@ -23,7 +23,10 @@ export const errorHandler = (error, req, res, next) => {
     });
   }
 
-  console.error(`Unhandled error: ${error.stack ?? error.message}`);
+  const databaseErrorCode = error.original?.code ?? error.parent?.code;
+  console.error(
+    `Unhandled error${databaseErrorCode ? ` (${databaseErrorCode})` : ''}: ${error.stack ?? error.message}`,
+  );
   return res.status(500).json({
     message: 'Internal server error',
     error: { code: 'INTERNAL_ERROR' },

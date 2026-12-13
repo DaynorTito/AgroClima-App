@@ -31,6 +31,12 @@ class CareSectionView @JvmOverloads constructor(
 
     var onSearchSpeciesClick: (() -> Unit)? = null
     var onRetryClick: (() -> Unit)? = null
+    private var canLinkSpecies = true
+
+    fun setCanLinkSpecies(value: Boolean) {
+        canLinkSpecies = value
+        binding.careSearchSpecies.visibility = if (value) View.VISIBLE else View.GONE
+    }
 
     fun render(state: PlantCareViewModel.PlantCareUiState) {
         binding.careProgress.visibility =
@@ -39,6 +45,12 @@ class CareSectionView @JvmOverloads constructor(
             if (state is PlantCareViewModel.PlantCareUiState.Content) View.VISIBLE else View.GONE
         binding.careNoSpeciesGroup.visibility =
             if (state is PlantCareViewModel.PlantCareUiState.NoSpecies) View.VISIBLE else View.GONE
+        binding.careSearchSpecies.visibility =
+            if (canLinkSpecies && state is PlantCareViewModel.PlantCareUiState.NoSpecies) {
+                View.VISIBLE
+            } else {
+                View.GONE
+            }
         binding.careNoData.visibility =
             if (state is PlantCareViewModel.PlantCareUiState.NoCareData) View.VISIBLE else View.GONE
         binding.careError.visibility =

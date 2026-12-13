@@ -4,6 +4,7 @@ import com.example.agroclima.core.result.AppResult
 import com.example.agroclima.core.result.safeApiCall
 import com.example.agroclima.data.local.db.dao.CropCacheDao
 import com.example.agroclima.data.local.db.dao.CropDraftDao
+import com.example.agroclima.data.local.db.dao.PlantCacheDao
 import com.example.agroclima.data.local.PlantDao
 import com.example.agroclima.data.local.db.entity.CropDraftEntity
 import com.example.agroclima.data.mapper.toDomain
@@ -34,7 +35,8 @@ class CropRepositoryImpl(
     private val cropCacheDao: CropCacheDao,
     private val cropDraftDao: CropDraftDao,
     private val plantDao: PlantDao,
-    private val currentTimeMillis: () -> Long = System::currentTimeMillis
+    private val currentTimeMillis: () -> Long = System::currentTimeMillis,
+    private val plantCacheDao: PlantCacheDao? = null
 ) : CropRepository {
     private val pageLock = Mutex()
     private val loadedPages = mutableMapOf<String, MutableMap<Int, List<String>>>()
@@ -155,6 +157,7 @@ class CropRepositoryImpl(
         api.deleteCrop(id, deletePlants = true)
         cropCacheDao.deleteById(id)
         plantDao.deleteByCropId(id)
+        plantCacheDao?.deleteByCropId(id)
     }
 
     override suspend fun saveDraft(draft: CropDraft): AppResult<Unit> = safeApiCall {

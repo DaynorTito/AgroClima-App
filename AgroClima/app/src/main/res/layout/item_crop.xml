@@ -17,13 +17,14 @@
         android:orientation="horizontal"
         android:padding="@dimen/card_padding">
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/crop_thumbnail"
             android:layout_width="@dimen/photo_list_thumbnail_size"
             android:layout_height="@dimen/photo_list_thumbnail_size"
-            android:background="@color/primary_container"
+            android:background="?attr/colorSurfaceVariant"
             android:contentDescription="@string/crop_placeholder_description"
-            android:scaleType="centerCrop" />
+            android:scaleType="centerCrop"
+            app:shapeAppearance="@style/ShapeAppearance.AgroClima.PhotoThumbnail" />
 
         <LinearLayout
             android:layout_width="0dp"

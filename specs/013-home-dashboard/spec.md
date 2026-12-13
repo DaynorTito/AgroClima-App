@@ -36,7 +36,7 @@ Out: any new endpoint or repository logic (owned by 003, 007, 011, 012).
 |----|-------------|
 | FR-013-01 | Toolbar (root tab, no back arrow): logo and "AgroClima". Content scrolls; the screen supports pull to refresh. |
 | FR-013-02 | Location line: `location_on` icon and `{city}, {country}`; when either is missing use the available part; when both are missing use the coordinates with 2 decimals; when no profile is cached the line is hidden. |
-| FR-013-03 | **Today card**: weather icon (when available), the main temperature in the Temperature style (48sp) showing today's `tempMax`, a caption "Low {tempMin}" and the details row (precipitation, humidity). Missing values show an en dash. Decision D-34: the UI Spec does not say which value is "the" temperature; `tempMax` is used until the owner decides otherwise. |
+| FR-013-03 | **Today card**: weather icon (when available), the main temperature in the Temperature style (48sp) labeled "High" and showing today's `tempMax`, a caption "Low: {tempMin} °C", and the details row with visible "Precipitation" and "Humidity" labels. Missing values show an en dash. Decision D-34: the UI Spec does not say which value is "the" temperature; `tempMax` is used until the owner decides otherwise. |
 | FR-013-04 | **Next days**: section title "Next days", the Day/Week segmented control (default Week) and the rows from `WeatherBlock`. Day shows only today's row; Week shows days 2 to 7 below the Today card (up to 6 rows). Attribution and `Updated {HH:mm}` below the section. |
 | FR-013-05 | **Alerts section**: title "Alerts" with the text button "See all" (switches to the Alerts tab) and up to 3 unseen alerts (severity icon, title, `{severity} - {crop name}`); tapping a row opens S18. Empty: "No alerts. Your crops look fine." |
 | FR-013-06 | **My crops section**: title "My crops" with "See all" (switches to the Crops tab) and up to 3 rows (health icon, crop name, health label); tapping opens S12. Empty: "You have no crops yet" with the button "Create your first crop" opening S10. |
@@ -47,7 +47,7 @@ Out: any new endpoint or repository logic (owned by 003, 007, 011, 012).
 
 ## 5. Strings (English)
 
-`home_next_days` "Next days"; `home_alerts_title` "Alerts"; `home_crops_title` "My crops"; `home_see_all` "See all"; `home_today_low` "Low %1$s"; `home_alerts_row_meta` "%1$s - %2$s"; reuse `alerts_empty`, `crops_empty`, `crops_empty_action`, weather strings.
+`home_next_days` "Next days"; `home_alerts_title` "Alerts"; `home_crops_title` "My crops"; `home_see_all` "See all"; `home_today_low` "Low: %1$s °C"; `home_temperature` "High: %1$s °C"; `home_alerts_row_meta` "%1$s - %2$s"; reuse `alerts_empty`, `crops_empty`, `crops_empty_action`, weather strings.
 
 ## 6. Acceptance criteria
 

@@ -33,7 +33,7 @@ Navigation arguments: `cropId` (required), `initialTab` (PLANTS default, FORECAS
 | ID | Requirement |
 |----|-------------|
 | FR-008-01 | Toolbar: back arrow, title = crop name, overflow `more_vert`. The overflow (Edit crop, Delete crop) is shown only when `role` is Owner. |
-| FR-008-02 | Header, top to bottom: photo carousel 200dp full width with page dots and the crop placeholder when empty (006 component; a static placeholder when 006 is not implemented); health chip; role caption "Owner" or "Member"; location line `location_on` + `{lat}, {lng}` with 2 decimals; description (hidden when empty); summary `{n} plants - {activeAlerts} active alerts` where n = `plants.size`; read-only map preview 160dp; tab layout. |
+| FR-008-02 | Header, top to bottom: photo carousel 200dp full width with page dots; uploaded photos are followed by local pending uploads until the server confirms them, and the crop placeholder appears only when neither list has photos; health chip; role caption "Owner" or "Member"; location line `location_on` + `{lat}, {lng}` with 2 decimals; description (hidden when empty); summary `{n} plants - {activeAlerts} active alerts` where n = `plants.size`; read-only map preview 160dp; tab layout. |
 | FR-008-03 | Tabs: Plants (default), Forecast, Advice, in a `ViewPager2`. Each tab hosts a fragment owned by 010, 011 and 012. Until those exist, placeholder fragments are used. All tabs share one `CropDetailsViewModel` (crop id, role, coordinates). |
 | FR-008-04 | Data: shown from Room first, refreshed from the network on entry and on pull to refresh. Pull to refresh also asks the active tab to refresh. `Updated {time}` follows 002. |
 | FR-008-05 | Delete crop: dialog D-DELETE-CROP ("Delete crop?" / "This crop and all of its plants will be permanently deleted." with Cancel and Delete in the error color). Delete calls `CropRepository.deleteCrop`, navigates back to S09 and shows the snackbar "Crop deleted". |
@@ -51,7 +51,7 @@ Navigation arguments: `cropId` (required), `initialTab` (PLANTS default, FORECAS
 | ID | Criterion | Verification |
 |----|-----------|--------------|
 | AC-008-01 | Owner sees Edit and Delete in the overflow; Member sees no overflow. | Unit plus manual |
-| AC-008-02 | Header shows every element of FR-008-02, hides the description when empty, formats coordinates with 2 decimals, and shows the placeholder without photos. | Unit plus manual |
+| AC-008-02 | Header shows every element of FR-008-02, displays pending photos in the carousel until uploaded, hides the description when empty, formats coordinates with 2 decimals, and shows the placeholder only when there are no uploaded or pending photos. | Unit plus manual |
 | AC-008-03 | The summary line uses `plants.size` and `activeAlerts` exactly. | Unit |
 | AC-008-04 | Tabs appear in the order Plants, Forecast, Advice; `initialTab` selects the first tab; the selection survives rotation. | Unit plus manual |
 | AC-008-05 | Cached data appears immediately; refresh failure keeps it with the snackbar; no cache shows the error state. | Unit |

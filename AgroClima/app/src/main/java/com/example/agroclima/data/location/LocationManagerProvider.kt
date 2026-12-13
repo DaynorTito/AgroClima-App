@@ -15,6 +15,8 @@ import com.example.agroclima.domain.location.PickedLocation
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 class LocationManagerProvider(
     context: Context,
@@ -30,21 +32,22 @@ class LocationManagerProvider(
             appContext,
             Manifest.permission.ACCESS_FINE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
-        val provider = if (isFineLocationGranted) {
+        val isCoarseLocationGranted = ContextCompat.checkSelfPermission(
+            appContext,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val providers = selectEnabledLocationProviders(
+            isFineLocationGranted,
+            isCoarseLocationGranted,
             locationManager.getProviders(true)
-                .firstOrNull { it == LocationManager.GPS_PROVIDER }
-                ?: locationManager.getProviders(true)
-                    .firstOrNull { it == LocationManager.NETWORK_PROVIDER }
-        } else {
-            locationManager.getProviders(true)
-                .firstOrNull { it == LocationManager.NETWORK_PROVIDER }
-        } ?: return null
+        )
+        if (providers.isEmpty()) return null
 
         val location = withTimeoutOrNull(LOCATION_TIMEOUT_MILLIS) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                requestCurrentLocation(provider)
+                requestCurrentLocation(providers)
             } else {
-                requestSingleUpdate(provider)
+                requestSingleUpdate(providers)
             }
         }
         return location?.let {
@@ -58,47 +61,90 @@ class LocationManagerProvider(
     }
 
     @SuppressLint("MissingPermission")
-    private suspend fun requestCurrentLocation(provider: String): Location? =
+    private suspend fun requestCurrentLocation(providers: List<String>): Location? =
         suspendCancellableCoroutine { continuation ->
-            val cancellationSignal = android.os.CancellationSignal()
-            continuation.invokeOnCancellation { cancellationSignal.cancel() }
-            locationManager.getCurrentLocation(
-                provider,
-                cancellationSignal,
-                appContext.mainExecutor
-            ) { location ->
-                if (continuation.isActive) continuation.resume(location)
+            val cancellationSignals = providers.map { android.os.CancellationSignal() }
+            val pendingCallbacks = AtomicInteger(providers.size)
+            val completed = AtomicBoolean(false)
+            continuation.invokeOnCancellation {
+                cancellationSignals.forEach(android.os.CancellationSignal::cancel)
+            }
+            providers.forEachIndexed { index, provider ->
+                locationManager.getCurrentLocation(
+                    provider,
+                    cancellationSignals[index],
+                    appContext.mainExecutor
+                ) { location ->
+                    if (location != null) {
+                        if (continuation.isActive && completed.compareAndSet(false, true)) {
+                            continuation.resume(location)
+                            cancellationSignals.forEach(android.os.CancellationSignal::cancel)
+                        }
+                    } else if (pendingCallbacks.decrementAndGet() == 0 &&
+                        continuation.isActive &&
+                        completed.compareAndSet(false, true)
+                    ) {
+                        continuation.resume(null)
+                    }
+                }
             }
         }
 
     @SuppressLint("MissingPermission")
-    private suspend fun requestSingleUpdate(provider: String): Location? =
+    private suspend fun requestSingleUpdate(providers: List<String>): Location? =
         suspendCancellableCoroutine { continuation ->
-            val listener = object : LocationListener {
-                override fun onLocationChanged(location: Location) {
-                    locationManager.removeUpdates(this)
-                    if (continuation.isActive) continuation.resume(location)
+            val listeners = mutableListOf<LocationListener>()
+            val completed = AtomicBoolean(false)
+            fun finish(location: Location) {
+                if (continuation.isActive && completed.compareAndSet(false, true)) {
+                    listeners.forEach(locationManager::removeUpdates)
+                    continuation.resume(location)
                 }
+            }
 
-                @Deprecated("Required by LocationListener on legacy Android versions.")
-                override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
+            providers.forEach { provider ->
+                val listener = object : LocationListener {
+                    override fun onLocationChanged(location: Location) = finish(location)
 
-                override fun onProviderEnabled(provider: String) = Unit
-                override fun onProviderDisabled(provider: String) = Unit
+                    @Deprecated("Required by LocationListener on legacy Android versions.")
+                    override fun onStatusChanged(
+                        provider: String?,
+                        status: Int,
+                        extras: Bundle?
+                    ) = Unit
+
+                    override fun onProviderEnabled(provider: String) = Unit
+                    override fun onProviderDisabled(provider: String) = Unit
+                }
+                listeners += listener
+                locationManager.requestLocationUpdates(
+                    provider,
+                    0L,
+                    0f,
+                    listener,
+                    Looper.getMainLooper()
+                )
             }
             continuation.invokeOnCancellation {
-                locationManager.removeUpdates(listener)
+                listeners.forEach(locationManager::removeUpdates)
             }
-            locationManager.requestLocationUpdates(
-                provider,
-                0L,
-                0f,
-                listener,
-                Looper.getMainLooper()
-            )
         }
 
     private companion object {
         const val LOCATION_TIMEOUT_MILLIS = 10_000L
     }
+}
+
+internal fun selectEnabledLocationProviders(
+    isFineLocationGranted: Boolean,
+    isCoarseLocationGranted: Boolean,
+    enabledProviders: List<String>
+): List<String> {
+    if (!isFineLocationGranted && !isCoarseLocationGranted) return emptyList()
+    val priority = if (isFineLocationGranted) {
+        listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+    } else {
+        listOf(LocationManager.NETWORK_PROVIDER)
+    }
+    return priority.filter(enabledProviders::contains)
 }

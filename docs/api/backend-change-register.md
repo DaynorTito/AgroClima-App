@@ -23,6 +23,7 @@ Every contract change must also update the Swagger spec (`src/docs/swaggerSpec.j
 | BD-10 | `weatherCode` in forecast days | MODIFY | P2 | Proposed | 011 |
 | BD-11 | Device registration, scheduled alert push | NEW | P2 | Accepted (Firebase pending) | 016 |
 | BD-12 | Password recovery | NEW | P2 | Accepted (email provider pending) | 017 |
+| BD-13 | Plant thumbnail in crop plant lists | MODIFY | P1 | Accepted | 010 |
 
 ---
 
@@ -83,10 +84,19 @@ Data source decision (see analysis): own `species` table seeded from FAO ECOCROP
 - Seeding rule: numeric requirement fields are filled ONLY from verified source data. Anything not verified stays `null`. Nothing is invented or estimated. Humidity and daily precipitation have no ECOCROP equivalent (ECOCROP gives annual precipitation) and stay `null` unless a cited source is added. The temperature mapping rule (use survival limits rather than optimum limits for alert thresholds) is decided after the dataset columns are inspected and written in the spec 009 plan.
 - `GET /species/search?q=&page=&limit=`: Bearer required; `q` 2-100 characters; matches common name, aliases and scientific name (case and accent insensitive); `limit` 1-100, default 20. `200` -> `{ message, error: null, species: [{ id, commonName, scientificName, category }], pagination }`. `400 VALIDATION_ERROR` for an invalid query.
 - Open: seed values are loaded by the team from ECOCROP (`OI-10`).
+- Runtime database note: after Sequelize synchronization, startup checks that `plants.species_id` and `species.id` share `utf8mb4_unicode_ci`, changing only mismatched columns. This prevents MySQL association queries from failing when `AUTO_MIGRATE=false`; the local plant-to-species count join succeeds after alignment.
+
+## BD-13 Plant thumbnail in crop plant lists
+
+- Extend `GET /crops/{cropId}/plants` with `thumbnailUrl: string | null`.
+- The URL is the earliest uploaded photo for that plant, ordered by `uploadedAt` then photo ID. Return `null` when the plant has no photos.
+- Keep `GET /plants` unchanged. The crop plant list uses the thumbnail for its 56dp row image; plant details continue to use the complete `photos` array.
+- Update Swagger and the API guide with the field.
 
 ## BD-08 Plant care and requirement auto-fill
 
 - Linking: when `speciesId` is sent in `POST /crops/{cropId}/plants` (per item) or `PATCH /plants/{plantId}`, the backend validates that it exists in `species`; unknown -> `400 VALIDATION_ERROR` with detail `speciesId`. It then copies the species' non-null `temperature*`, `humidity*` and `precipitation*` limits into the plant's `environmentRequirements` and records that they came from the species.
+- `GET /plants/{plantId}` and `GET /crops/{cropId}/plants` include `species: { id, commonName, scientificName } | null` when linked, so S15 can show the linked names after a cold start. `speciesId` remains available for PATCH requests and cache identity.
 - Unlinking (`speciesId: null`): clears `environmentRequirements` only if they came from the species.
 - Existing plants with a `speciesId` that is not in the catalog: set to `null` by a one-time migration (risk R-6; confirm there is no real data first).
 - `GET /plants/{plantId}/care`: Bearer and read access. `200` -> `{ message, error: null, care: { temperatureMinC, temperatureMaxC, humidityMinPercent, humidityMaxPercent, wateringIntervalDays, sunlight, notes, source, sourceRef } }`, each nullable except `source`. Errors: `422 SPECIES_NOT_LINKED`, `404 PLANT_CARE_NOT_FOUND`, plus 401, 403, 404 for the plant.

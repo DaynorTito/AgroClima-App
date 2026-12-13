@@ -1,6 +1,6 @@
 # AgroClima Service
 
-REST API for AgroClima. This release contains the Users module: registration, authentication, profile, password, location, weather forecast and alert preferences.
+REST API for AgroClima, including user, crop, plant, species catalog and weather features.
 
 ## Requirements
 
@@ -49,7 +49,9 @@ npm run migrate
 npm run migrate:undo
 ```
 
-Set `AUTO_MIGRATE=true` to run pending migrations on startup. Set `AUTO_SYNC=false` to disable model synchronization, or `AUTO_SYNC_ALTER=false` to create missing tables without changing existing columns. `AUTO_SYNC_ALTER=true` is enabled by default so model changes to columns and relationships are applied automatically; back up production data before enabling schema alterations.
+Set `AUTO_MIGRATE=true` to run pending migrations on startup. Set `AUTO_SYNC=false` to disable model synchronization, or `AUTO_SYNC_ALTER=false` to create missing tables without changing existing columns. `AUTO_SYNC_ALTER=true` is enabled by default; back up production data before enabling schema alterations. A species migration stops without changing unknown legacy species IDs; review them before setting `CONFIRM_ORPHAN_SPECIES_ID_CLEANUP=true`.
+
+After model synchronization, startup also checks and aligns `plants.species_id` with `species.id`. This is required for plant-to-species joins, including when `AUTO_MIGRATE=false`.
 
 ```bash
 npm run dev
@@ -74,6 +76,7 @@ The OpenAPI JSON document is available at `http://localhost:3000/api-docs.json`.
 | GET | /users/me/alert-preferences | Yes | Get notification preferences |
 | PUT | /users/me/alert-preferences | Yes | Update notification preferences |
 | DELETE | /users/me | Yes | Delete my account |
+| GET | /species/search | Yes | Search species by common name, alias or scientific name |
 
 Forecast endpoints accept `?days=1` through `?days=16`. The existing `?range=day` and `?range=week` forms remain supported; send only one of `days` or `range`.
 
@@ -82,24 +85,24 @@ Forecast endpoints accept `?days=1` through `?days=16`. The existing `?range=day
 
 ## Database schema and migrations
 
-The Sequelize models are the default source of truth for the database schema. On startup, `sequelize.sync({ alter: true })` maps model column types, sizes, and declared relationships into MySQL. Migrations under `src/database/migrations/` remain available but are not run automatically unless `AUTO_MIGRATE=true` is set. To apply or revert them manually:
+The Sequelize models create and synchronize the database schema on startup by default. Migrations under `src/database/migrations/` apply data and schema fixes that `sequelize.sync({ alter: true })` does not cover, such as normalizing collations across related columns. Run pending migrations after updating the service; they are not automatic unless `AUTO_MIGRATE=true` is set:
 
 ```bash
 npm run migrate
 npm run migrate:undo
 ```
 
-## Plant photos (optional)
+## Crop and plant photos (optional)
 
-Photos are optional: a plant never requires them. To enable uploads, create a Cloudinary account and set these variables in `.env`:
+Photos are optional. To enable crop and plant photo uploads, create a Cloudinary account, copy `.env.example` to `.env`, and replace the Cloudinary placeholders with values from the account dashboard:
 
 ```
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 ```
 
-Without them, the photo endpoints respond `503 PHOTO_STORAGE_NOT_CONFIGURED` and everything else keeps working. Limits: JPEG or PNG, 5 MB per file, 5 files per request, 20 photos per plant.
+Restart the service after setting them. Without all three values, startup warns that uploads will fail and the photo endpoints respond `503 PHOTO_STORAGE_NOT_CONFIGURED`; other endpoints remain available. Never commit the real `.env` or share these credentials. Limits: JPEG or PNG, 5 MB per file, 5 files per request, 20 photos per crop or plant.
 
 ## Plant endpoints
 
@@ -113,8 +116,13 @@ Without them, the photo endpoints respond `503 PHOTO_STORAGE_NOT_CONFIGURED` and
 | POST | /plants/{plantId}/photos | Yes | Upload photos (multipart, field `photos`) |
 | DELETE | /plants/{plantId}/photos/{photoId} | Yes | Delete a photo |
 | GET | /plants/{plantId}/alerts | Yes | Evaluate forecast against this plant's configured environmental limits |
+| GET | /plants/{plantId}/care | Yes | Get care fields for the linked catalog species |
 
-Environmental limits are optional and can be set on plant creation or update. For example:
+When a species is linked, its verified non-null environmental limits are copied to the plant and remain authoritative. Unlinking the species removes only those species-derived limits. Unlinked plants may retain existing manually configured environmental limits. The initial catalog data is attributed to FAO ECOCROP under CC BY 4.0; unverifiable numeric values remain null.
+
+The initial catalog migration safely checks for legacy plant species IDs that are not in the catalog. If any are found, the migration stops without changing them. Review the records and set `CONFIRM_ORPHAN_SPECIES_ID_CLEANUP=true` only when authorized to null those unknown IDs, then rerun the migration.
+
+Environmental limits use these fields:
 
 ```json
 {
@@ -130,6 +138,8 @@ Environmental limits are optional and can be set on plant creation or update. Fo
 ```
 
 The supported limits are `temperatureMinC`, `temperatureMaxC`, `humidityMinPercent`, `humidityMaxPercent`, `precipitationMinMm` and `precipitationMaxMm`. Alerts are calculated from the latest Open-Meteo forecast when requested; plants without configured limits produce no alerts. `GET /crops/{cropId}/alerts` evaluates all plants in a crop. These are forecast warnings, not official severe-weather alerts or irrigation recommendations.
+
+Re-run the idempotent species catalog seed after applying migrations with `npm run seed:species`.
 
 ```bash
 curl -X POST http://localhost:3000/api/v1/plants \

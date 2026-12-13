@@ -18,6 +18,7 @@ import {
   toCropWithPlantIds,
   toCropPlant,
 } from '../presenters/cropPresenter.js';
+import { toCropPlantCreated, toPhoto } from '../presenters/plantPresenter.js';
 
 const cropIdOf = (req) => validateUuidParam(req.params.cropId, 'cropId');
 
@@ -78,6 +79,28 @@ export const createCropController = ({ cropService }) => ({
     res.status(204).send();
   },
 
+  uploadPhotos: async (req, res) => {
+    const photos = await cropService.uploadPhotos(
+      req.user.id,
+      cropIdOf(req),
+      req.files,
+    );
+    res.status(201).json({
+      message: 'Photos uploaded successfully',
+      error: null,
+      photos: photos.map(toPhoto),
+    });
+  },
+
+  deletePhoto: async (req, res) => {
+    await cropService.deletePhoto(
+      req.user.id,
+      cropIdOf(req),
+      validateUuidParam(req.params.photoId, 'photoId'),
+    );
+    res.status(204).send();
+  },
+
   addPlants: async (req, res) => {
     const result = await cropService.addPlants(
       req.user.id,
@@ -88,6 +111,7 @@ export const createCropController = ({ cropService }) => ({
       message: 'Plants added successfully',
       error: null,
       crop: toCropWithPlantIds(result),
+      plants: result.plants.map(toCropPlantCreated),
     });
   },
 

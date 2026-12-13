@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { AppError } from '../errors/AppError.js';
 
+const MAX_PHOTOS_PER_CROP = 20;
+
 export const createCropService = ({
   cropRepository,
   userRepository,
@@ -41,13 +43,13 @@ export const createCropService = ({
     return crop;
   };
 
-  const buildDetail = async (userId, cropId) => {
+  const buildDetail = async (userId, cropId, role) => {
     const crop = await cropRepository.findDetail(cropId);
     if (!crop) {
       throw new AppError(404, 'NOT_FOUND', 'Crop not found');
     }
     const activeAlerts = await alertGateway.countActive({ cropId, userId });
-    return { crop, activeAlerts };
+    return { crop, activeAlerts, role };
   };
 
   return {
@@ -60,14 +62,14 @@ export const createCropService = ({
     },
 
     async get(userId, cropId) {
-      await getReadable(userId, cropId);
-      return buildDetail(userId, cropId);
+      const { role } = await getReadable(userId, cropId);
+      return buildDetail(userId, cropId, role);
     },
 
     async update(userId, cropId, fields) {
       await getOwned(userId, cropId);
       await cropRepository.update(cropId, fields);
-      return buildDetail(userId, cropId);
+      return buildDetail(userId, cropId, 'owner');
     },
 
     async changeLocation(userId, cropId, { locationLatitude, locationLongitude }) {
@@ -79,15 +81,59 @@ export const createCropService = ({
 
     async remove(userId, cropId, { deletePlants }) {
       await getOwned(userId, cropId);
-      const photos = deletePlants ? await plantService.listPhotosOfCrop(cropId) : [];
+      const cropPhotos = await cropRepository.listPhotos(cropId);
+      const plantPhotos = deletePlants ? await plantService.listPhotosOfCrop(cropId) : [];
       await cropRepository.deleteById(cropId, { deletePlants });
-      await plantService.discardPhotos(photos);
+      await plantService.discardPhotos([...cropPhotos, ...plantPhotos]);
+    },
+
+    async uploadPhotos(userId, cropId, files) {
+      await getOwned(userId, cropId);
+      const currentCount = await cropRepository.countPhotos(cropId);
+      if (currentCount + (files?.length ?? 0) > MAX_PHOTOS_PER_CROP) {
+        throw new AppError(
+          422,
+          'BUSINESS_RULE_VIOLATION',
+          `A crop can have at most ${MAX_PHOTOS_PER_CROP} photos`,
+        );
+      }
+      const uploaded = await plantService.uploadPhotoFiles(files);
+      try {
+        return await cropRepository.createPhotos(
+          uploaded.map((item) => ({
+            id: randomUUID(),
+            cropId,
+            url: item.url,
+            publicId: item.publicId,
+          })),
+        );
+      } catch (error) {
+        await plantService.discardPhotos(uploaded);
+        throw error;
+      }
+    },
+
+    async deletePhoto(userId, cropId, photoId) {
+      await getOwned(userId, cropId);
+      const photo = await cropRepository.findPhoto(cropId, photoId);
+      if (!photo) {
+        throw new AppError(404, 'NOT_FOUND', 'Photo not found');
+      }
+      await cropRepository.deletePhotoById(photo.id);
+      await plantService.discardPhotos([photo]);
     },
 
     async addPlants(userId, cropId, plants) {
       const crop = await getOwned(userId, cropId);
       const created = await plantService.createMany({ userId, crop, plants });
-      return { crop, plants: created };
+      const updatedCrop = await cropRepository.findDetail(cropId);
+      if (!updatedCrop) {
+        throw new AppError(404, 'NOT_FOUND', 'Crop not found');
+      }
+      return {
+        crop: updatedCrop,
+        plants: created,
+      };
     },
 
     async listPlants(userId, cropId, query) {

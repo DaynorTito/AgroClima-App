@@ -35,6 +35,7 @@ class MainActivity : AppCompatActivity() {
             .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         navController = navHost.navController
         NavigationUI.setupWithNavController(binding.bottomNav, navController)
+        observeAlertBadge()
 
         binding.toolbar.setNavigationOnClickListener {
             onBackPressedDispatcher.onBackPressed()
@@ -45,6 +46,11 @@ class MainActivity : AppCompatActivity() {
                 ChromeConfig.forDestination(destination.id),
                 destinationTitle(destination.id, arguments, destination.label)
             )
+            binding.toolbar.logo = if (destination.id == R.id.homeFragment) {
+                getDrawable(R.drawable.ic_agroclima_mark)
+            } else {
+                null
+            }
         }
         installBackBehavior()
         observeSessionExpiry()
@@ -65,7 +71,8 @@ class MainActivity : AppCompatActivity() {
                 else -> getString(R.string.location_title_register)
             }
         } else {
-            defaultTitle
+            if (destinationId == R.id.homeFragment) getString(R.string.home_brand_title)
+            else defaultTitle
         }
 
     private fun applyWindowInsets() {
@@ -120,6 +127,17 @@ class MainActivity : AppCompatActivity() {
                     ).show()
                 }
                 appContainer.sessionManager.acknowledgeExpiry()
+            }
+        }
+    }
+
+    private fun observeAlertBadge() {
+        lifecycleScope.launch {
+            appContainer.alertRepository.observeAlerts(unseenOnly = true).collect { alerts ->
+                val badge = binding.bottomNav.getOrCreateBadge(R.id.alertsFragment)
+                badge.maxCharacterCount = 1
+                badge.number = alerts.size
+                badge.isVisible = alerts.isNotEmpty()
             }
         }
     }

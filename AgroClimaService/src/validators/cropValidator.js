@@ -5,6 +5,7 @@ import {
   throwIfInvalid,
   rejectUnknownFields,
   readString,
+  readNullableString,
   readNumber,
   readIdentifier,
 } from './rules.js';
@@ -105,7 +106,7 @@ export const validateUpdateCrop = (body) => {
 
   const candidate = {
     name: readString(data, 'name', issues, { max: 100 }),
-    description: readString(data, 'description', issues, { max: 500 }),
+    description: readNullableString(data, 'description', issues, { max: 500 }),
   };
   const fields = Object.fromEntries(
     Object.entries(candidate).filter(([, value]) => value !== undefined),

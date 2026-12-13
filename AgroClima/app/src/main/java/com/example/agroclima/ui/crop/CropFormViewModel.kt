@@ -4,18 +4,28 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.util.Log
 import com.example.agroclima.R
 import com.example.agroclima.core.result.AppError
 import com.example.agroclima.core.result.AppResult
 import com.example.agroclima.data.location.DeviceLocationProvider
 import com.example.agroclima.data.repository.CropRepository
+import com.example.agroclima.data.repository.ForecastRepository
+import com.example.agroclima.data.repository.PhotoRepository
 import com.example.agroclima.data.repository.UserRepository
+import com.example.agroclima.domain.model.ForecastScope
 import com.example.agroclima.domain.location.LocationValidator
 import com.example.agroclima.domain.location.PickedLocation
 import com.example.agroclima.domain.model.CropDetail
+import com.example.agroclima.domain.model.CropPhoto
 import com.example.agroclima.domain.model.CropDraft
 import com.example.agroclima.domain.model.CropUpdate
 import com.example.agroclima.domain.model.FieldUpdate
+import com.example.agroclima.domain.model.CropRole
+import com.example.agroclima.domain.model.PendingUpload
+import com.example.agroclima.domain.model.PhotoLimits
+import com.example.agroclima.domain.model.PhotoOwnerType
+import com.example.agroclima.data.work.PhotoFileStore
 import com.example.agroclima.domain.validation.CropFormValidationError
 import com.example.agroclima.domain.validation.CropFormValidator
 import kotlinx.coroutines.CancellationException
@@ -28,13 +38,17 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.io.File
+import java.io.IOException
 import java.util.UUID
 
 class CropFormViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val cropRepository: CropRepository,
     private val userRepository: UserRepository,
-    private val deviceLocationProvider: DeviceLocationProvider
+    private val deviceLocationProvider: DeviceLocationProvider,
+    private val forecastRepository: ForecastRepository? = null,
+    private val photoRepository: PhotoRepository
 ) : ViewModel() {
     val cropId: String? = savedStateHandle[ARG_CROP_ID]
     val draftId: String? = savedStateHandle[ARG_DRAFT_ID]
@@ -49,7 +63,9 @@ class CropFormViewModel(
             originalLocation = savedStateHandle[STATE_ORIGINAL_LOCATION],
             cropId = cropId,
             draftId = draftId,
-            isEditing = isEditing
+            isEditing = isEditing,
+            selectedPhotoPaths =
+                savedStateHandle.get<ArrayList<String>>(STATE_PHOTO_PATHS).orEmpty()
         )
     )
     val state = _state.asStateFlow()
@@ -57,7 +73,15 @@ class CropFormViewModel(
     val events = eventChannel.receiveAsFlow()
 
     init {
-        if (isEditing) observeAndRefreshCrop(requireNotNull(cropId))
+        if (isEditing) {
+            observeAndRefreshCrop(requireNotNull(cropId))
+            viewModelScope.launch {
+                photoRepository.observePending(PhotoOwnerType.CROP, requireNotNull(cropId))
+                    .collect { uploads ->
+                        _state.update { it.copy(pendingUploads = uploads) }
+                    }
+            }
+        }
         else if (draftId != null) observeDraft(requireNotNull(draftId))
         else observeProfileLocation()
     }
@@ -89,6 +113,89 @@ class CropFormViewModel(
         }
         savedStateHandle[STATE_LOCATION] = location
         _state.update { it.copy(location = location, locationError = null) }
+    }
+
+    fun addPhotos(files: List<File>) {
+        viewModelScope.launch {
+            val current = _state.value
+            val currentCount = if (isEditing) {
+                current.photos.size +
+                    photoRepository.countUnuploaded(PhotoOwnerType.CROP, requireNotNull(cropId))
+            } else {
+                current.selectedPhotoPaths.size
+            }
+            if (draftId != null || !current.isOwner || (isEditing && current.isLoading) ||
+                !PhotoLimits.canAdd(currentCount, files.size)
+            ) {
+                discardPreparedFiles(files)
+                eventChannel.send(CropFormEvent.PhotoLimitReached)
+                return@launch
+            }
+            if (isEditing) {
+                photoRepository.enqueueUploads(PhotoOwnerType.CROP, requireNotNull(cropId), files)
+            } else {
+                val paths = (current.selectedPhotoPaths + files.map(File::getAbsolutePath)).distinct()
+                savedStateHandle[STATE_PHOTO_PATHS] = ArrayList(paths)
+                _state.update { it.copy(selectedPhotoPaths = paths) }
+            }
+        }
+    }
+
+    fun removeSelectedPhoto(path: String) {
+        viewModelScope.launch {
+            try {
+                PhotoFileStore.delete(path)
+            } catch (_: IOException) {
+                eventChannel.send(CropFormEvent.PhotoOperationFailed)
+                return@launch
+            }
+            val paths = _state.value.selectedPhotoPaths - path
+            savedStateHandle[STATE_PHOTO_PATHS] = ArrayList(paths)
+            _state.update { it.copy(selectedPhotoPaths = paths) }
+        }
+    }
+
+    fun removePendingPhoto(uploadId: String) {
+        if (!_state.value.isOwner) return
+        viewModelScope.launch {
+            try {
+                photoRepository.removePending(uploadId)
+            } catch (_: IOException) {
+                eventChannel.send(CropFormEvent.PhotoOperationFailed)
+            }
+        }
+    }
+
+    fun deleteUploadedPhoto(photoId: String) {
+        if (!_state.value.isOwner) return
+        val id = cropId ?: return
+        viewModelScope.launch {
+            when (photoRepository.deleteUploadedPhoto(PhotoOwnerType.CROP, id, photoId)) {
+                is AppResult.Success -> {
+                    cropRepository.refreshCrop(id)
+                    eventChannel.send(CropFormEvent.PhotoDeleted)
+                }
+                is AppResult.Failure -> eventChannel.send(CropFormEvent.PhotoOperationFailed)
+            }
+        }
+    }
+
+    fun retryPhotoUploads() {
+        if (!_state.value.isOwner) return
+        val id = cropId ?: return
+        viewModelScope.launch {
+            photoRepository.retryFailed(PhotoOwnerType.CROP, id)
+        }
+    }
+
+    private suspend fun discardPreparedFiles(files: List<File>) {
+        files.forEach { file ->
+            try {
+                PhotoFileStore.delete(file.absolutePath)
+            } catch (_: IOException) {
+                eventChannel.send(CropFormEvent.PhotoOperationFailed)
+            }
+        }
     }
 
     fun useCurrentLocation() {
@@ -162,7 +269,11 @@ class CropFormViewModel(
             )
             when (cropRepository.saveDraft(draft)) {
                 is AppResult.Success -> {
-                    _state.update { it.copy(isSavingDraft = false) }
+                    discardPreparedFiles(_state.value.selectedPhotoPaths.map(::File))
+                    savedStateHandle[STATE_PHOTO_PATHS] = arrayListOf<String>()
+                    _state.update {
+                        it.copy(isSavingDraft = false, selectedPhotoPaths = emptyList())
+                    }
                     eventChannel.send(CropFormEvent.DraftSaved)
                 }
                 is AppResult.Failure -> {
@@ -176,6 +287,14 @@ class CropFormViewModel(
     private fun observeAndRefreshCrop(id: String) {
         viewModelScope.launch {
             cropRepository.observeCropDetail(id).collect { detail ->
+                if (detail != null) {
+                    _state.update {
+                        it.copy(
+                            photos = detail.photos,
+                            isOwner = detail.role == CropRole.OWNER
+                        )
+                    }
+                }
                 if (detail != null && !savedStateHandle.get<Boolean>(STATE_INITIALIZED)
                         .orFalse()
                 ) {
@@ -187,6 +306,12 @@ class CropFormViewModel(
             _state.update { it.copy(isLoading = true) }
             when (val result = cropRepository.refreshCrop(id)) {
                 is AppResult.Success -> {
+                    _state.update {
+                        it.copy(
+                            photos = result.data.photos,
+                            isOwner = result.data.role == CropRole.OWNER
+                        )
+                    }
                     if (!savedStateHandle.get<Boolean>(STATE_INITIALIZED).orFalse()) {
                         populateFromDetail(result.data)
                     }
@@ -240,7 +365,8 @@ class CropFormViewModel(
                         originalName = draft.name,
                         originalDescription = draft.description.orEmpty(),
                         originalLocation = location,
-                        isLoading = false
+                        isLoading = false,
+                        isOwner = false
                     )
                 }
                 savedStateHandle[STATE_NAME] = draft.name
@@ -303,7 +429,9 @@ class CropFormViewModel(
                 originalName = detail.name,
                 originalDescription = detail.description.orEmpty(),
                 originalLocation = location,
-                isLoading = false
+                isLoading = false,
+                photos = detail.photos,
+                isOwner = detail.role == CropRole.OWNER
             )
         }
     }
@@ -318,6 +446,16 @@ class CropFormViewModel(
             )
         ) {
             is AppResult.Success -> {
+                val photos = _state.value.selectedPhotoPaths
+                if (photos.isNotEmpty()) {
+                    photoRepository.enqueueUploads(
+                        PhotoOwnerType.CROP,
+                        result.data,
+                        photos.map(::File)
+                    )
+                    savedStateHandle[STATE_PHOTO_PATHS] = arrayListOf<String>()
+                    _state.update { it.copy(selectedPhotoPaths = emptyList()) }
+                }
                 val draftCleanupFailed = draftId?.let {
                     cropRepository.deleteDraft(it) is AppResult.Failure
                 } ?: false
@@ -361,7 +499,7 @@ class CropFormViewModel(
         val location = requireNotNull(current.location)
         if (originalLatitude != location.latitude || originalLongitude != location.longitude) {
             when (val result = cropRepository.updateCropLocation(id, location)) {
-                is AppResult.Success -> Unit
+                is AppResult.Success -> forecastRepository?.invalidate(ForecastScope.Crop(id))
                 is AppResult.Failure -> {
                     handleSaveFailure(result.error)
                     return
@@ -451,7 +589,11 @@ class CropFormViewModel(
         val nameError: CropFieldError? = null,
         val descriptionError: CropFieldError? = null,
         val locationError: CropFieldError? = null,
-        val formError: Boolean = false
+        val formError: Boolean = false,
+        val photos: List<CropPhoto> = emptyList(),
+        val pendingUploads: List<PendingUpload> = emptyList(),
+        val selectedPhotoPaths: List<String> = emptyList(),
+        val isOwner: Boolean = true
     ) {
         val canSave: Boolean
             get() = CropFormValidator.validateName(name) == null &&
@@ -466,7 +608,8 @@ class CropFormViewModel(
         val hasUnsavedChanges: Boolean
             get() = name != originalName ||
                 description != originalDescription ||
-                !locationMatches(location, originalLocation)
+                !locationMatches(location, originalLocation) ||
+                selectedPhotoPaths.isNotEmpty()
     }
 
     sealed interface CropFieldError {
@@ -492,6 +635,9 @@ class CropFormViewModel(
         data object Forbidden : CropFormEvent
         data object NotFound : CropFormEvent
         data object GenericFailure : CropFormEvent
+        data object PhotoLimitReached : CropFormEvent
+        data object PhotoDeleted : CropFormEvent
+        data object PhotoOperationFailed : CropFormEvent
     }
 
     private companion object {
@@ -506,6 +652,21 @@ class CropFormViewModel(
         const val STATE_ORIGINAL_LATITUDE = "crop_form_original_latitude"
         const val STATE_ORIGINAL_LONGITUDE = "crop_form_original_longitude"
         const val STATE_INITIALIZED = "crop_form_initialized"
+        const val STATE_PHOTO_PATHS = "crop_form_photo_paths"
+        const val TAG = "CropFormViewModel"
+    }
+
+    override fun onCleared() {
+        if (!isEditing) {
+            _state.value.selectedPhotoPaths.forEach { path ->
+                try {
+                    PhotoFileStore.delete(path)
+                } catch (exception: IOException) {
+                    Log.e(TAG, "A staged photo could not be removed.", exception)
+                }
+            }
+        }
+        super.onCleared()
     }
 }
 

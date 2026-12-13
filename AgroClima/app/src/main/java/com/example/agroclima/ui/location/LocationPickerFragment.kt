@@ -70,7 +70,8 @@ class LocationPickerFragment : Fragment(R.layout.fragment_location_picker) {
                 deviceLocationProvider = container.deviceLocationProvider,
                 confirmHandler = handler,
                 initialLatitude = arguments?.getString(ARG_INITIAL_LATITUDE)?.toDoubleOrNull(),
-                initialLongitude = arguments?.getString(ARG_INITIAL_LONGITUDE)?.toDoubleOrNull()
+                initialLongitude = arguments?.getString(ARG_INITIAL_LONGITUDE)?.toDoubleOrNull(),
+                forecastRepository = container.forecastRepository
             )
         }
     }

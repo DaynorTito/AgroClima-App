@@ -30,10 +30,19 @@
                     android:id="@+id/crop_photo_placeholder"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@color/primary_container"
+                    android:background="?attr/colorSurfaceVariant"
                     android:contentDescription="@string/crop_placeholder_description"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_crops_outline" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/crop_photo_add"
+                    style="@style/Widget.AgroClima.Button.Tertiary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/minimum_touch_target"
+                    android:layout_gravity="top|end"
+                    android:text="@string/photo_add"
+                    android:visibility="gone" />
 
                 <LinearLayout
                     android:id="@+id/crop_photo_dots"
@@ -46,7 +55,13 @@
                     android:visibility="gone" />
             </FrameLayout>
 
-            <ScrollView
+            <com.example.agroclima.ui.photos.PhotoPickerRow
+                android:id="@+id/crop_photo_pending_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
+            <androidx.core.widget.NestedScrollView
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
@@ -126,7 +141,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/crop_details_tab_height" />
                 </LinearLayout>
-            </ScrollView>
+            </androidx.core.widget.NestedScrollView>
         </LinearLayout>
 
         <ProgressBar

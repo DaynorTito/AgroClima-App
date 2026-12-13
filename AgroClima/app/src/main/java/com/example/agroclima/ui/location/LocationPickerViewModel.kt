@@ -8,6 +8,7 @@ import com.example.agroclima.data.location.DeviceLocationProvider
 import com.example.agroclima.data.location.PlaceSearchRepository
 import com.example.agroclima.data.location.PlaceSuggestion
 import com.example.agroclima.data.location.ResolvedPlace
+import com.example.agroclima.data.repository.ForecastRepository
 import com.example.agroclima.domain.location.CameraDefaults
 import com.example.agroclima.domain.location.LocationConfirmHandler
 import com.example.agroclima.domain.location.LocationConfirmResult
@@ -15,6 +16,7 @@ import com.example.agroclima.domain.location.LocationPickerMode
 import com.example.agroclima.domain.location.LocationValidator
 import com.example.agroclima.domain.location.MapCameraTarget
 import com.example.agroclima.domain.location.PickedLocation
+import com.example.agroclima.domain.model.ForecastScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -36,7 +38,8 @@ class LocationPickerViewModel(
     private val deviceLocationProvider: DeviceLocationProvider,
     private val confirmHandler: LocationConfirmHandler,
     initialLatitude: Double?,
-    initialLongitude: Double?
+    initialLongitude: Double?,
+    private val forecastRepository: ForecastRepository? = null
 ) : ViewModel() {
     private val initialLocation = savedLocation()
         ?: if (initialLatitude != null && initialLongitude != null &&
@@ -185,6 +188,9 @@ class LocationPickerViewModel(
             _state.update { it.copy(isConfirming = false) }
             when (result) {
                 LocationConfirmResult.Done -> {
+                    if (mode == LocationPickerMode.PROFILE_CHANGE) {
+                        forecastRepository?.invalidate(ForecastScope.User)
+                    }
                     eventChannel.send(LocationPickerEvent.Confirmed(location))
                 }
                 is LocationConfirmResult.Failed -> {

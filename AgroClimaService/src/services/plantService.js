@@ -3,8 +3,47 @@ import { AppError } from '../errors/AppError.js';
 import { detectImageType } from '../utils/imageSignature.js';
 
 const MAX_PHOTOS_PER_PLANT = 20;
+const SPECIES_REQUIREMENT_FIELDS = [
+  'temperatureMinC',
+  'temperatureMaxC',
+  'humidityMinPercent',
+  'humidityMaxPercent',
+  'precipitationMinMm',
+  'precipitationMaxMm',
+];
+const CARE_DATA_FIELDS = [
+  ...SPECIES_REQUIREMENT_FIELDS.slice(0, 4),
+  'wateringIntervalDays',
+  'sunlight',
+  'notes',
+];
 
-export const createPlantService = ({ plantRepository, cropAccess, photoStorage, climateAlertService }) => {
+export const createPlantService = ({
+  plantRepository,
+  speciesRepository,
+  cropAccess,
+  photoStorage,
+  climateAlertService,
+}) => {
+  const speciesRequirements = (species) => {
+    const values = Object.fromEntries(
+      SPECIES_REQUIREMENT_FIELDS
+        .filter((field) => species[field] !== null && species[field] !== undefined)
+        .map((field) => [field, species[field]]),
+    );
+    return Object.keys(values).length > 0 ? values : null;
+  };
+
+  const requireSpecies = async (speciesId, field = 'speciesId') => {
+    const species = await speciesRepository.findById(speciesId);
+    if (!species) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Validation failed', [
+        { field, issue: 'Unknown speciesId' },
+      ]);
+    }
+    return species;
+  };
+
   const resolveRole = async (plant, userId) => {
     if (plant.createdBy === userId) {
       return 'owner';
@@ -79,11 +118,49 @@ export const createPlantService = ({ plantRepository, cropAccess, photoStorage, 
     photos: await plantRepository.listPhotos(plant.id),
   });
 
+  const uploadPhotoFiles = async (files) => {
+    requireStorage();
+    if (!files || files.length === 0) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Validation failed', [
+        { field: 'photos', issue: 'At least one file is required' },
+      ]);
+    }
+
+    const candidates = files.map((file) => ({
+      file,
+      mimeType: detectImageType(file.buffer),
+    }));
+    if (candidates.some((candidate) => !candidate.mimeType)) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Validation failed', [
+        { field: 'photos', issue: 'Files must be valid JPEG or PNG images' },
+      ]);
+    }
+
+    const uploaded = [];
+    try {
+      for (const { file, mimeType } of candidates) {
+        uploaded.push(
+          await photoStorage.upload({
+            buffer: file.buffer,
+            mimeType,
+            fileName: file.originalname,
+          }),
+        );
+      }
+    } catch (error) {
+      console.error(`Photo upload failed: ${error.message}`);
+      await removeFromStorage(uploaded);
+      throw new AppError(502, 'PHOTO_STORAGE_ERROR', 'Photos could not be stored');
+    }
+    return uploaded;
+  };
+
   return {
     async create(userId, dto) {
       if (dto.cropId) {
         await assertCropOwner(dto.cropId, userId);
       }
+      const species = dto.speciesId ? await requireSpecies(dto.speciesId) : null;
       return plantRepository.create({
         id: randomUUID(),
         createdBy: userId,
@@ -95,7 +172,10 @@ export const createPlantService = ({ plantRepository, cropAccess, photoStorage, 
         locationLongitude: dto.locationLongitude,
         cropId: dto.cropId ?? null,
         speciesId: dto.speciesId ?? null,
-        environmentRequirements: dto.environmentRequirements ?? null,
+        environmentRequirements: species
+          ? speciesRequirements(species)
+          : dto.environmentRequirements ?? null,
+        environmentRequirementsSource: species ? 'species' : null,
       });
     },
 
@@ -108,26 +188,70 @@ export const createPlantService = ({ plantRepository, cropAccess, photoStorage, 
       return withPhotos(await getReadable(userId, plantId));
     },
 
+    async getCare(userId, plantId) {
+      const plant = await getReadable(userId, plantId);
+      if (!plant.speciesId) {
+        throw new AppError(422, 'SPECIES_NOT_LINKED', 'No species is linked to this plant');
+      }
+      const species = await speciesRepository.findById(plant.speciesId);
+      if (!species || CARE_DATA_FIELDS.every((field) => species[field] == null)) {
+        throw new AppError(404, 'PLANT_CARE_NOT_FOUND', 'No care data is available for this species');
+      }
+      return species;
+    },
+
     async getAlerts(userId, plantId, days) {
       const plant = await getReadable(userId, plantId);
       return climateAlertService.getAlertsForPlants([plant], days);
     },
 
     async update(userId, plantId, fields) {
-      await getModifiable(userId, plantId);
+      const plant = await getModifiable(userId, plantId);
       if (fields.cropId) {
         await assertCropOwner(fields.cropId, userId);
       }
-      const values =
+      let values = { ...fields };
+      if (Object.hasOwn(fields, 'speciesId')) {
+        if (fields.speciesId === null) {
+          if (Object.hasOwn(fields, 'environmentRequirements')) {
+            values.environmentRequirementsSource = null;
+          } else if (plant.environmentRequirementsSource === 'species') {
+            values.environmentRequirements = null;
+            values.environmentRequirementsSource = null;
+          }
+        } else {
+          const species = await requireSpecies(fields.speciesId);
+          values.environmentRequirements = speciesRequirements(species);
+          values.environmentRequirementsSource = 'species';
+        }
+      } else if (Object.hasOwn(fields, 'environmentRequirements')) {
+        if (plant.speciesId) {
+          const species = await requireSpecies(plant.speciesId);
+          values.environmentRequirements = speciesRequirements(species);
+          values.environmentRequirementsSource = 'species';
+        } else {
+          values.environmentRequirementsSource = null;
+        }
+      }
+      values =
         fields.locationLatitude !== undefined || fields.cropId !== undefined
-          ? { ...fields, inheritsCropLocation: false }
-          : fields;
+          ? { ...values, inheritsCropLocation: false }
+          : values;
       await plantRepository.update(plantId, values);
       return withPhotos(await loadPlant(plantId));
     },
 
-        async createMany({ userId, crop, plants }) {
-      const rows = plants.map((plant) => {
+    async createMany({ userId, crop, plants }) {
+      const speciesIds = [...new Set(plants.map((plant) => plant.speciesId).filter(Boolean))];
+      const speciesRows = await speciesRepository.findByIds(speciesIds);
+      const speciesById = new Map(speciesRows.map((species) => [species.id, species]));
+      const rows = plants.map((plant, index) => {
+        const species = plant.speciesId ? speciesById.get(plant.speciesId) : null;
+        if (plant.speciesId && !species) {
+          throw new AppError(400, 'VALIDATION_ERROR', 'Validation failed', [
+            { field: `plants[${index}].speciesId`, issue: 'Unknown speciesId' },
+          ]);
+        }
         const inheritsLocation = plant.locationLatitude === undefined;
         return {
           id: randomUUID(),
@@ -138,7 +262,10 @@ export const createPlantService = ({ plantRepository, cropAccess, photoStorage, 
           type: plant.type,
           age: plant.age ?? null,
           speciesId: plant.speciesId ?? null,
-          environmentRequirements: plant.environmentRequirements ?? null,
+          environmentRequirements: species
+            ? speciesRequirements(species)
+            : plant.environmentRequirements ?? null,
+          environmentRequirementsSource: species ? 'species' : null,
           locationLatitude: inheritsLocation ? crop.locationLatitude : plant.locationLatitude,
           locationLongitude: inheritsLocation ? crop.locationLongitude : plant.locationLongitude,
           inheritsCropLocation: inheritsLocation,
@@ -148,7 +275,13 @@ export const createPlantService = ({ plantRepository, cropAccess, photoStorage, 
     },
 
     async listByCrop(userId, cropId, query) {
-      return plantRepository.list({ userId, accessibleCropIds: [cropId], ...query, cropId });
+      return plantRepository.list({
+        userId,
+        accessibleCropIds: [cropId],
+        ...query,
+        cropId,
+        includeThumbnail: true,
+      });
     },
 
     async syncInheritedLocation(cropId, latitude, longitude) {
@@ -163,6 +296,8 @@ export const createPlantService = ({ plantRepository, cropAccess, photoStorage, 
       await removeFromStorage(photos);
     },
 
+    uploadPhotoFiles,
+
     async remove(userId, plantId) {
       await getModifiable(userId, plantId);
       const photos = await plantRepository.listPhotos(plantId);
@@ -176,25 +311,7 @@ export const createPlantService = ({ plantRepository, cropAccess, photoStorage, 
     },
 
     async uploadPhotos(userId, plantId, files) {
-      requireStorage();
       await getModifiable(userId, plantId);
-
-      if (!files || files.length === 0) {
-        throw new AppError(400, 'VALIDATION_ERROR', 'Validation failed', [
-          { field: 'photos', issue: 'At least one file is required' },
-        ]);
-      }
-
-      const candidates = files.map((file) => ({
-        file,
-        mimeType: detectImageType(file.buffer),
-      }));
-      if (candidates.some((candidate) => !candidate.mimeType)) {
-        throw new AppError(400, 'VALIDATION_ERROR', 'Validation failed', [
-          { field: 'photos', issue: 'Files must be valid JPEG or PNG images' },
-        ]);
-      }
-
       const currentCount = await plantRepository.countPhotos(plantId);
       if (currentCount + files.length > MAX_PHOTOS_PER_PLANT) {
         throw new AppError(
@@ -204,23 +321,7 @@ export const createPlantService = ({ plantRepository, cropAccess, photoStorage, 
         );
       }
 
-      const uploaded = [];
-      try {
-        for (const { file, mimeType } of candidates) {
-          uploaded.push(
-            await photoStorage.upload({
-              buffer: file.buffer,
-              mimeType,
-              fileName: file.originalname,
-            }),
-          );
-        }
-      } catch (error) {
-        console.error(`Photo upload failed: ${error.message}`);
-        await removeFromStorage(uploaded);
-        throw new AppError(502, 'PHOTO_STORAGE_ERROR', 'Photos could not be stored');
-      }
-
+      const uploaded = await uploadPhotoFiles(files);
       try {
         return await plantRepository.createPhotos(
           uploaded.map((item) => ({

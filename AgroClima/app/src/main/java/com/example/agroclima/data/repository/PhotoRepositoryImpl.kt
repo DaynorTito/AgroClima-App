@@ -6,6 +6,7 @@ import com.example.agroclima.data.local.db.dao.PendingUploadDao
 import com.example.agroclima.data.local.db.entity.PendingUploadEntity
 import com.example.agroclima.data.mapper.toDomain
 import com.example.agroclima.data.remote.api.PhotoApi
+import com.example.agroclima.data.work.PhotoFileStore
 import com.example.agroclima.domain.model.PendingUpload
 import com.example.agroclima.domain.model.PendingUploadStatus
 import com.example.agroclima.domain.model.PhotoOwnerType
@@ -17,6 +18,7 @@ import java.util.UUID
 class PhotoRepositoryImpl(
     private val photoApi: PhotoApi,
     private val pendingUploadDao: PendingUploadDao,
+    private val scheduleUpload: (PhotoOwnerType, String) -> Unit,
     private val currentTimeMillis: () -> Long = System::currentTimeMillis
 ) : PhotoRepository {
     override fun observePending(
@@ -31,6 +33,12 @@ class PhotoRepositoryImpl(
         ownerId: String
     ): Int =
         pendingUploadDao.countPending(ownerType.name, ownerId)
+
+    override suspend fun countUnuploaded(
+        ownerType: PhotoOwnerType,
+        ownerId: String
+    ): Int =
+        pendingUploadDao.countUnuploaded(ownerType.name, ownerId)
 
     override suspend fun enqueueUploads(
         ownerType: PhotoOwnerType,
@@ -51,7 +59,19 @@ class PhotoRepositoryImpl(
             )
         }
         pendingUploadDao.insertAll(uploads)
+        if (uploads.isNotEmpty()) scheduleUpload(ownerType, ownerId)
         return uploads.map(PendingUploadEntity::toDomain)
+    }
+
+    override suspend fun removePending(uploadId: String) {
+        val upload = pendingUploadDao.findById(uploadId) ?: return
+        PhotoFileStore.delete(upload.filePath)
+        pendingUploadDao.deleteById(uploadId)
+    }
+
+    override suspend fun retryFailed(ownerType: PhotoOwnerType, ownerId: String) {
+        pendingUploadDao.retryFailed(ownerType.name, ownerId)
+        scheduleUpload(ownerType, ownerId)
     }
 
     override suspend fun deleteUploadedPhoto(

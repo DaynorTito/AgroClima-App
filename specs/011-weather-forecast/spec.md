@@ -41,7 +41,7 @@ Room: `ForecastCacheEntity(scopeKey, range, json, fetchedAt)` with `scopeKey` = 
 |----|-------------|
 | FR-011-01 | `ForecastRepository.observeForecast(scope)` returns the cached forecast as a `Flow`; `refresh(scope)` requests `range=week` and replaces the cache entry. |
 | FR-011-02 | `WeatherBlock` shows a segmented control `Day / Week` (default Week), then rows: Day = today's row only; Week = up to 7 rows. |
-| FR-011-03 | Row content: date label `Mon, Dec 1` (device locale; the row for the current date is `Today, Dec 1`); `thermostat` icon with `{tempMin} - {tempMax} °C` (one decimal at most); `umbrella` icon with `{precipitationMm} mm ({precipitationProbability}%)`; `humidity_percentage` icon with `{humidity}%`. A `null` value is shown as an en dash and its icon stays. |
+| FR-011-03 | Row content: date label `Mon, Dec 1` (device locale; the row for the current date is `Today, Dec 1`); `thermostat` icon and visible `Temperature` label with separate Min and Max values in °C (one decimal at most); `umbrella` icon and visible `Precipitation` label with amount in mm and a separately identified chance percentage; `humidity_percentage` icon and visible `Humidity` label with a percentage. A `null` value is shown as an en dash and its icon and label stay. |
 | FR-011-04 | Weather icon (32dp) from `weatherCode` when present (table below); no icon and no gap when the field is absent. |
 | FR-011-05 | Under the block, always visible: link text "Weather data by Open-Meteo.com" (opens https://open-meteo.com in the browser, `primary_text`, 12sp) and `Updated {HH:mm}` from `fetchedAt` in the device time zone. |
 | FR-011-06 | **Forecast tab (S12)**: a pull-to-refresh container with the `WeatherBlock` for the crop scope. It shows no alerts. States: loading, content, error with retry. |
@@ -67,7 +67,7 @@ Unknown codes show no icon.
 
 ## 5. Strings (English)
 
-`weather_segment_day` "Day"; `weather_segment_week` "Week"; `weather_today` "Today, %1$s"; `weather_temp_range` "%1$s - %2$s °C"; `weather_precip` "%1$s mm (%2$s%%)"; `weather_humidity` "%1$s%%"; `weather_attribution` "Weather data by Open-Meteo.com"; `weather_updated` "Updated %1$s"; `weather_empty_value` "-". Weather labels `weather_clear`, `weather_partly_cloudy`, `weather_fog`, `weather_drizzle`, `weather_rain`, `weather_snow`, `weather_thunderstorm` as in the table (content descriptions).
+`weather_segment_day` "Day"; `weather_segment_week` "Week"; `weather_today` "Today, %1$s"; `weather_temp_range` "Temperature: Min %1$s °C, Max %2$s °C"; `weather_precip` "Precipitation: %1$s mm; chance %2$s%%"; `weather_humidity` "Humidity: %1$s%%"; `weather_attribution` "Weather data by Open-Meteo.com"; `weather_updated` "Updated %1$s"; `weather_empty_value` "-". Weather labels `weather_clear`, `weather_partly_cloudy`, `weather_fog`, `weather_drizzle`, `weather_rain`, `weather_snow`, `weather_thunderstorm` as in the table (content descriptions).
 
 ## 6. Acceptance criteria
 

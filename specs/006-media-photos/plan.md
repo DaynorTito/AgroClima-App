@@ -9,7 +9,7 @@ Plant photo endpoints exist; crop photo endpoints are `NEW` under BD-06 and must
 ## Implementation sequence
 
 1. Add photo domain models, the pending-upload Room entity/DAO/database migration and a repository interface plus implementation.
-2. Add image preparation, `FileProvider` camera handling, Photo Picker gallery handling, limits and the shared thumbnail and carousel components.
+2. Add image preparation, `FileProvider` camera handling, Photo Picker gallery handling, limits and the shared thumbnail and carousel components. The carousel accepts both uploaded URLs and local pending files so a host can show photos while uploads are queued.
 3. Add `PhotoUploadWorker`, unique owner work scheduling, retry/error behavior, logout cleanup and observable pending/failed counts.
 4. Add uploaded-photo deletion, pending-file removal, retry UI, Glide loading and crop/plant placeholders.
 5. Implement BD-06 only in the backend repository and update Swagger/API guide/change-register status when the backend contract is available.

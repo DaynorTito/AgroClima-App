@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="@dimen/photo_form_thumbnail_size"
+    android:layout_height="@dimen/photo_form_thumbnail_size"
+    android:layout_marginEnd="@dimen/list_item_spacing">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/photo_thumbnail"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="?attr/colorSurfaceVariant"
+        android:contentDescription="@string/photo_item_description"
+        android:scaleType="centerCrop"
+        app:shapeAppearance="@style/ShapeAppearance.AgroClima.PhotoThumbnail" />
+
+    <TextView
+        android:id="@+id/photo_failed_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:background="?attr/colorErrorContainer"
+        android:padding="@dimen/list_item_spacing"
+        android:text="@string/photo_failed_badge"
+        android:textAppearance="@style/TextAppearance.AgroClima.BodySmall"
+        android:textColor="?attr/colorOnErrorContainer"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/photo_remove"
+        style="@style/Widget.AgroClima.Button.Tertiary"
+        android:layout_width="@dimen/minimum_touch_target"
+        android:layout_height="@dimen/minimum_touch_target"
+        android:layout_gravity="top|end"
+        android:contentDescription="@string/photo_remove_cd"
+        android:insetLeft="0dp"
+        android:insetTop="0dp"
+        android:insetRight="0dp"
+        android:insetBottom="0dp"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        app:icon="@drawable/ic_close"
+        app:iconSize="@dimen/icon_size_inline"
+        app:iconTint="?attr/colorOnSurface" />
+</FrameLayout>

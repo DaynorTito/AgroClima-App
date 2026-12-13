@@ -9,6 +9,8 @@ import com.example.agroclima.core.result.AppResult
 import com.example.agroclima.data.dataStore
 import com.example.agroclima.data.local.AgroClimaDatabase
 import com.example.agroclima.data.local.db.RoomDataCleaner
+import com.example.agroclima.data.work.PhotoDataCleaner
+import com.example.agroclima.data.work.PhotoUploadScheduler
 import com.example.agroclima.data.local.preferences.PreferencesDataCleaner
 import com.example.agroclima.data.repository.AlertPreferencesRepository
 import com.example.agroclima.data.repository.AlertPreferencesRepositoryImpl
@@ -25,6 +27,9 @@ import com.example.agroclima.data.remote.api.CropApi
 import com.example.agroclima.data.remote.api.UserApi
 import com.example.agroclima.data.remote.api.PhotoApi
 import com.example.agroclima.data.remote.api.SpeciesApi
+import com.example.agroclima.data.remote.api.PlantApi
+import com.example.agroclima.data.remote.api.ForecastApi
+import com.example.agroclima.data.remote.api.AlertApi
 import com.example.agroclima.data.repository.AuthRepository
 import com.example.agroclima.data.repository.AuthRepositoryImpl
 import com.example.agroclima.data.repository.CropRepository
@@ -37,6 +42,12 @@ import com.example.agroclima.data.repository.PhotoRepository
 import com.example.agroclima.data.repository.PhotoRepositoryImpl
 import com.example.agroclima.data.repository.SpeciesRepository
 import com.example.agroclima.data.repository.SpeciesRepositoryImpl
+import com.example.agroclima.data.repository.PlantManagementRepository
+import com.example.agroclima.data.repository.PlantManagementRepositoryImpl
+import com.example.agroclima.data.repository.ForecastRepository
+import com.example.agroclima.data.repository.ForecastRepositoryImpl
+import com.example.agroclima.data.repository.AlertRepository
+import com.example.agroclima.data.repository.AlertRepositoryImpl
 import com.example.agroclima.data.work.PreferenceSyncScheduler
 import com.example.agroclima.data.session.SessionEvents
 import com.example.agroclima.data.session.SessionHooks
@@ -56,6 +67,7 @@ class AppContainer(
     val sessionHooks = SessionHooks()
     val json = JsonProvider.json
     val workManager: WorkManager by lazy { WorkManager.getInstance(appContext) }
+    val photoUploadScheduler by lazy { PhotoUploadScheduler(workManager) }
     val preferenceSyncScheduler by lazy { PreferenceSyncScheduler(workManager) }
     val themePreferencesRepository by lazy { ThemePreferencesRepository(appContext.dataStore) }
 
@@ -80,6 +92,15 @@ class AppContainer(
     val speciesApi: SpeciesApi by lazy {
         retrofit.create(SpeciesApi::class.java)
     }
+    val plantApi: PlantApi by lazy {
+        retrofit.create(PlantApi::class.java)
+    }
+    val forecastApi: ForecastApi by lazy {
+        retrofit.create(ForecastApi::class.java)
+    }
+    val alertApi: AlertApi by lazy {
+        retrofit.create(AlertApi::class.java)
+    }
     val database: AgroClimaDatabase by lazy {
         AgroClimaDatabase.getInstance(appContext)
     }
@@ -91,11 +112,34 @@ class AppContainer(
             cropApi,
             database.cropCacheDao(),
             database.cropDraftDao(),
-            database.plantDao()
+            database.plantDao(),
+            plantCacheDao = database.plantCacheDao()
+        )
+    }
+    val plantManagementRepository: PlantManagementRepository by lazy {
+        PlantManagementRepositoryImpl(
+            plantApi,
+            database.plantCacheDao(),
+            database
+        )
+    }
+    val forecastRepository: ForecastRepository by lazy {
+        ForecastRepositoryImpl(forecastApi, database.forecastCacheDao())
+    }
+    val alertRepository: AlertRepository by lazy {
+        AlertRepositoryImpl(
+            alertApi,
+            cropRepository,
+            database.alertCacheDao(),
+            database.seenAlertDao()
         )
     }
     val photoRepository: PhotoRepository by lazy {
-        PhotoRepositoryImpl(photoApi, database.pendingUploadDao())
+        PhotoRepositoryImpl(
+            photoApi,
+            database.pendingUploadDao(),
+            photoUploadScheduler::enqueue
+        )
     }
     val speciesRepository: SpeciesRepository by lazy {
         SpeciesRepositoryImpl(speciesApi, database.plantCareDao())
@@ -124,6 +168,11 @@ class AppContainer(
                     Log.e(TAG, "The profile could not be refreshed after login.")
             }
         }
+        sessionHooks.localDataCleaners += PhotoDataCleaner(
+            appContext,
+            database.pendingUploadDao(),
+            workManager
+        )
         sessionHooks.localDataCleaners += RoomDataCleaner(database)
         sessionHooks.localDataCleaners += PreferencesDataCleaner(
             appContext.dataStore,

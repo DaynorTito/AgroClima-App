@@ -46,6 +46,9 @@ export const readString = (body, field, issues, { required = false, min = 1, max
   return trimmed;
 };
 
+export const readNullableString = (body, field, issues, options) =>
+  body[field] === null ? null : readString(body, field, issues, options);
+
 export const readNumber = (body, field, issues, { required = false, min, max }) => {
   const value = body[field];
   if (!isPresent(value)) {

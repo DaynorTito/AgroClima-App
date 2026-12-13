@@ -11,11 +11,19 @@ import com.example.agroclima.data.local.db.dao.CropCacheDao
 import com.example.agroclima.data.local.db.dao.CropDraftDao
 import com.example.agroclima.data.local.db.dao.PendingUploadDao
 import com.example.agroclima.data.local.db.dao.PlantCareDao
+import com.example.agroclima.data.local.db.dao.PlantCacheDao
+import com.example.agroclima.data.local.db.dao.ForecastCacheDao
+import com.example.agroclima.data.local.db.dao.AlertCacheDao
+import com.example.agroclima.data.local.db.dao.SeenAlertDao
 import com.example.agroclima.data.local.db.entity.CropCacheEntity
 import com.example.agroclima.data.local.db.entity.CropDraftEntity
 import com.example.agroclima.data.local.db.entity.UserEntity
 import com.example.agroclima.data.local.db.entity.PendingUploadEntity
 import com.example.agroclima.data.local.db.entity.PlantCareEntity
+import com.example.agroclima.data.local.db.entity.PlantCacheEntity
+import com.example.agroclima.data.local.db.entity.ForecastCacheEntity
+import com.example.agroclima.data.local.db.entity.AlertCacheEntity
+import com.example.agroclima.data.local.db.entity.SeenAlertEntity
 
 @Database(
     entities = [
@@ -25,9 +33,13 @@ import com.example.agroclima.data.local.db.entity.PlantCareEntity
         CropCacheEntity::class,
         CropDraftEntity::class,
         PendingUploadEntity::class,
-        PlantCareEntity::class
+        PlantCareEntity::class,
+        PlantCacheEntity::class,
+        ForecastCacheEntity::class,
+        AlertCacheEntity::class,
+        SeenAlertEntity::class
     ],
-    version = 5,
+    version = 9,
     exportSchema = true
 )
 abstract class AgroClimaDatabase : RoomDatabase() {
@@ -38,6 +50,10 @@ abstract class AgroClimaDatabase : RoomDatabase() {
     abstract fun cropDraftDao(): CropDraftDao
     abstract fun pendingUploadDao(): PendingUploadDao
     abstract fun plantCareDao(): PlantCareDao
+    abstract fun plantCacheDao(): PlantCacheDao
+    abstract fun forecastCacheDao(): ForecastCacheDao
+    abstract fun alertCacheDao(): AlertCacheDao
+    abstract fun seenAlertDao(): SeenAlertDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -145,6 +161,104 @@ abstract class AgroClimaDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `plant_cache` (
+                        `id` TEXT NOT NULL,
+                        `cropId` TEXT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `description` TEXT,
+                        `type` TEXT NOT NULL,
+                        `age` INTEGER,
+                        `locationLatitude` REAL NOT NULL,
+                        `locationLongitude` REAL NOT NULL,
+                        `health` TEXT NOT NULL,
+                        `speciesId` TEXT,
+                        `speciesCommonName` TEXT,
+                        `speciesScientificName` TEXT,
+                        `environmentRequirementsJson` TEXT,
+                        `photosJson` TEXT,
+                        `createdAt` TEXT NOT NULL,
+                        `lastUpdated` TEXT NOT NULL,
+                        `fetchedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_plant_cache_cropId` ON `plant_cache` (`cropId`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_plant_cache_name` ON `plant_cache` (`name`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_plant_cache_lastUpdated` ON `plant_cache` (`lastUpdated`)"
+                )
+            }
+        }
+
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `forecast_cache` (
+                        `scopeKey` TEXT NOT NULL,
+                        `range` TEXT NOT NULL,
+                        `json` TEXT NOT NULL,
+                        `fetchedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`scopeKey`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `alert_cache` (
+                        `id` TEXT NOT NULL,
+                        `cropId` TEXT NOT NULL,
+                        `cropName` TEXT NOT NULL,
+                        `plantId` TEXT NOT NULL,
+                        `plantName` TEXT NOT NULL,
+                        `date` TEXT NOT NULL,
+                        `metric` TEXT NOT NULL,
+                        `condition` TEXT NOT NULL,
+                        `observed` REAL NOT NULL,
+                        `limitValue` REAL NOT NULL,
+                        `unit` TEXT NOT NULL,
+                        `severity` TEXT NOT NULL,
+                        `message` TEXT NOT NULL,
+                        `generatedAt` TEXT NOT NULL,
+                        `fetchedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_alert_cache_cropId` ON `alert_cache` (`cropId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_alert_cache_date` ON `alert_cache` (`date`)")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `seen_alerts` (
+                        `alertId` TEXT NOT NULL,
+                        `seenAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`alertId`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `plant_cache` ADD COLUMN `thumbnailUrl` TEXT")
+            }
+        }
+
         @Volatile
         private var instance: AgroClimaDatabase? = null
 
@@ -159,7 +273,11 @@ abstract class AgroClimaDatabase : RoomDatabase() {
                         MIGRATION_1_2,
                         MIGRATION_2_3,
                         MIGRATION_3_4,
-                        MIGRATION_4_5
+                        MIGRATION_4_5,
+                        MIGRATION_5_6,
+                        MIGRATION_6_7,
+                        MIGRATION_7_8,
+                        MIGRATION_8_9
                     )
                     .build()
                     .also { instance = it }

@@ -228,7 +228,11 @@ class AgroClimaDatabaseTest {
             AgroClimaDatabase.MIGRATION_1_2,
             AgroClimaDatabase.MIGRATION_2_3,
             AgroClimaDatabase.MIGRATION_3_4,
-            AgroClimaDatabase.MIGRATION_4_5
+            AgroClimaDatabase.MIGRATION_4_5,
+            AgroClimaDatabase.MIGRATION_5_6,
+            AgroClimaDatabase.MIGRATION_6_7,
+            AgroClimaDatabase.MIGRATION_7_8,
+            AgroClimaDatabase.MIGRATION_8_9
         )
             .build()
         try {
@@ -236,6 +240,16 @@ class AgroClimaDatabaseTest {
             assertEquals(samplePlant, migrated.plantDao().observeById(samplePlant.id).first())
             assertEquals(0, migrated.pendingUploadDao().countPending("CROP", "missing"))
             assertNull(migrated.userDao().getProfile())
+            val plantCacheColumns = mutableSetOf<String>()
+            migrated.openHelper.readableDatabase
+                .query("PRAGMA table_info(`plant_cache`)")
+                .use { cursor ->
+                    val nameColumn = cursor.getColumnIndexOrThrow("name")
+                    while (cursor.moveToNext()) {
+                        plantCacheColumns += cursor.getString(nameColumn)
+                    }
+                }
+            assertEquals(true, plantCacheColumns.contains("thumbnailUrl"))
             migrated.userDao().upsert(sampleUser)
             assertEquals(sampleUser, migrated.userDao().getProfile())
         } finally {

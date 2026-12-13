@@ -4,6 +4,7 @@ import {
   throwIfInvalid,
   rejectUnknownFields,
   readString,
+  readNullableString,
   readNumber,
   readBoolean,
   readEnum,
@@ -15,7 +16,8 @@ import {
 const URGENCY_LEVELS = ['low', 'medium', 'high', 'so_high'];
 const FORECAST_RANGES = { day: 1, week: 7 };
 const MAX_FORECAST_DAYS = 16;
-const PROFILE_FIELDS = ['firstName', 'lastName', 'alerts', 'city', 'country'];
+const PROFILE_FIELDS = ['firstName', 'lastName', 'city', 'country'];
+const PREFERENCE_FIELDS = ['alerts', 'notifyOnImprovement', 'notifyOnWorsening', 'minUrgency'];
 
 export const validateRegistration = (body) => {
   const data = ensureObject(body);
@@ -65,9 +67,8 @@ export const validateProfileUpdate = (body) => {
   const candidate = {
     firstName: readString(data, 'firstName', issues, { max: 50 }),
     lastName: readString(data, 'lastName', issues, { max: 50 }),
-    alerts: readBoolean(data, 'alerts', issues),
-    city: readString(data, 'city', issues, { max: 100 }),
-    country: readString(data, 'country', issues, { max: 100 }),
+    city: readNullableString(data, 'city', issues, { max: 100 }),
+    country: readNullableString(data, 'country', issues, { max: 100 }),
   };
 
   const fields = Object.fromEntries(
@@ -129,6 +130,47 @@ export const validatePreferences = (body) => {
 
   throwIfInvalid(issues);
   return preferences;
+};
+
+export const validatePreferencesPatch = (body) => {
+  const data = ensureObject(body);
+  const issues = [];
+
+  rejectUnknownFields(data, PREFERENCE_FIELDS, issues);
+
+  const readPatchBoolean = (field) => {
+    if (data[field] === null) {
+      issues.push({ field, issue: 'Must be a boolean' });
+      return undefined;
+    }
+    return readBoolean(data, field, issues);
+  };
+  const readPatchUrgency = () => {
+    if (data.minUrgency === null) {
+      issues.push({
+        field: 'minUrgency',
+        issue: `Must be one of: ${URGENCY_LEVELS.join(', ')}`,
+      });
+      return undefined;
+    }
+    return readEnum(data, 'minUrgency', issues, URGENCY_LEVELS);
+  };
+  const candidate = {
+    alerts: readPatchBoolean('alerts'),
+    notifyOnImprovement: readPatchBoolean('notifyOnImprovement'),
+    notifyOnWorsening: readPatchBoolean('notifyOnWorsening'),
+    minUrgency: readPatchUrgency(),
+  };
+  const fields = Object.fromEntries(
+    Object.entries(candidate).filter(([, value]) => value !== undefined),
+  );
+
+  if (issues.length === 0 && Object.keys(fields).length === 0) {
+    issues.push({ field: 'body', issue: 'At least one field is required' });
+  }
+
+  throwIfInvalid(issues);
+  return fields;
 };
 
 export const validateForecastQuery = (query) => {

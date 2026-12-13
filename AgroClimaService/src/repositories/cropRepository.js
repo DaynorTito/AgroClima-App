@@ -4,6 +4,8 @@ import { HEALTH_LEVELS } from '../constants/healthLevels.js';
 
 const HEALTH_RANK_SQL = `(SELECT COALESCE(MAX(FIELD(p.health, ${HEALTH_LEVELS.map((level) => `'${level}'`).join(', ')})), 1) FROM plants AS p WHERE p.crop_id = Crop.id)`;
 const PLANT_COUNT_SQL = '(SELECT COUNT(*) FROM plants AS p WHERE p.crop_id = Crop.id)';
+const THUMBNAIL_SQL =
+  '(SELECT photo.url FROM crop_photos AS photo WHERE photo.crop_id = Crop.id ORDER BY photo.uploaded_at ASC, photo.id ASC LIMIT 1)';
 
 const SORT_ATTRIBUTES = {
   name: 'name',
@@ -20,7 +22,7 @@ const escapeLike = (value) => value.replace(/[\\%_]/g, '\\$&');
 const duplicateName = () =>
   new AppError(409, 'ALREADY_EXISTS', 'A crop with this name already exists');
 
-export const createCropRepository = ({ sequelize, Crop, CropMember, Plant }) => ({
+export const createCropRepository = ({ sequelize, Crop, CropMember, CropPhoto, Plant }) => ({
   async create(data) {
     try {
       return toPlain(await Crop.create(data));
@@ -43,7 +45,7 @@ export const createCropRepository = ({ sequelize, Crop, CropMember, Plant }) => 
     if (!crop) {
       return null;
     }
-    const [plants, members] = await Promise.all([
+    const [plants, members, photos] = await Promise.all([
       Plant.findAll({
         where: { cropId: id },
         attributes: ['id'],
@@ -57,11 +59,19 @@ export const createCropRepository = ({ sequelize, Crop, CropMember, Plant }) => 
         attributes: ['userId'],
         order: [['sharedAt', 'ASC']],
       }),
+      CropPhoto.findAll({
+        where: { cropId: id },
+        order: [
+          ['uploadedAt', 'ASC'],
+          ['id', 'ASC'],
+        ],
+      }),
     ]);
     return {
       ...toPlain(crop),
       plantIds: plants.map((plant) => plant.id),
       memberIds: members.map((member) => member.userId),
+      photos: photos.map(toPlain),
     };
   },
 
@@ -95,6 +105,7 @@ export const createCropRepository = ({ sequelize, Crop, CropMember, Plant }) => 
         include: [
           [literal(PLANT_COUNT_SQL), 'plantCount'],
           [literal(HEALTH_RANK_SQL), 'healthRank'],
+          [literal(THUMBNAIL_SQL), 'thumbnailUrl'],
         ],
       },
       where: { [Op.and]: conditions },
@@ -128,6 +139,33 @@ export const createCropRepository = ({ sequelize, Crop, CropMember, Plant }) => 
 
   async updateLocation(id, locationLatitude, locationLongitude) {
     await Crop.update({ locationLatitude, locationLongitude }, { where: { id } });
+  },
+
+  async listPhotos(cropId) {
+    const photos = await CropPhoto.findAll({
+      where: { cropId },
+      order: [
+        ['uploadedAt', 'ASC'],
+        ['id', 'ASC'],
+      ],
+    });
+    return photos.map(toPlain);
+  },
+
+  async countPhotos(cropId) {
+    return CropPhoto.count({ where: { cropId } });
+  },
+
+  async createPhotos(photos) {
+    return (await CropPhoto.bulkCreate(photos)).map(toPlain);
+  },
+
+  async findPhoto(cropId, photoId) {
+    return toPlain(await CropPhoto.findOne({ where: { cropId, id: photoId } }));
+  },
+
+  async deletePhotoById(photoId) {
+    await CropPhoto.destroy({ where: { id: photoId } });
   },
 
   async deleteById(id, { deletePlants }) {

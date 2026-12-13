@@ -10,6 +10,7 @@ import {
   toPlantSummary,
   toPlantDetail,
 } from '../presenters/plantPresenter.js';
+import { toPlantCare } from '../presenters/speciesPresenter.js';
 import { validateForecastQuery } from '../validators/userValidator.js';
 
 const plantIdOf = (req) => validateUuidParam(req.params.plantId, 'plantId');
@@ -48,6 +49,15 @@ export const createPlantController = ({ plantService }) => ({
     const { days } = validateForecastQuery(req.query);
     const result = await plantService.getAlerts(req.user.id, plantIdOf(req), days);
     res.json({ message: 'Climate alerts retrieved successfully', error: null, ...result });
+  },
+
+  getCare: async (req, res) => {
+    const species = await plantService.getCare(req.user.id, plantIdOf(req));
+    res.json({
+      message: 'Plant care retrieved successfully',
+      error: null,
+      care: toPlantCare(species),
+    });
   },
 
   update: async (req, res) => {

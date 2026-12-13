@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/alerts_refresh"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:id="@+id/alerts_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/alerts_filter_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="@dimen/screen_horizontal_margin"
+                android:paddingEnd="@dimen/screen_horizontal_margin"
+                app:checkedButton="@id/alerts_filter_all"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/alerts_filter_all"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/button_height"
+                    android:layout_weight="1"
+                    android:checkable="true"
+                    android:text="@string/alerts_chip_all" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/alerts_filter_unseen"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/button_height"
+                    android:layout_weight="1"
+                    android:checkable="true"
+                    android:text="@string/alerts_chip_unseen" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <TextView
+                android:id="@+id/alerts_updated"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="@dimen/screen_horizontal_margin"
+                android:paddingTop="@dimen/list_item_spacing"
+                android:paddingEnd="@dimen/screen_horizontal_margin"
+                android:textAppearance="@style/TextAppearance.AgroClima.BodySmall"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/alerts_list"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:padding="@dimen/list_item_spacing" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/alerts_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="@dimen/section_spacing"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="@dimen/icon_size_empty_error"
+                android:layout_height="@dimen/icon_size_empty_error"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_check_circle" />
+
+            <TextView
+                android:id="@+id/alerts_empty_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/field_spacing"
+                android:gravity="center"
+                android:text="@string/alerts_empty"
+                android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/alerts_progress"
+            android:layout_width="@dimen/icon_size_weather"
+            android:layout_height="@dimen/icon_size_weather"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/alerts_error"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="@dimen/section_spacing"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/error_generic"
+                android:textAppearance="@style/TextAppearance.AgroClima.Body" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/alerts_retry"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/button_height"
+                android:layout_marginTop="@dimen/field_spacing"
+                android:text="@string/common_retry" />
+        </LinearLayout>
+    </FrameLayout>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

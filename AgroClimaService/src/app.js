@@ -6,6 +6,7 @@ import { createPlantRoutes } from './routes/plantRoutes.js';
 import { notFound } from './middlewares/notFound.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { createCropRoutes } from './routes/cropRoutes.js';
+import { createSpeciesRoutes } from './routes/speciesRoutes.js';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './docs/swaggerSpec.js';
 
@@ -23,6 +24,7 @@ export const createApp = () => {
     createUserRoutes(container),
     createPlantRoutes(container),
     createCropRoutes(container),
+    createSpeciesRoutes(container),
 
   );
   app.use(notFound);

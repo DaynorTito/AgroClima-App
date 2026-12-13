@@ -1,7 +1,8 @@
 import { UniqueConstraintError } from 'sequelize';
 import { AppError } from '../errors/AppError.js';
 
-const PROFILE_FIELDS = ['firstName', 'lastName', 'alerts', 'city', 'country'];
+const PROFILE_FIELDS = ['firstName', 'lastName', 'city', 'country'];
+const PREFERENCE_FIELDS = ['alerts', 'notifyOnImprovement', 'notifyOnWorsening', 'minUrgency'];
 
 const toPlain = (instance) => (instance ? instance.get({ plain: true }) : null);
 
@@ -56,11 +57,12 @@ export const createUserRepository = ({ User }) => ({
     );
   },
 
-  async updatePreferences(id, { alerts, notifyOnImprovement, notifyOnWorsening, minUrgency }) {
-    await User.update(
-      { alerts, notifyOnImprovement, notifyOnWorsening, minUrgency },
-      { where: { id } },
-    );
+  async updatePreferences(id, fields) {
+    const values = pick(fields, PREFERENCE_FIELDS);
+    if (Object.keys(values).length === 0) {
+      return;
+    }
+    await User.update(values, { where: { id } });
   },
 
   async deleteById(id) {

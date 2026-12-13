@@ -15,6 +15,7 @@ export const createUserRoutes = ({ userController, authenticate }) => {
 
   router.get('/users/me/alert-preferences', authenticate, userController.getPreferences);
   router.put('/users/me/alert-preferences', authenticate, userController.updatePreferences);
+  router.patch('/users/me/alert-preferences', authenticate, userController.patchPreferences);
 
   return router;
 };

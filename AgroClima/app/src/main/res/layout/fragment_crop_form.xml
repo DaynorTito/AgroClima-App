@@ -57,6 +57,12 @@
                     android:minLines="3" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <com.example.agroclima.ui.photos.PhotoPickerRow
+                android:id="@+id/crop_photo_picker_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/field_spacing" />
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

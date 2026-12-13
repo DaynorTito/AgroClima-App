@@ -27,6 +27,45 @@
         android:id="@+id/action_global_species_search"
         app:destination="@id/speciesSearchFragment" />
 
+    <action
+        android:id="@+id/action_global_alert_details"
+        app:destination="@id/alertDetailsFragment">
+        <argument
+            android:name="alertId"
+            app:argType="string" />
+    </action>
+
+    <action
+        android:id="@+id/action_global_crop_details"
+        app:destination="@id/cropDetailsFragment">
+        <argument
+            android:name="cropId"
+            app:argType="string" />
+        <argument
+            android:name="initialTab"
+            app:argType="string"
+            android:defaultValue="PLANTS" />
+        <argument
+            android:name="showCropCreated"
+            app:argType="boolean"
+            android:defaultValue="false" />
+    </action>
+
+    <action
+        android:id="@+id/action_global_crop_form"
+        app:destination="@id/cropFormFragment">
+        <argument
+            android:name="cropId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+        <argument
+            android:name="draftId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </action>
+
     <fragment
         android:id="@+id/splashFragment"
         android:name="com.example.agroclima.ui.auth.SplashFragment"
@@ -55,7 +94,7 @@
 
     <fragment
         android:id="@+id/homeFragment"
-        android:name="com.example.agroclima.ui.placeholder.PlaceholderFragment"
+        android:name="com.example.agroclima.ui.home.HomeFragment"
         android:label="@string/nav_home" />
 
     <fragment
@@ -172,21 +211,64 @@
                 android:defaultValue="@null" />
         </action>
         <action
-            android:id="@+id/action_cropDetails_to_plantManagementPlaceholder"
-            app:destination="@id/plantManagementPlaceholderFragment">
+            android:id="@+id/action_cropDetails_to_plantForm"
+            app:destination="@id/plantFormFragment">
             <argument
                 android:name="cropId"
+                app:argType="string" />
+            <argument
+                android:name="plantId"
+                app:argType="string"
+                app:nullable="true"
+                android:defaultValue="@null" />
+        </action>
+        <action
+            android:id="@+id/action_cropDetails_to_plantDetails"
+            app:destination="@id/plantDetailsFragment">
+            <argument
+                android:name="cropId"
+                app:argType="string" />
+            <argument
+                android:name="plantId"
                 app:argType="string" />
         </action>
     </fragment>
 
     <fragment
-        android:id="@+id/plantManagementPlaceholderFragment"
-        android:name="com.example.agroclima.ui.placeholder.PlaceholderFragment"
-        android:label="@string/tab_plants">
+        android:id="@+id/plantFormFragment"
+        android:name="com.example.agroclima.ui.plant.PlantFormFragment"
+        android:label="@string/plant_add_title">
         <argument
             android:name="cropId"
             app:argType="string" />
+        <argument
+            android:name="plantId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/plantDetailsFragment"
+        android:name="com.example.agroclima.ui.plant.PlantDetailsFragment"
+        android:label="@string/plant_details_title">
+        <argument
+            android:name="cropId"
+            app:argType="string" />
+        <argument
+            android:name="plantId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_plantDetails_to_plantForm"
+            app:destination="@id/plantFormFragment">
+            <argument
+                android:name="cropId"
+                app:argType="string" />
+            <argument
+                android:name="plantId"
+                app:argType="string"
+                app:nullable="true" />
+        </action>
     </fragment>
 
     <fragment
@@ -196,8 +278,32 @@
 
     <fragment
         android:id="@+id/alertsFragment"
-        android:name="com.example.agroclima.ui.placeholder.PlaceholderFragment"
-        android:label="@string/nav_alerts" />
+        android:name="com.example.agroclima.ui.alerts.AlertListFragment"
+        android:label="@string/alerts_title" />
+
+    <fragment
+        android:id="@+id/alertDetailsFragment"
+        android:name="com.example.agroclima.ui.alerts.AlertDetailsFragment"
+        android:label="@string/alert_title_screen">
+        <argument
+            android:name="alertId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_alertDetails_to_cropDetails"
+            app:destination="@id/cropDetailsFragment">
+            <argument
+                android:name="cropId"
+                app:argType="string" />
+            <argument
+                android:name="initialTab"
+                app:argType="string"
+                android:defaultValue="ADVICE" />
+            <argument
+                android:name="showCropCreated"
+                app:argType="boolean"
+                android:defaultValue="false" />
+        </action>
+    </fragment>
 
     <fragment
         android:id="@+id/profileFragment"

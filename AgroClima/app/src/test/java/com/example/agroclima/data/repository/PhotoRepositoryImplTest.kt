@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import okhttp3.MultipartBody
+import retrofit2.Response
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,10 +21,13 @@ class PhotoRepositoryImplTest {
     @Test
     fun enqueueUploadsCreatesPendingRowsWithOwnerAndFiles() = runBlocking {
         val dao = FakePendingUploadDao()
+        val scheduled = mutableListOf<Pair<PhotoOwnerType, String>>()
         val repository = PhotoRepositoryImpl(
             FakePhotoApi(),
-            dao
-        ) { 123L }
+            dao,
+            { ownerType, ownerId -> scheduled += ownerType to ownerId },
+            { 123L }
+        )
 
         val uploads = repository.enqueueUploads(
             PhotoOwnerType.CROP,
@@ -39,12 +43,13 @@ class PhotoRepositoryImplTest {
         assertTrue(dao.rows[0].filePath.endsWith("one.jpg"))
         assertEquals(123L, dao.rows[0].createdAt)
         assertEquals(2, repository.countPending(PhotoOwnerType.CROP, "crop-1"))
+        assertEquals(listOf(PhotoOwnerType.CROP to "crop-1"), scheduled)
     }
 
     @Test
     fun deleteUploadedPhotoUsesOwnerEndpoint() = runBlocking {
         val api = FakePhotoApi()
-        val repository = PhotoRepositoryImpl(api, FakePendingUploadDao())
+        val repository = PhotoRepositoryImpl(api, FakePendingUploadDao(), { _, _ -> })
 
         val cropResult = repository.deleteUploadedPhoto(
             PhotoOwnerType.CROP,
@@ -61,6 +66,60 @@ class PhotoRepositoryImplTest {
         assertTrue(plantResult is AppResult.Success)
         assertEquals("crop-1/photo-1", api.deletedCrop)
         assertEquals("plant-1/photo-2", api.deletedPlant)
+    }
+
+    @Test
+    fun retryFailedResetsRowsAndSchedulesOwnerWork() = runBlocking {
+        val dao = FakePendingUploadDao().apply {
+            rows += pendingUpload(status = "FAILED", attempts = 4)
+        }
+        val scheduled = mutableListOf<Pair<PhotoOwnerType, String>>()
+        val repository = PhotoRepositoryImpl(
+            FakePhotoApi(),
+            dao,
+            { ownerType, ownerId -> scheduled += ownerType to ownerId }
+        )
+
+        repository.retryFailed(PhotoOwnerType.PLANT, "plant-1")
+
+        assertEquals("PENDING", dao.rows.single().status)
+        assertEquals(0, dao.rows.single().attempts)
+        assertEquals(null, dao.rows.single().lastErrorCode)
+        assertEquals(listOf(PhotoOwnerType.PLANT to "plant-1"), scheduled)
+    }
+
+    @Test
+    fun countUnuploadedIncludesFailedRows() = runBlocking {
+        val dao = FakePendingUploadDao().apply {
+            rows += pendingUpload(status = "PENDING")
+            rows += pendingUpload(id = "upload-2", status = "FAILED")
+        }
+        val repository = PhotoRepositoryImpl(FakePhotoApi(), dao, { _, _ -> })
+
+        assertEquals(2, repository.countUnuploaded(PhotoOwnerType.PLANT, "plant-1"))
+    }
+
+    @Test
+    fun removePendingDeletesOnlyLocalRowAndFile() = runBlocking {
+        val directory = File.createTempFile("photo-test-", "").apply {
+            delete()
+            resolve("files/pending_photos").mkdirs()
+        }.resolve("files/pending_photos")
+        val file = File(directory, "pending.jpg").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        val dao = FakePendingUploadDao().apply {
+            rows += pendingUpload().copy(filePath = file.absolutePath)
+        }
+        val api = FakePhotoApi()
+        val repository = PhotoRepositoryImpl(api, dao, { _, _ -> })
+
+        repository.removePending("upload-1")
+
+        assertTrue(dao.rows.isEmpty())
+        assertTrue(!file.exists())
+        assertEquals(null, api.deletedCrop)
+        assertEquals(null, api.deletedPlant)
+        directory.parentFile?.parentFile?.deleteRecursively()
+        Unit
     }
 
     private class FakePendingUploadDao : PendingUploadDao {
@@ -84,6 +143,9 @@ class PhotoRepositoryImplTest {
                     it.status == "PENDING"
             }
 
+        override suspend fun countUnuploaded(ownerType: String, ownerId: String): Int =
+            rows.count { it.ownerType == ownerType && it.ownerId == ownerId }
+
         override suspend fun takePending(
             ownerType: String,
             ownerId: String,
@@ -97,6 +159,26 @@ class PhotoRepositoryImplTest {
 
         override suspend fun insertAll(uploads: List<PendingUploadEntity>) {
             rows.addAll(uploads)
+            state.value = rows.toList()
+        }
+
+        override suspend fun findById(id: String): PendingUploadEntity? =
+            rows.firstOrNull { it.id == id }
+
+        override suspend fun retryFailed(ownerType: String, ownerId: String) {
+            rows.indices.forEach { index ->
+                val upload = rows[index]
+                if (upload.ownerType == ownerType &&
+                    upload.ownerId == ownerId &&
+                    upload.status == "FAILED"
+                ) {
+                    rows[index] = upload.copy(
+                        status = "PENDING",
+                        attempts = 0,
+                        lastErrorCode = null
+                    )
+                }
+            }
             state.value = rows.toList()
         }
 
@@ -142,7 +224,7 @@ class PhotoRepositoryImplTest {
         override suspend fun uploadPlantPhotos(
             plantId: String,
             photos: List<MultipartBody.Part>
-        ): PhotoEnvelopeDto = PhotoEnvelopeDto(emptyList())
+        ): Response<PhotoEnvelopeDto> = Response.success(PhotoEnvelopeDto(emptyList()))
 
         override suspend fun deletePlantPhoto(
             plantId: String,
@@ -154,7 +236,7 @@ class PhotoRepositoryImplTest {
         override suspend fun uploadCropPhotos(
             cropId: String,
             photos: List<MultipartBody.Part>
-        ): PhotoEnvelopeDto = PhotoEnvelopeDto(emptyList())
+        ): Response<PhotoEnvelopeDto> = Response.success(PhotoEnvelopeDto(emptyList()))
 
         override suspend fun deleteCropPhoto(
             cropId: String,
@@ -162,5 +244,23 @@ class PhotoRepositoryImplTest {
         ) {
             deletedCrop = "$cropId/$photoId"
         }
+
+    }
+
+    private companion object {
+        fun pendingUpload(
+            id: String = "upload-1",
+            status: String = "PENDING",
+            attempts: Int = 0
+        ) = PendingUploadEntity(
+            id = id,
+            ownerType = PhotoOwnerType.PLANT.name,
+            ownerId = "plant-1",
+            filePath = "/tmp/$id.jpg",
+            status = status,
+            attempts = attempts,
+            lastErrorCode = "previous",
+            createdAt = 123L
+        )
     }
 }

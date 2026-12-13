@@ -4,6 +4,7 @@ import {
   validatePasswordChange,
   validateLocation,
   validatePreferences,
+  validatePreferencesPatch,
   validateForecastQuery,
 } from '../validators/userValidator.js';
 import {
@@ -82,6 +83,18 @@ export const createUserController = ({ userService, forecastService }) => ({
 
   updatePreferences: async (req, res) => {
     const user = await userService.updatePreferences(req.user.id, validatePreferences(req.body));
+    res.json({
+      message: 'Preferences updated successfully',
+      error: null,
+      preferences: toPreferences(user),
+    });
+  },
+
+  patchPreferences: async (req, res) => {
+    const user = await userService.updatePreferences(
+      req.user.id,
+      validatePreferencesPatch(req.body),
+    );
     res.json({
       message: 'Preferences updated successfully',
       error: null,

@@ -2,6 +2,7 @@ package com.example.agroclima.data.remote.api
 
 import com.example.agroclima.data.remote.dto.PhotoEnvelopeDto
 import okhttp3.MultipartBody
+import retrofit2.Response
 import retrofit2.http.DELETE
 import retrofit2.http.Multipart
 import retrofit2.http.POST
@@ -14,7 +15,7 @@ interface PhotoApi {
     suspend fun uploadPlantPhotos(
         @Path("plantId") plantId: String,
         @Part photos: List<MultipartBody.Part>
-    ): PhotoEnvelopeDto
+    ): Response<PhotoEnvelopeDto>
 
     @DELETE("plants/{plantId}/photos/{photoId}")
     suspend fun deletePlantPhoto(
@@ -27,7 +28,7 @@ interface PhotoApi {
     suspend fun uploadCropPhotos(
         @Path("cropId") cropId: String,
         @Part photos: List<MultipartBody.Part>
-    ): PhotoEnvelopeDto
+    ): Response<PhotoEnvelopeDto>
 
     @DELETE("crops/{cropId}/photos/{photoId}")
     suspend fun deleteCropPhoto(

@@ -9,8 +9,6 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.content.DialogInterface
-import android.widget.ImageView
-import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
@@ -20,20 +18,26 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
-import com.bumptech.glide.Glide
 import com.example.agroclima.R
 import com.example.agroclima.databinding.FragmentCropDetailsBinding
-import com.example.agroclima.databinding.ItemCropPhotoBinding
 import com.example.agroclima.domain.location.PickedLocation
 import com.example.agroclima.domain.model.CropDetail
-import com.example.agroclima.domain.model.CropPhoto
 import com.example.agroclima.domain.model.CropRole
 import com.example.agroclima.ui.common.appSavedStateViewModelFactory
+import com.example.agroclima.ui.photos.PhotoPickerController
+import com.example.agroclima.ui.photos.PhotoPickerItem
+import com.example.agroclima.ui.photos.PhotoPickerKind
+import com.example.agroclima.data.media.PhotoPreparationError
+import com.example.agroclima.domain.model.PhotoLimits
+import com.example.agroclima.domain.model.PendingUploadStatus
+import com.example.agroclima.domain.model.PendingUpload
+import com.example.agroclima.ui.photos.PhotoCarousel
+import com.example.agroclima.ui.photos.PhotoCarouselItem
+import com.example.agroclima.ui.plant.PlantResultKeys
+import com.example.agroclima.ui.plant.PlantsTabFragment
+import com.example.agroclima.ui.alerts.AlertListFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.tabs.TabLayoutMediator
@@ -42,13 +46,19 @@ import kotlinx.coroutines.launch
 class CropDetailsFragment : Fragment(R.layout.fragment_crop_details) {
     private var _binding: FragmentCropDetailsBinding? = null
     private val binding get() = requireNotNull(_binding)
+    private var lastFailedUploadIds = emptySet<String>()
     private val viewModel: CropDetailsViewModel by viewModels {
         appSavedStateViewModelFactory { container, savedState ->
-            CropDetailsViewModel(savedState, container.cropRepository)
+            CropDetailsViewModel(
+                savedState,
+                container.cropRepository,
+                container.photoRepository
+            )
         }
     }
-    private val photoAdapter = CropPhotoAdapter()
-    private var photoPageCallback: ViewPager2.OnPageChangeCallback? = null
+    private var photoCarousel: PhotoCarousel? = null
+    private var photoPickerController: PhotoPickerController? = null
+    private var tabPageCallback: ViewPager2.OnPageChangeCallback? = null
     private var tabsMediator: TabLayoutMediator? = null
 
     private val menuProvider = object : MenuProvider {
@@ -79,20 +89,41 @@ class CropDetailsFragment : Fragment(R.layout.fragment_crop_details) {
             }
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        photoPickerController =
+            PhotoPickerController(this, viewModel::addPhotos, ::showPhotoPreparationError)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentCropDetailsBinding.bind(view)
         setupTabs()
         setupPhotoPager()
-        binding.cropDetailsRefresh.setOnRefreshListener { viewModel.refresh() }
+        binding.cropPhotoAdd.setOnClickListener {
+            val state = viewModel.state.value
+            photoPickerController?.showSourceDialog(
+                PhotoLimits.MAX_PER_OWNER -
+                    (state.crop?.photos.orEmpty().size + state.pendingUploads.size)
+            )
+        }
+        binding.cropPhotoPendingRow.onRemovePhoto = ::removePendingPhoto
+        binding.cropPhotoPendingRow.onRetryUploads = viewModel::retryPhotoUploads
+        binding.cropDetailsRefresh.setOnRefreshListener {
+            viewModel.refresh()
+            refreshSelectedTab()
+        }
         requireActivity().addMenuProvider(menuProvider, viewLifecycleOwner, Lifecycle.State.RESUMED)
         observeEditResult()
+        observePlantResult()
         observeState()
     }
 
     override fun onDestroyView() {
-        photoPageCallback?.let(binding.cropPhotoPager::unregisterOnPageChangeCallback)
-        photoPageCallback = null
+        photoCarousel?.clear()
+        photoCarousel = null
+        tabPageCallback?.let(binding.cropTabPager::unregisterOnPageChangeCallback)
+        tabPageCallback = null
         tabsMediator?.detach()
         tabsMediator = null
         _binding = null
@@ -100,7 +131,7 @@ class CropDetailsFragment : Fragment(R.layout.fragment_crop_details) {
     }
 
     private fun setupTabs() {
-        binding.cropTabPager.adapter = CropDetailsPagerAdapter(this)
+        binding.cropTabPager.adapter = CropDetailsPagerAdapter(this, viewModel.cropId)
         tabsMediator = TabLayoutMediator(binding.cropTabs, binding.cropTabPager) { tab, position ->
             tab.setText(
                 when (position) {
@@ -110,22 +141,29 @@ class CropDetailsFragment : Fragment(R.layout.fragment_crop_details) {
                 }
             )
         }.also { it.attach() }
-        binding.cropTabPager.registerOnPageChangeCallback(
-            object : ViewPager2.OnPageChangeCallback() {
-                override fun onPageSelected(position: Int) {
-                    viewModel.selectTab(position)
-                }
+        tabPageCallback = object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                viewModel.selectTab(position)
             }
-        )
+        }.also {
+            binding.cropTabPager.registerOnPageChangeCallback(it)
+        }
     }
 
     private fun setupPhotoPager() {
-        binding.cropPhotoPager.adapter = photoAdapter
-        photoPageCallback = object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                updatePhotoDots(photoAdapter.itemCount, position)
+        photoCarousel = PhotoCarousel(
+            binding.cropPhotoPager,
+            binding.cropPhotoDots,
+            binding.cropPhotoPlaceholder
+        ).also { carousel ->
+            carousel.setOnPhotoLongClick { photo ->
+                if (!photo.isLocalFile &&
+                    viewModel.state.value.crop?.role == CropRole.OWNER
+                ) {
+                    showPhotoDeleteConfirmation(photo.id)
+                }
             }
-        }.also(binding.cropPhotoPager::registerOnPageChangeCallback)
+        }
     }
 
     private fun observeEditResult() {
@@ -135,6 +173,7 @@ class CropDetailsFragment : Fragment(R.layout.fragment_crop_details) {
                 if (result == CropFormResultKeys.UPDATED) {
                     handle.remove<String>(CropFormResultKeys.RESULT)
                     viewModel.refresh()
+                    refreshSelectedTab()
                     Snackbar.make(
                         binding.root,
                         R.string.crop_updated,
@@ -143,6 +182,30 @@ class CropDetailsFragment : Fragment(R.layout.fragment_crop_details) {
                 }
             }
         }
+    }
+
+    private fun observePlantResult() {
+        val handle = findNavController().currentBackStackEntry?.savedStateHandle ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            handle.getStateFlow<String?>(PlantResultKeys.RESULT, null).collect { result ->
+                val message = when (result) {
+                    PlantResultKeys.ADDED -> R.string.plant_added
+                    PlantResultKeys.ADDED_MISSING_ID -> R.string.plant_added_missing_id
+                    PlantResultKeys.DELETED -> R.string.plant_deleted
+                    else -> return@collect
+                }
+                handle.remove<String>(PlantResultKeys.RESULT)
+                viewModel.refresh()
+                refreshSelectedTab()
+                Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun refreshSelectedTab() {
+        childFragmentManager.fragments
+            .filterIsInstance<CropDetailsTabContent>()
+            .forEach(CropDetailsTabContent::refreshTab)
     }
 
     private fun observeState() {
@@ -155,6 +218,7 @@ class CropDetailsFragment : Fragment(R.layout.fragment_crop_details) {
     }
 
     private fun render(state: CropDetailsViewModel.CropDetailsUiState) = with(binding) {
+        showUploadFailure(state.pendingUploads)
         cropDetailsRefresh.isRefreshing = state.isRefreshing
         cropDetailsProgress.visibility =
             if (state.isLoading && state.crop == null) View.VISIBLE else View.GONE
@@ -164,14 +228,14 @@ class CropDetailsFragment : Fragment(R.layout.fragment_crop_details) {
         cropDetailsRetry.visibility =
             if (state.error && state.crop == null) View.VISIBLE else View.GONE
         cropDetailsRetry.setOnClickListener { viewModel.refresh() }
-        state.crop?.let(::renderCrop)
+        state.crop?.let { renderCrop(it, state.pendingUploads) }
         if (cropTabPager.currentItem != state.selectedTab) {
             cropTabPager.setCurrentItem(state.selectedTab, false)
         }
         (requireActivity() as? MenuHost)?.invalidateMenu()
     }
 
-    private fun renderCrop(crop: CropDetail) = with(binding) {
+    private fun renderCrop(crop: CropDetail, pendingUploads: List<PendingUpload>) = with(binding) {
         requireActivity().findViewById<com.google.android.material.appbar.MaterialToolbar>(
             R.id.toolbar
         ).title = crop.name
@@ -197,11 +261,14 @@ class CropDetailsFragment : Fragment(R.layout.fragment_crop_details) {
                 crop.lastUpdated.toEpochMilli()
             )
         )
-        cropPhotoPlaceholder.contentDescription =
-            getString(R.string.crop_placeholder_description, crop.name)
         cropDescription.text = crop.description.orEmpty()
         cropDescription.visibility =
             if (crop.description.isNullOrBlank()) View.GONE else View.VISIBLE
+        cropPhotoAdd.visibility =
+            if (crop.role == CropRole.OWNER &&
+                crop.photos.size + pendingUploads.size <
+                PhotoLimits.MAX_PER_OWNER
+            ) View.VISIBLE else View.GONE
         cropSummary.text = getString(
             R.string.crop_summary,
             crop.plantCount,
@@ -215,39 +282,33 @@ class CropDetailsFragment : Fragment(R.layout.fragment_crop_details) {
                 null
             )
         )
-        photoAdapter.submitList(crop.photos)
-        cropPhotoPager.visibility = if (crop.photos.isEmpty()) View.GONE else View.VISIBLE
-        cropPhotoPlaceholder.visibility = if (crop.photos.isEmpty()) View.VISIBLE else View.GONE
-        cropPhotoDots.visibility = if (crop.photos.size > 1) View.VISIBLE else View.GONE
-        updatePhotoDots(crop.photos.size, cropPhotoPager.currentItem)
-    }
-
-    private fun updatePhotoDots(count: Int, selectedPosition: Int) {
-        with(binding) {
-            cropPhotoDots.removeAllViews()
-            if (count < 2) return
-            val size = resources.getDimensionPixelSize(R.dimen.crop_photo_dot_size)
-            val spacing = resources.getDimensionPixelSize(R.dimen.crop_photo_dot_spacing)
-            repeat(count) { index ->
-                val dot = ImageView(requireContext()).apply {
-                    contentDescription = null
-                    setBackgroundResource(
-                        if (index == selectedPosition) {
-                            R.drawable.bg_crop_photo_dot_selected
-                        } else {
-                            R.drawable.bg_crop_photo_dot
-                        }
-                    )
-                }
-                cropPhotoDots.addView(
-                    dot,
-                    LinearLayout.LayoutParams(size, size).apply {
-                        marginStart = spacing
-                        marginEnd = spacing
-                    }
-                )
+        val carouselItems = crop.photos.map { PhotoCarouselItem(it.id, it.url) } +
+            pendingUploads.map { upload ->
+                PhotoCarouselItem(upload.id, upload.filePath, isLocalFile = true)
             }
+        photoCarousel?.render(
+            carouselItems,
+            R.drawable.ic_crops_outline,
+            getString(R.string.crop_placeholder_description, crop.name)
+        )
+        val pendingItems = pendingUploads.map { upload ->
+            PhotoPickerItem(
+                upload.id,
+                upload.filePath,
+                true,
+                PhotoPickerKind.PENDING,
+                upload.status == PendingUploadStatus.FAILED
+            )
         }
+        cropPhotoPendingRow.render(
+            pendingItems,
+            canAdd = false,
+            hasFailedUploads = pendingUploads.any {
+                it.status == PendingUploadStatus.FAILED
+            }
+        )
+        cropPhotoPendingRow.visibility =
+            if (pendingItems.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun handleEvent(event: CropDetailsViewModel.CropDetailsEvent) {
@@ -272,6 +333,12 @@ class CropDetailsFragment : Fragment(R.layout.fragment_crop_details) {
                 showEntryError(R.string.crop_details_error_not_found)
             CropDetailsViewModel.CropDetailsEvent.GenericFailure ->
                 Snackbar.make(binding.root, R.string.error_generic, Snackbar.LENGTH_LONG).show()
+            CropDetailsViewModel.CropDetailsEvent.PhotoDeleted ->
+                Snackbar.make(binding.root, R.string.photo_deleted, Snackbar.LENGTH_LONG).show()
+            CropDetailsViewModel.CropDetailsEvent.PhotoLimitReached ->
+                Snackbar.make(binding.root, R.string.photo_error_limit, Snackbar.LENGTH_LONG).show()
+            CropDetailsViewModel.CropDetailsEvent.PhotoOperationFailed ->
+                Snackbar.make(binding.root, R.string.error_generic, Snackbar.LENGTH_LONG).show()
         }
     }
 
@@ -290,6 +357,43 @@ class CropDetailsFragment : Fragment(R.layout.fragment_crop_details) {
         dialog.show()
     }
 
+    private fun showPhotoDeleteConfirmation(photoId: String) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.photo_dialog_delete_title)
+            .setMessage(R.string.photo_dialog_delete_body)
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_delete) { _, _ ->
+                viewModel.deleteUploadedPhoto(photoId)
+            }
+            .show()
+    }
+
+    private fun showUploadFailure(uploads: List<PendingUpload>) {
+        val failedIds = uploads.filter { it.status == PendingUploadStatus.FAILED }
+            .mapTo(mutableSetOf()) { it.id }
+        if (failedIds.any { it !in lastFailedUploadIds }) {
+            Snackbar.make(binding.root, R.string.photo_upload_failed, Snackbar.LENGTH_INDEFINITE)
+                .setAction(R.string.common_retry) { viewModel.retryPhotoUploads() }
+                .show()
+        }
+        lastFailedUploadIds = failedIds
+    }
+
+    private fun removePendingPhoto(item: PhotoPickerItem) {
+        if (item.kind == PhotoPickerKind.PENDING) viewModel.removePendingPhoto(item.id)
+    }
+
+    private fun showPhotoPreparationError(error: PhotoPreparationError?) {
+        val message = when (error) {
+            PhotoPreparationError.UNSUPPORTED_TYPE -> R.string.photo_error_type
+            PhotoPreparationError.INVALID_IMAGE -> R.string.photo_error_invalid
+            PhotoPreparationError.TOO_LARGE -> R.string.photo_error_too_large
+            PhotoPreparationError.LIMIT_REACHED -> R.string.photo_error_limit
+            null -> R.string.photo_error_prepare
+        }
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+    }
+
     private fun showCreatedPrompt() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.crop_created_title)
@@ -297,8 +401,9 @@ class CropDetailsFragment : Fragment(R.layout.fragment_crop_details) {
             .setNegativeButton(R.string.crop_created_later, null)
             .setPositiveButton(R.string.crop_created_add_plant) { _, _ ->
                 findNavController().navigate(
-                    CropDetailsFragmentDirections.actionCropDetailsToPlantManagementPlaceholder(
-                        viewModel.cropId
+                    CropDetailsFragmentDirections.actionCropDetailsToPlantForm(
+                        viewModel.cropId,
+                        null
                     )
                 )
             }
@@ -322,18 +427,16 @@ class CropDetailsFragment : Fragment(R.layout.fragment_crop_details) {
 }
 
 private class CropDetailsPagerAdapter(
-    fragment: Fragment
+    fragment: Fragment,
+    private val cropId: String
 ) : FragmentStateAdapter(fragment) {
     override fun getItemCount(): Int = 3
 
-    override fun createFragment(position: Int): Fragment =
-        CropDetailsTabFragment.newInstance(
-            when (position) {
-                0 -> R.string.crop_tab_pending
-                1 -> R.string.crop_tab_pending
-                else -> R.string.crop_tab_pending
-            }
-        )
+    override fun createFragment(position: Int): Fragment = when (position) {
+        0 -> PlantsTabFragment.newInstance(cropId)
+        1 -> com.example.agroclima.ui.weather.ForecastTabFragment.newInstance(cropId)
+        else -> AlertListFragment.newInstance(cropId)
+    }
 }
 
 private class CropDetailsTabFragment : Fragment() {
@@ -357,42 +460,6 @@ private class CropDetailsTabFragment : Fragment() {
 
         fun newInstance(message: Int) = CropDetailsTabFragment().apply {
             arguments = Bundle().apply { putInt(ARG_MESSAGE, message) }
-        }
-    }
-}
-
-private class CropPhotoAdapter :
-    ListAdapter<CropPhoto, CropPhotoAdapter.PhotoViewHolder>(PhotoDiffCallback) {
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PhotoViewHolder =
-        PhotoViewHolder(
-            ItemCropPhotoBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        )
-
-    override fun onBindViewHolder(holder: PhotoViewHolder, position: Int) =
-        holder.bind(getItem(position))
-
-    class PhotoViewHolder(
-        private val binding: ItemCropPhotoBinding
-    ) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(photo: CropPhoto) {
-            Glide.with(binding.cropPhoto)
-                .load(photo.url)
-                .placeholder(R.drawable.ic_crops_outline)
-                .error(R.drawable.ic_crops_outline)
-                .centerCrop()
-                .into(binding.cropPhoto)
-            binding.cropPhoto.contentDescription =
-                binding.root.context.getString(R.string.crop_photo_description)
-        }
-    }
-
-    private companion object {
-        val PhotoDiffCallback = object : DiffUtil.ItemCallback<CropPhoto>() {
-            override fun areItemsTheSame(oldItem: CropPhoto, newItem: CropPhoto): Boolean =
-                oldItem.id == newItem.id
-
-            override fun areContentsTheSame(oldItem: CropPhoto, newItem: CropPhoto): Boolean =
-                oldItem == newItem
         }
     }
 }

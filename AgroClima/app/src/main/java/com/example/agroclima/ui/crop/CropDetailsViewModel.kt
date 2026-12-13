@@ -6,8 +6,12 @@ import androidx.lifecycle.viewModelScope
 import com.example.agroclima.core.result.AppError
 import com.example.agroclima.core.result.AppResult
 import com.example.agroclima.data.repository.CropRepository
+import com.example.agroclima.data.repository.PhotoRepository
 import com.example.agroclima.domain.model.CropDetail
 import com.example.agroclima.domain.model.CropRole
+import com.example.agroclima.domain.model.PendingUpload
+import com.example.agroclima.domain.model.PhotoLimits
+import com.example.agroclima.domain.model.PhotoOwnerType
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,10 +19,13 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
+import java.io.IOException
 
 class CropDetailsViewModel(
     private val savedStateHandle: SavedStateHandle,
-    private val repository: CropRepository
+    private val repository: CropRepository,
+    private val photoRepository: PhotoRepository
 ) : ViewModel() {
     val cropId: String = requireNotNull(savedStateHandle[ARG_CROP_ID]) {
         "Crop details require a crop id."
@@ -41,6 +48,11 @@ class CropDetailsViewModel(
                 if (detail != null) {
                     _state.update { it.copy(crop = detail, isLoading = false, error = false) }
                 }
+            }
+        }
+        viewModelScope.launch {
+            photoRepository.observePending(PhotoOwnerType.CROP, cropId).collect { uploads ->
+                _state.update { it.copy(pendingUploads = uploads) }
             }
         }
         refresh()
@@ -107,6 +119,68 @@ class CropDetailsViewModel(
         }
     }
 
+    fun addPhotos(files: List<File>) {
+        viewModelScope.launch {
+            val currentCount = (_state.value.crop?.photos?.size ?: 0) +
+                photoRepository.countUnuploaded(PhotoOwnerType.CROP, cropId)
+            if (_state.value.crop?.role != CropRole.OWNER ||
+                !PhotoLimits.canAdd(currentCount, files.size)
+            ) {
+                discardPreparedFiles(files)
+                eventChannel.send(CropDetailsEvent.PhotoLimitReached)
+                return@launch
+            }
+            photoRepository.enqueueUploads(PhotoOwnerType.CROP, cropId, files)
+        }
+    }
+
+    fun deleteUploadedPhoto(photoId: String) {
+        if (_state.value.crop?.role != CropRole.OWNER) return
+        viewModelScope.launch {
+            when (
+                val result = photoRepository.deleteUploadedPhoto(
+                    PhotoOwnerType.CROP,
+                    cropId,
+                    photoId
+                )
+            ) {
+                is AppResult.Success -> {
+                    refresh()
+                    eventChannel.send(CropDetailsEvent.PhotoDeleted)
+                }
+                is AppResult.Failure -> handleRefreshFailure(result.error)
+            }
+        }
+    }
+
+    fun removePendingPhoto(uploadId: String) {
+        if (_state.value.crop?.role != CropRole.OWNER) return
+        viewModelScope.launch {
+            try {
+                photoRepository.removePending(uploadId)
+            } catch (_: IOException) {
+                eventChannel.send(CropDetailsEvent.PhotoOperationFailed)
+            }
+        }
+    }
+
+    fun retryPhotoUploads() {
+        if (_state.value.crop?.role != CropRole.OWNER) return
+        viewModelScope.launch {
+            photoRepository.retryFailed(PhotoOwnerType.CROP, cropId)
+        }
+    }
+
+    private suspend fun discardPreparedFiles(files: List<File>) {
+        files.forEach { file ->
+            try {
+                com.example.agroclima.data.work.PhotoFileStore.delete(file.absolutePath)
+            } catch (_: IOException) {
+                eventChannel.send(CropDetailsEvent.PhotoOperationFailed)
+            }
+        }
+    }
+
     private suspend fun handleRefreshFailure(error: AppError) {
         val hasCachedCrop = _state.value.crop != null
         _state.update {
@@ -141,7 +215,8 @@ class CropDetailsViewModel(
         val isLoading: Boolean = true,
         val isRefreshing: Boolean = false,
         val isDeleting: Boolean = false,
-        val error: Boolean = false
+        val error: Boolean = false,
+        val pendingUploads: List<PendingUpload> = emptyList()
     )
 
     sealed interface CropDetailsEvent {
@@ -151,6 +226,9 @@ class CropDetailsViewModel(
         data object Forbidden : CropDetailsEvent
         data object NotFound : CropDetailsEvent
         data object GenericFailure : CropDetailsEvent
+        data object PhotoDeleted : CropDetailsEvent
+        data object PhotoLimitReached : CropDetailsEvent
+        data object PhotoOperationFailed : CropDetailsEvent
     }
 
     private companion object {

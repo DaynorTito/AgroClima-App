@@ -24,6 +24,12 @@ interface PendingUploadDao {
     suspend fun countPending(ownerType: String, ownerId: String): Int
 
     @Query(
+        "SELECT COUNT(*) FROM pending_uploads " +
+            "WHERE ownerType = :ownerType AND ownerId = :ownerId"
+    )
+    suspend fun countUnuploaded(ownerType: String, ownerId: String): Int
+
+    @Query(
         "SELECT * FROM pending_uploads " +
             "WHERE ownerType = :ownerType AND ownerId = :ownerId " +
             "AND status = 'PENDING' ORDER BY createdAt ASC LIMIT :limit"
@@ -32,6 +38,18 @@ interface PendingUploadDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(uploads: List<PendingUploadEntity>)
+
+    @Query(
+        "SELECT * FROM pending_uploads " +
+            "WHERE id = :id LIMIT 1"
+    )
+    suspend fun findById(id: String): PendingUploadEntity?
+
+    @Query(
+        "UPDATE pending_uploads SET status = 'PENDING', attempts = 0, lastErrorCode = NULL " +
+            "WHERE ownerType = :ownerType AND ownerId = :ownerId AND status = 'FAILED'"
+    )
+    suspend fun retryFailed(ownerType: String, ownerId: String)
 
     @Query("UPDATE pending_uploads SET status = :status, attempts = :attempts, lastErrorCode = :lastErrorCode WHERE id = :id")
     suspend fun updateStatus(

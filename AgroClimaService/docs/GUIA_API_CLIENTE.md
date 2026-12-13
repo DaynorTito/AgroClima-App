@@ -56,7 +56,7 @@ Application errors use this shape:
 - In request bodies, omitting a field usually means "leave it unchanged" in an update.
 - `environmentRequirements: null` removes environmental limits in a plant update.
 - `cropId: null` in `PATCH /plants/{plantId}` unlinks the plant from its crop.
-- For optional text fields, sending `null` does not generally clear the value: validators that read strings treat null as absent. Do not rely on `null` to clear `city`, `country`, or `description` unless the endpoint explicitly says so.
+- For `PATCH /users/me`, `PATCH /crops/{cropId}`, and `PATCH /plants/{plantId}`, omitting an optional text field leaves it unchanged and sending explicit `null` clears it. Empty strings are invalid; use `null` to clear.
 - The output schemas below describe presenter fields. Fields that may be null are marked `T | null`; timestamps are ISO 8601 strings.
 
 ## 3. Shared types and values
@@ -180,6 +180,13 @@ Store `token` and send it as a Bearer token to protected operations. If a protec
 - `200`: `{ message, error: null, preferences: Preferences }`.
 - `400 VALIDATION_ERROR`; `401 UNAUTHORIZED`.
 
+### `PATCH /users/me/alert-preferences` - partially update alert preferences
+
+- Authentication: Bearer token required. Header `Content-Type: application/json`.
+- Body: at least one of `alerts`, `notifyOnImprovement`, `notifyOnWorsening`, or `minUrgency`. Omitted fields remain unchanged; `null` and unknown fields are rejected.
+- `200`: `{ message, error: null, preferences: Preferences }`.
+- `400 VALIDATION_ERROR`; `401 UNAUTHORIZED`.
+
 ## 5. Crops
 
 Owners and members can read shared crops. Crop changes and member administration are generally restricted to the owner. List responses contain only the summary fields described here.
@@ -196,14 +203,14 @@ Owners and members can read shared crops. Crop changes and member administration
 - Authentication: Bearer token required. No body.
 - Query: `page`, `limit`; optional `health` (Health), `q` (name, up to 100 characters), `sort` (field `name`, `createdAt`, or `lastUpdated`; prefix with `-` for descending). Default sort: `-lastUpdated`.
 - `200`: `{ message, error: null, crops: CropSummary[], pagination }`.
-- `CropSummary`: `id: UUID`, `name: string`, `health: Health`, `plantCount: number`, `role: "owner" | "member"`, `lastUpdated: ISODateTime`.
+- `CropSummary`: `id: UUID`, `name: string`, `health: Health`, `plantCount: number`, `role: "owner" | "member"`, `createdAt: ISODateTime`, `lastUpdated: ISODateTime`, `thumbnailUrl: string | null`. `thumbnailUrl` is the earliest uploaded crop photo, or `null` when the crop has no photos.
 - `400 VALIDATION_ERROR`; `401 UNAUTHORIZED`.
 
 ### `GET /crops/{cropId}` - get crop details
 
 - Authentication: Bearer token required. `cropId` is a UUID path parameter. No body or query parameters.
 - `200`: `{ message, error: null, crop: CropDetail }`.
-- `CropDetail`: `id: UUID`, `name: string`, `description: string | null`, `locationLatitude: number`, `locationLongitude: number`, `health: Health`, `plants: UUID[]`, `users: UUID[]`, `activeAlerts: number`, `createdAt: ISODateTime`, `lastUpdated: ISODateTime`. `users` includes the owner and members.
+- `CropDetail`: `id: UUID`, `name: string`, `description: string | null`, `locationLatitude: number`, `locationLongitude: number`, `health: Health`, `plants: UUID[]`, `photos: Photo[]`, `users: UUID[]`, `activeAlerts: number`, `createdAt: ISODateTime`, `lastUpdated: ISODateTime`. `users` includes the owner and members.
 - `400 VALIDATION_ERROR` for an invalid UUID; `401 UNAUTHORIZED`; `403 FORBIDDEN`; `404 NOT_FOUND`.
 
 ### `PATCH /crops/{cropId}` - update a crop
@@ -228,6 +235,24 @@ Owners and members can read shared crops. Crop changes and member administration
 - Associated plants that still inherit the crop location are updated as well.
 - `400 VALIDATION_ERROR`; `401 UNAUTHORIZED`; `403 FORBIDDEN`; `404 NOT_FOUND`.
 
+### Crop photos
+
+`Photo`: `{ id: UUID, url: string, createdAt: ISODateTime }`. The same response shape is used for crop and plant photos.
+
+### `POST /crops/{cropId}/photos` - upload crop photos
+
+- Authentication: Bearer token and crop owner role required.
+- Header: use `multipart/form-data`; let the HTTP client generate the boundary.
+- Repeated form field `photos`: 1 to 5 JPEG or PNG files, maximum 5 MiB each; the total limit is 20 photos per crop.
+- `201`: `{ message, error: null, photos: Photo[] }`.
+- `400 VALIDATION_ERROR`; `401 UNAUTHORIZED`; `403 FORBIDDEN`; `404 NOT_FOUND`; `413 PAYLOAD_TOO_LARGE`; `422 BUSINESS_RULE_VIOLATION` when exceeding 20 photos; `502 PHOTO_STORAGE_ERROR`; `503 PHOTO_STORAGE_NOT_CONFIGURED`.
+
+### `DELETE /crops/{cropId}/photos/{photoId}` - delete a crop photo
+
+- Authentication: Bearer token and crop owner role required. Both IDs are UUIDs.
+- `204`: empty body. The stored image is also removed from the photo provider.
+- `400 VALIDATION_ERROR`; `401 UNAUTHORIZED`; `403 FORBIDDEN`; `404 NOT_FOUND`.
+
 ### `POST /crops/{cropId}/plants` - create and associate plants in bulk
 
 - Authentication: Bearer token and owner role required. `Content-Type: application/json`.
@@ -245,7 +270,8 @@ Owners and members can read shared crops. Crop changes and member administration
 | `environmentRequirements` | object or null | No | See the environmental limits section. |
 
 - If both coordinates are omitted, each plant inherits the crop's current location.
-- `201`: `{ message, error: null, crop: { id: UUID, name: string, plants: UUID[] } }` with the IDs of the created plants.
+- A supplied `speciesId` must exist in the catalog. Its verified, non-null environmental limits replace the item's `environmentRequirements`; unknown IDs return `400 VALIDATION_ERROR` with a `plants[index].speciesId` detail.
+- `201`: `{ message, error: null, crop: { id: UUID, name: string, plants: UUID[] }, plants: [{ id, name, type, health, cropId }] }`. `crop.plants` contains all plant IDs belonging to the crop; top-level `plants` contains only the plants created by this request, in request order.
 - `400 VALIDATION_ERROR`; `401 UNAUTHORIZED`; `403 FORBIDDEN`; `404 NOT_FOUND`.
 
 ### `GET /crops/{cropId}/plants` - list plants in a crop
@@ -253,8 +279,17 @@ Owners and members can read shared crops. Crop changes and member administration
 - Authentication: Bearer token and access to the crop required. No body.
 - Query: `page`, `limit`; optional `health` (Health), `type` (string up to 50 characters). Default sort is `-lastUpdated`; the validator does not accept `sort` on this endpoint.
 - `200`: `{ message, error: null, plants: CropPlant[], pagination }`.
-- `CropPlant`: `id: UUID`, `name: string`, `description: string | null`, `type: string`, `age: integer | null`, `locationLatitude: number`, `locationLongitude: number`, `health: Health`, `cropId: UUID`, `speciesId: string | null`, `environmentRequirements: EnvironmentRequirements | null`, `createdAt: ISODateTime`, `lastUpdated: ISODateTime`.
+- `CropPlant`: `id: UUID`, `name: string`, `description: string | null`, `type: string`, `age: integer | null`, `locationLatitude: number`, `locationLongitude: number`, `health: Health`, `cropId: UUID`, `speciesId: string | null`, `species: { id: string, commonName: string, scientificName: string } | null`, `thumbnailUrl: string | null` (the earliest uploaded photo), `environmentRequirements: EnvironmentRequirements | null`, `createdAt: ISODateTime`, `lastUpdated: ISODateTime`.
 - `400 VALIDATION_ERROR`; `401 UNAUTHORIZED`; `403 FORBIDDEN`; `404 NOT_FOUND`.
+
+### `GET /species/search` - search the species catalog
+
+- Authentication: Bearer token required. No body.
+- Query: required `q` (2 to 100 characters); optional `page` (default 1) and `limit` (1 to 100, default 20).
+- Search matches common names, aliases and scientific names without case or accent sensitivity.
+- `200`: `{ message, error: null, species: [{ id, commonName, scientificName, category }], pagination }`. `category` may be `null`.
+- The initial catalog contains ten approved species and curated Spanish aliases. Species data is attributed to FAO ECOCROP under CC BY 4.0; unverified requirements remain `null`.
+- `400 VALIDATION_ERROR`; `401 UNAUTHORIZED`.
 
 ### `GET /crops/{cropId}/forecast` - get a crop forecast
 
@@ -286,6 +321,7 @@ Owners and members can read shared crops. Crop changes and member administration
 ## 6. Plants and photos
 
 The plant creator can read a plant; members of its associated crop may also have read access. Modification and deletion require the creator or the crop owner. Attaching a plant to a crop requires ownership of that crop.
+Plant and crop photo responses use the shared `Photo` shape documented in section 5.
 
 ### `POST /plants` - create a plant
 
@@ -301,10 +337,11 @@ The plant creator can read a plant; members of its associated crop may also have
 | `description` | string | No | Up to 500 characters. |
 | `age` | integer | No | 0 to 2147483647 months. |
 | `cropId` | UUID or null | No | Optional crop; you must own it to associate the plant. `null` creates it without a crop. |
-| `speciesId` | string | No | Up to 100 characters. |
+| `speciesId` | string | No | Up to 100 characters; must match a catalog entry. |
 | `environmentRequirements` | object or null | No | See the environmental limits section below. |
 
 - `201`: `{ message, error: null, plant: { id: UUID, name: string, locationLatitude: number, locationLongitude: number, environmentRequirements: EnvironmentRequirements | null, health: Health, createdAt: ISODateTime } }`.
+- When `speciesId` is supplied, the server copies that species' non-null environmental limits and tracks them as species-derived. If no verified limits exist, `environmentRequirements` is `null`.
 - The creation response is shorter than the detail response; do not assume it includes `type`, `description`, `photos`, or `cropId`.
 - `400 VALIDATION_ERROR`; `401 UNAUTHORIZED`; `403 FORBIDDEN`; `404 NOT_FOUND` if the specified crop does not exist.
 
@@ -313,14 +350,14 @@ The plant creator can read a plant; members of its associated crop may also have
 - Authentication: Bearer token required. No body.
 - Query: `page`, `limit`; optional `cropId` (UUID), `type` (up to 50 characters), `health` (Health), `q` (up to 100 characters), `sort` (`name`, `age`, `createdAt`, `lastUpdated`; prefix with `-` for descending). Default: `-lastUpdated`.
 - `200`: `{ message, error: null, plants: PlantSummary[], pagination }`.
-- `PlantSummary`: `id: UUID`, `name: string`, `type: string`, `health: Health`, `cropId: UUID | null`, `environmentRequirements: EnvironmentRequirements | null`, `lastUpdated: ISODateTime`.
+- `PlantSummary`: `id: UUID`, `name: string`, `type: string`, `health: Health`, `cropId: UUID | null`, `species: { id: string, commonName: string, scientificName: string } | null`, `environmentRequirements: EnvironmentRequirements | null`, `lastUpdated: ISODateTime`.
 - `400 VALIDATION_ERROR`; `401 UNAUTHORIZED`.
 
 ### `GET /plants/{plantId}` - get plant details
 
 - Authentication: Bearer token required. `plantId` is a UUID path parameter. No body or query parameters.
 - `200`: `{ message, error: null, plant: PlantDetail }`.
-- `PlantDetail`: `id: UUID`, `name: string`, `description: string | null`, `type: string`, `age: integer | null`, `locationLatitude: number`, `locationLongitude: number`, `photos: Photo[]`, `health: Health`, `cropId: UUID | null`, `speciesId: string | null`, `environmentRequirements: EnvironmentRequirements | null`, `createdAt: ISODateTime`, `lastUpdated: ISODateTime`.
+- `PlantDetail`: `id: UUID`, `name: string`, `description: string | null`, `type: string`, `age: integer | null`, `locationLatitude: number`, `locationLongitude: number`, `photos: Photo[]`, `health: Health`, `cropId: UUID | null`, `speciesId: string | null`, `species: { id: string, commonName: string, scientificName: string } | null`, `environmentRequirements: EnvironmentRequirements | null`, `createdAt: ISODateTime`, `lastUpdated: ISODateTime`.
 - `400 VALIDATION_ERROR`; `401 UNAUTHORIZED`; `403 FORBIDDEN`; `404 NOT_FOUND`.
 
 ### `PATCH /plants/{plantId}` - update a plant
@@ -336,13 +373,14 @@ The plant creator can read a plant; members of its associated crop may also have
 | `age` | integer | 0 to 2147483647 months. |
 | `locationLatitude`, `locationLongitude` | number | -90..90 and -180..180. If either is sent, both are required. |
 | `cropId` | UUID or null | Associate with a crop or send `null` to unlink. Associating requires ownership of the destination crop. |
-| `speciesId` | string or null | Up to 100 characters; `null` clears it. |
+| `speciesId` | string or null | Up to 100 characters; must match a catalog entry; `null` unlinks it. |
 | `health` | string | `Healthy`, `Monitoring`, `Warning`, or `Emergency`. |
-| `environmentRequirements` | object or null | Replaces the set of limits; `null` removes them. |
+| `environmentRequirements` | object or null | Replaces limits only for an unlinked plant. For a linked plant, species limits remain authoritative. |
 
 - Manually changing the location or changing the crop disables inherited crop location.
+- Linking a species copies its non-null temperature, humidity and precipitation limits. Unlinking clears these limits only when they were copied from the species; manually configured limits are preserved.
 - `200`: envelope with `plant: PlantDetail`.
-- `400 VALIDATION_ERROR`; `401 UNAUTHORIZED`; `403 FORBIDDEN`; `404 NOT_FOUND` for the plant or destination crop.
+- `400 VALIDATION_ERROR` (including unknown `speciesId`); `401 UNAUTHORIZED`; `403 FORBIDDEN`; `404 NOT_FOUND` for the plant or destination crop.
 
 ### `DELETE /plants/{plantId}` - delete a plant
 
@@ -357,6 +395,12 @@ The plant creator can read a plant; members of its associated crop may also have
 - Evaluates configured limits. If no environmental limits are configured, `alerts` is empty and no weather lookup is needed.
 - `200`: same `ClimateAlertsResult` schema as `GET /crops/{cropId}/alerts`.
 - `400 VALIDATION_ERROR`; `401 UNAUTHORIZED`; `403 FORBIDDEN`; `404 NOT_FOUND`; `503 WEATHER_PROVIDER_UNAVAILABLE` when a forecast is required.
+
+### `GET /plants/{plantId}/care` - get species care information
+
+- Authentication: Bearer token and read access to the plant required.
+- `200`: `{ message, error: null, care: { temperatureMinC, temperatureMaxC, humidityMinPercent, humidityMaxPercent, wateringIntervalDays, sunlight, notes, source, sourceRef } }`. All fields except `source` may be `null`.
+- `422 SPECIES_NOT_LINKED` if the plant has no linked species; `404 PLANT_CARE_NOT_FOUND` if the linked species has no care data. Also returns `401 UNAUTHORIZED`, `403 FORBIDDEN`, or `404 NOT_FOUND` for an inaccessible or missing plant.
 
 ### `POST /plants/{plantId}/photos` - upload photos
 
@@ -417,7 +461,7 @@ The plant creator can read a plant; members of its associated crop may also have
 | `humidityMinPercent`, `humidityMaxPercent` | percent | 0 to 100 |
 | `precipitationMinMm`, `precipitationMaxMm` | daily millimeters | 0 to 1000 |
 
-If both minimum and maximum are provided for a metric, the minimum must be less than or equal to the maximum. Additional properties are not accepted. `null` is accepted on create/update; on update it removes all limits. `precipitationMinMm` only compares daily precipitation and is not an irrigation recommendation.
+If both minimum and maximum are provided for a metric, the minimum must be less than or equal to the maximum. Additional properties are not accepted. `null` is accepted on create/update for unlinked plants and removes their limits. When a species is linked, its verified non-null limits are authoritative and the service records whether requirements were copied from the catalog. Unlinking removes species-derived limits but preserves requirements not sourced from the species. `precipitationMinMm` only compares daily precipitation and is not an irrigation recommendation.
 
 ## 9. Error catalog
 
@@ -427,10 +471,10 @@ If both minimum and maximum are provided for a metric, the minimum must be less 
 | 401 | `UNAUTHORIZED` | JWT missing, malformed, expired, or associated user no longer exists. |
 | 401 | `INVALID_CREDENTIALS` | Incorrect login credentials or incorrect current password during password change. |
 | 403 | `FORBIDDEN` | Authenticated user lacks permission for the crop, plant, or operation. |
-| 404 | `NOT_FOUND` | Resource not found or route not found (`Resource not found`). |
+| 404 | `NOT_FOUND` | Resource not found or route not found (`Resource not found`). Plant care may return `PLANT_CARE_NOT_FOUND` when the linked species has no care data. |
 | 409 | `ALREADY_EXISTS` | Username/email conflict, duplicate crop, or user already shared with a crop, depending on endpoint. |
 | 413 | `PAYLOAD_TOO_LARGE` | JSON body larger than 100 KB or photo larger than 5 MiB. |
-| 422 | `BUSINESS_RULE_VIOLATION` | Domain rule violation, such as sharing with the owner, removing the owner, reusing the current password, or exceeding the per-plant photo limit. |
+| 422 | `BUSINESS_RULE_VIOLATION` | Domain rule violation, such as sharing with the owner, removing the owner, reusing the current password, or exceeding the per-plant photo limit. `SPECIES_NOT_LINKED` is returned by plant care when a plant has no catalog species. |
 | 429 | `RATE_LIMITED` | Too many failed login attempts. |
 | 502 | `PHOTO_STORAGE_ERROR` | Failure while storing photos with the external provider. |
 | 503 | `WEATHER_PROVIDER_UNAVAILABLE` | Forecast unavailable. |
