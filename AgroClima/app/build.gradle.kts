@@ -14,6 +14,14 @@ val localProperties = Properties().apply {
         propertiesFile.inputStream().use { load(it) }
     }
 }
+
+val releaseStoreFile = localProperties.getProperty("RELEASE_STORE_FILE")?.takeIf(String::isNotBlank)
+val releaseStorePassword = localProperties.getProperty("RELEASE_STORE_PASSWORD")?.takeIf(String::isNotBlank)
+val releaseKeyAlias = localProperties.getProperty("RELEASE_KEY_ALIAS")?.takeIf(String::isNotBlank)
+val releaseKeyPassword = localProperties.getProperty("RELEASE_KEY_PASSWORD")?.takeIf(String::isNotBlank)
+val hasReleaseSigning = listOf(
+    releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword
+).all { it != null }
 val gradleApiBaseUrl = providers.gradleProperty("apiBaseUrl")
 val configuredApiBaseUrl = if (gradleApiBaseUrl.isPresent) {
     gradleApiBaseUrl.orNull?.takeIf(String::isNotBlank)
@@ -47,9 +55,20 @@ val validateReleaseApiBaseUrl = tasks.register("validateReleaseApiBaseUrl") {
     }
 }
 
+val validateReleaseSigning = tasks.register("validateReleaseSigning") {
+    doLast {
+        if (!hasReleaseSigning) {
+            throw GradleException(
+                "Release builds require RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, " +
+                        "RELEASE_KEY_ALIAS, and RELEASE_KEY_PASSWORD in local.properties."
+            )
+        }
+    }
+}
+
 tasks.configureEach {
     if (name == "preReleaseBuild") {
-        dependsOn(validateReleaseApiBaseUrl)
+        dependsOn(validateReleaseApiBaseUrl, validateReleaseSigning)
     }
 }
 
@@ -71,6 +90,17 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         debug {
             buildConfigField("String", "API_BASE_URL", buildConfigString(debugApiBaseUrl))
@@ -78,6 +108,7 @@ android {
         release {
             isMinifyEnabled = false
             buildConfigField("String", "API_BASE_URL", buildConfigString(releaseApiBaseUrl))
+            signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else null
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
